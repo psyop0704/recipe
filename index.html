@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ECEEF1">
+<meta name="theme-color" content="#EEF2F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1117" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -11,342 +12,325 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="레시피북">
 <title>냉장고 레시피북</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-/* 레이아웃: 위에 알약형 메뉴, 그 아래 요약 타일 4개, 본문은 [내 재료 패널 | 요리 카드].
-   폭 1180 이상 = 넓은 2단, 820~1179 = 좁은 2단, 820 미만 = 1단 + 재료 패널은 아래에서 올라오는 시트. */
+/* 디자인 방향: 냉장고 안처럼 차갑고 밝은 바탕(서리빛 회청색·흰 선반) 위에, 재료와 요리 분류만 따뜻한 색을 가짐.
+   글자는 Pretendard 한 가지. 요리마다 분류 한 글자 배지(국·면·밥…)와 재료 일치 고리가 그림 역할을 함.
+   배치: 넓은 화면 = 왼쪽 냉장고(재료) 패널 + 오른쪽 요리 목록. 좁은 화면 = 위에 재료 선반, 아래 목록, 맨 아래 탭 막대. */
 :root{
-  --bg:#ECEEF1; --surface:#FFFFFF; --sunken:#F2F4F7;
-  --ink:#141922; --muted:#667085; --line:#E0E4EA;
-  --nav:#141B2B; --nav-ink:#C7CEDB;
-  --accent:#E5531C; --accent-ink:#FFFFFF; --accent-soft:#FCE4D8;
-  --ok:#1C8556; --ok-soft:#D9F1E4;
-  --lack:#7A5200; --lack-soft:#F5E6B4;
-  --t-sky:#CFE3F6; --t-peach:#F9D4BE; --t-sand:#F2E3AF;
-  --star:#DE9E00; --danger:#B3261E;
-  --shadow:0 1px 2px rgba(20,25,34,.05),0 6px 20px rgba(20,25,34,.06);
-  --font-display:'Outfit','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --font-body:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --r:18px; --gut:28px;
+  --bg:#EEF2F6; --surface:#FFFFFF; --sunken:#F3F6F9; --raise:#FFFFFF;
+  --ink:#14181F; --sub:#4A5362; --muted:#7A8494; --line:#E1E6EC;
+  --accent:#1F5EFF; --accent-ink:#FFFFFF; --accent-soft:#E6EDFF;
+  --ok:#0B9B6B; --ok-soft:#DDF5EC;
+  --lack:#B4540A; --lack-soft:#FFF1DF;
+  --star:#F5A300; --danger:#D43A2F;
+  --cta:#14181F; --cta-ink:#FFFFFF;
+  --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  --r-lg:22px; --r:16px; --r-sm:12px; --gut:28px;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#0E1218; --surface:#19202B; --sunken:#131922;
-    --ink:#E9EDF3; --muted:#98A2B3; --line:#2A3342;
-    --nav:#05080D; --nav-ink:#AEB7C6;
-    --accent:#FF7A45; --accent-ink:#1C0B03; --accent-soft:#3D2114;
-    --ok:#5BCB93; --ok-soft:#173627;
-    --lack:#EBC76B; --lack-soft:#3B3114;
-    --t-sky:#1D3248; --t-peach:#4A2A1C; --t-sand:#413819;
-    --star:#F3C846; --danger:#FF8A80;
-    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.25);
+    --bg:#0D1117; --surface:#161B23; --sunken:#11161D; --raise:#1E2530;
+    --ink:#EEF1F5; --sub:#B4BCC8; --muted:#8792A2; --line:#262E3A;
+    --accent:#6E9BFF; --accent-ink:#081127; --accent-soft:#1A2744;
+    --ok:#3DD6A0; --ok-soft:#12332A;
+    --lack:#FFB357; --lack-soft:#3A2A14;
+    --star:#FFC53D; --danger:#FF7B72;
+    --cta:#EEF1F5; --cta-ink:#0D1117;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0E1218; --surface:#19202B; --sunken:#131922;
-  --ink:#E9EDF3; --muted:#98A2B3; --line:#2A3342;
-  --nav:#05080D; --nav-ink:#AEB7C6;
-  --accent:#FF7A45; --accent-ink:#1C0B03; --accent-soft:#3D2114;
-  --ok:#5BCB93; --ok-soft:#173627;
-  --lack:#EBC76B; --lack-soft:#3B3114;
-  --t-sky:#1D3248; --t-peach:#4A2A1C; --t-sand:#413819;
-  --star:#F3C846; --danger:#FF8A80;
-  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.25);
+  --bg:#0D1117; --surface:#161B23; --sunken:#11161D; --raise:#1E2530;
+  --ink:#EEF1F5; --sub:#B4BCC8; --muted:#8792A2; --line:#262E3A;
+  --accent:#6E9BFF; --accent-ink:#081127; --accent-soft:#1A2744;
+  --ok:#3DD6A0; --ok-soft:#12332A;
+  --lack:#FFB357; --lack-soft:#3A2A14;
+  --star:#FFC53D; --danger:#FF7B72;
+  --cta:#EEF1F5; --cta-ink:#0D1117;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
-button,input,select,textarea{font:inherit;color:inherit}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;letter-spacing:-.01em;word-break:keep-all;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0}
-.num{font-family:var(--font-display);font-variant-numeric:tabular-nums}
-svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,h4{margin:0;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums}
+svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* 상단 */
-.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:16px var(--gut) 8px;max-width:1480px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
-.logo{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none}
-.logo svg{width:22px;height:22px}
-.brand h1{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.15;white-space:nowrap}
-.brand p{margin:0;font-size:12px;color:var(--muted);white-space:nowrap}
-.nav{display:flex;gap:2px;background:var(--nav);border-radius:999px;padding:5px;box-shadow:var(--shadow);max-width:100%;overflow-x:auto;scrollbar-width:none}
-.nav::-webkit-scrollbar{display:none}
-.nav button{border:0;background:transparent;color:var(--nav-ink);border-radius:999px;padding:9px 16px;font-size:14px;white-space:nowrap;display:inline-flex;gap:7px;align-items:center}
-.nav button b{font-family:var(--font-display);font-weight:600;font-size:12px;opacity:.75;font-variant-numeric:tabular-nums}
-.nav button:hover{color:#fff}
-.nav button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
-.acts{display:flex;justify-content:flex-end;align-items:center;gap:10px;min-width:0}
-.sync{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);padding:8px 12px;background:var(--surface);border:0;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);cursor:default}
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
+.top .in{max-width:1440px;margin:0 auto;padding:12px var(--gut);display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0;flex:1}
+.brand h1{font-size:19px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
+.brand p{margin:0;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.acts{display:flex;align-items:center;gap:8px}
+.sync{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--sub);padding:8px 12px;background:transparent;border:0;border-radius:999px;white-space:nowrap;cursor:default}
 .sync.can{cursor:pointer}
-.notice{background:var(--t-sky);border-radius:var(--r);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px}
-.notice span{flex:1 1 260px}
+.sync.can:hover{background:var(--surface)}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .sync[data-s="cloud"] i{background:var(--ok)}
 .sync[data-s="busy"] i{background:var(--star)}
 .sync[data-s="error"] i{background:var(--danger)}
-.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:500;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);padding:9px 14px;font-weight:600;font-size:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;justify-content:center}
 .btn:hover{border-color:var(--muted)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 30%,transparent)}
-.btn.danger{color:var(--danger);border-color:var(--danger)}
-.btn.small{padding:6px 12px;font-size:13px}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--cta);border-color:var(--cta);color:var(--cta-ink)}
+.btn.primary:hover{opacity:.9}
+.btn.quiet{border-color:transparent;background:transparent}
+.btn.quiet:hover{background:var(--surface)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
+.btn.small{padding:6px 11px;font-size:13px;border-radius:10px}
 .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn svg.ic{width:18px;height:18px}
 
-.page{max-width:1480px;margin:0 auto;padding:14px var(--gut) 40px;display:flex;flex-direction:column;gap:18px}
-.head h2{font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
-.head h2 .cnt{color:var(--accent);font-weight:700;white-space:nowrap}
-.head p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:65ch}
+.page{max-width:1440px;margin:0 auto;padding:8px var(--gut) 36px;display:flex;flex-direction:column;gap:18px}
+.notice{background:var(--accent-soft);border-radius:var(--r);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px}
+.notice span{flex:1 1 260px}
+.cols{display:grid;grid-template-columns:372px minmax(0,1fr);gap:22px;align-items:start}
 
-/* 요약 타일 */
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.tile{border:0;text-align:left;border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:14px;min-width:0;box-shadow:var(--shadow);color:var(--ink);position:relative}
-.tile .lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}
-.tile .ico{width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--surface) 75%,transparent);display:grid;place-items:center;flex:none}
-.tile .big{display:block;font-family:var(--font-display);font-size:28px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
-.tile .big small{font-family:var(--font-body);font-size:13px;font-weight:400;margin-left:3px}
-.tile .sub{display:block;font-size:12.5px;color:color-mix(in srgb,var(--ink) 72%,transparent);margin-top:5px;overflow-wrap:anywhere}
-.tile.sky{background:var(--t-sky)} .tile.peach{background:var(--t-peach)} .tile.sand{background:var(--t-sand)} .tile.white{background:var(--surface)}
-.tile[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:-2px}
-.tile:hover{filter:brightness(.985)}
-
-/* 본문 2단 */
-.cols{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
-.pantry{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);position:sticky;top:14px;display:flex;flex-direction:column;max-height:calc(100vh - 28px);min-width:0;overflow:hidden}
-.phead{padding:16px 18px 12px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+/* 냉장고(재료) 패널 */
+.pantry{background:var(--surface);border-radius:var(--r-lg);position:sticky;top:70px;display:flex;flex-direction:column;max-height:calc(100vh - 86px);min-width:0;overflow:hidden}
+.phead{padding:20px 20px 12px;display:flex;flex-direction:column;gap:12px}
 .phead .row{display:flex;align-items:center;gap:8px;justify-content:space-between}
-.phead h3{font-size:17px;font-weight:600}
-.seg{display:flex;background:var(--sunken);border-radius:999px;padding:4px;gap:4px}
-.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:7px 8px;font-size:13px;color:var(--muted);font-weight:500}
-.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(20,25,34,.14)}
-.field{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:9px 13px;min-width:0}
+.phead h2{font-size:20px;font-weight:800;letter-spacing:-.03em}
+.seg{display:flex;background:var(--sunken);border-radius:var(--r-sm);padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:9px;padding:8px;font-size:13.5px;color:var(--muted);font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--raise);color:var(--ink);box-shadow:0 1px 2px rgba(10,20,40,.12)}
+.field{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:var(--r-sm);padding:10px 13px;min-width:0}
+.field:focus{border-color:var(--accent);outline:0;box-shadow:0 0 0 3px var(--accent-soft)}
 .field::placeholder{color:var(--muted)}
-.pbody{overflow:auto;padding:4px 18px 18px;display:flex;flex-direction:column;gap:16px;overscroll-behavior:contain}
-.pnote{font-size:12.5px;color:var(--muted);margin:10px 0 0}
-.group h4{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.03em;margin:0 0 8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13.5px;display:inline-flex;align-items:baseline;gap:5px;line-height:1.3}
-.chip small{color:var(--muted);font-size:11px;font-family:var(--font-display)}
-.chip:hover{border-color:var(--muted)}
-.chip[aria-pressed="true"]{background:var(--nav);border-color:var(--nav);color:#fff;font-weight:700}
-.chip[aria-pressed="true"] small{color:inherit;opacity:.7}
-.pfoot{padding:11px 18px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.phead .field{background:var(--sunken);border-color:transparent}
+.pbody{overflow:auto;padding:2px 20px 20px;display:flex;flex-direction:column;gap:18px;overscroll-behavior:contain}
+.pnote{font-size:13px;color:var(--muted);margin:0}
+.group h3{font-size:13px;font-weight:700;color:var(--sub);margin:0 0 9px;display:flex;align-items:center;gap:7px}
+.group h3::before{content:"";width:8px;height:8px;border-radius:3px;background:var(--gc,var(--muted))}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:0;background:var(--sunken);border-radius:11px;padding:8px 12px;font-size:14px;font-weight:500;display:inline-flex;align-items:baseline;gap:6px;line-height:1.25;color:var(--ink)}
+.chip small{color:var(--muted);font-size:11.5px;font-weight:500;font-variant-numeric:tabular-nums}
+.chip:hover{background:var(--line)}
+.chip:active{transform:scale(.95)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.chip[aria-pressed="true"] small{color:inherit;opacity:.75}
+.pfoot{padding:12px 20px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
 .pfoot b{color:var(--ink)}
-.pclose,.scrim,.dock,.picked{display:none}
+.pclose,.scrim,.tabbar,.fridge{display:none}
 
-/* 목록 */
-.main{display:flex;flex-direction:column;gap:14px;min-width:0}
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* 요리 목록 */
+.main{display:flex;flex-direction:column;gap:16px;min-width:0}
+.head h2{font-size:28px;font-weight:800;letter-spacing:-.035em;line-height:1.2}
+.head h2 .cnt{white-space:nowrap}
+.head p{margin:6px 0 0;color:var(--sub);font-size:14.5px;max-width:60ch}
+.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nav button{border:0;background:var(--surface);border-radius:var(--r);padding:13px 14px 12px;text-align:left;display:flex;flex-direction:column-reverse;gap:2px;color:var(--sub);font-size:13px;font-weight:600;min-width:0}
+.nav button b{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.nav button[data-tab="ready"] b{color:var(--ok)}
+.nav button[aria-pressed="true"]{background:var(--cta);color:color-mix(in srgb,var(--cta-ink) 72%,transparent)}
+.nav button[aria-pressed="true"] b{color:var(--cta-ink)}
+.nav button:active{transform:scale(.98)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .search{flex:1 1 240px;position:relative;min-width:0}
-.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted)}
-.search .field{padding-left:38px;border-radius:999px;border-color:transparent;box-shadow:var(--shadow)}
-.tools select.field{flex:0 1 160px;width:auto;border-radius:999px;border-color:transparent;box-shadow:var(--shadow)}
-.btn.tool{border-color:transparent;box-shadow:var(--shadow);padding:9px 16px}
-.check{display:inline-flex;gap:7px;align-items:center;font-size:13.5px;color:var(--muted)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);width:18px;height:18px}
+.search .field{padding-left:40px;border-color:transparent}
+.tools select.field{flex:0 1 150px;width:auto;border-color:transparent;font-weight:500;color:var(--sub)}
+.check{display:inline-flex;gap:7px;align-items:center;font-size:13.5px;color:var(--sub)}
 .check input{width:17px;height:17px;accent-color:var(--accent)}
 .listhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
 .listhead b{color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
-.card{background:var(--surface);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 16px 14px;display:flex;flex-direction:column;gap:10px;position:relative;min-width:0}
-.card:hover{box-shadow:0 2px 4px rgba(20,25,34,.07),0 12px 28px rgba(20,25,34,.1)}
-.card .open{position:absolute;inset:0;border:0;background:transparent;border-radius:var(--r);padding:0}
-.card h3{font-family:var(--font-body);font-size:15.5px;font-weight:700;line-height:1.35;padding-right:34px;overflow-wrap:anywhere}
-.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--muted)}
-.pill{background:var(--sunken);border-radius:999px;padding:2px 9px;color:var(--ink);font-size:12px}
-.pill.serv{background:var(--t-sky)}
-.servbox{background:var(--t-sky);border-radius:14px;padding:11px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
-.servbox b{font-size:15.5px}
-.servbox span{font-size:12.5px;color:color-mix(in srgb,var(--ink) 72%,transparent)}
-.star{position:absolute;top:8px;right:8px;z-index:1;border:0;background:transparent;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:transparent}
-.star svg{width:21px;height:21px;fill:currentColor;stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.card{background:var(--surface);border-radius:var(--r-lg);padding:13px 12px 13px 14px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;min-height:80px;align-items:center;position:relative;min-width:0}
+.card:hover{box-shadow:0 0 0 1.5px var(--line)}
+.card .open{position:absolute;inset:0;border:0;background:transparent;border-radius:var(--r-lg);padding:0}
+.badge{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:22px;font-weight:800;letter-spacing:-.02em;background:color-mix(in srgb,var(--bc) 15%,var(--surface));color:color-mix(in srgb,var(--bc) 82%,var(--ink))}
+.cbody{display:flex;flex-direction:column;gap:5px;min-width:0}
+.card h3{font-size:16px;font-weight:700;line-height:1.3;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:wrap;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:12.5px;color:var(--muted);min-width:0}
+.meta .serv{color:var(--sub);font-weight:600}
+.meta .src{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.lack{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px}
+.lack span{background:var(--lack-soft);color:var(--lack);border-radius:7px;padding:2px 8px;font-weight:600}
+.lack .more{background:transparent;color:var(--muted);padding:2px 0}
+.side{display:flex;align-items:center;gap:2px;position:relative;z-index:1}
+.ring{width:46px;height:46px;position:relative;display:grid;place-items:center;pointer-events:none}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4.5}
+.ring .tr{stroke:var(--line)}
+.ring .pr{stroke:var(--accent);stroke-linecap:round}
+.ring span{font-size:11.5px;font-weight:700;color:var(--sub);font-variant-numeric:tabular-nums}
+.ring.full .pr{stroke:var(--ok)}
+.ring.full span{color:var(--ok)}
+.ring.full svg.ck{position:static;transform:none;width:18px;height:18px;stroke:var(--ok);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.star{border:0;background:transparent;width:34px;height:40px;border-radius:10px;display:grid;place-items:center;color:transparent}
+.star svg{width:19px;height:19px;fill:currentColor;stroke:var(--muted);stroke-width:1.6;stroke-linejoin:round}
 .star[aria-pressed="true"]{color:var(--star)}
 .star[aria-pressed="true"] svg{stroke:var(--star)}
 .star:hover{background:var(--sunken)}
-.meter{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted);margin-top:auto}
-.bar{flex:1;height:7px;border-radius:4px;background:var(--lack-soft);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--ok);border-radius:4px}
-.meter b{color:var(--ink);font-weight:600}
-.lack{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px;color:var(--muted);min-height:24px}
-.lack span{background:var(--lack-soft);color:var(--lack);border-radius:999px;padding:2px 9px}
-.lack .ok{background:var(--ok-soft);color:var(--ok);font-weight:700}
-.foot{max-width:1480px;margin:0 auto;padding:0 var(--gut) 28px;font-size:12.5px;color:var(--muted);text-align:center}
-.foot b{color:var(--ink);font-family:var(--font-display);font-weight:600}
-.empty{grid-column:1/-1;background:var(--surface);border-radius:var(--r);padding:36px 20px;text-align:center;color:var(--muted);box-shadow:var(--shadow)}
+.empty{grid-column:1/-1;background:var(--surface);border-radius:var(--r-lg);padding:40px 20px;text-align:center;color:var(--muted)}
+.foot{max-width:1440px;margin:0 auto;padding:0 var(--gut) 28px;font-size:12.5px;color:var(--muted);text-align:center}
+.foot b{color:var(--sub);font-weight:700}
 
 /* 대화상자 */
-dialog{border:0;border-radius:22px;background:var(--surface);color:var(--ink);padding:0;width:min(860px,calc(100% - 32px));max-width:none;max-height:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog{border:0;border-radius:24px;background:var(--surface);color:var(--ink);padding:0;width:min(880px,calc(100% - 32px));max-width:none;max-height:calc(100% - 32px);box-shadow:0 24px 70px rgba(5,12,28,.35)}
 dialog[open]{display:flex;flex-direction:column}
-dialog::backdrop{background:rgba(12,16,24,.55)}
-dialog.narrow{width:min(420px,calc(100% - 32px))}
+dialog::backdrop{background:rgba(8,12,20,.55)}
+dialog.narrow{width:min(440px,calc(100% - 32px))}
 .dlg{display:flex;flex-direction:column;min-height:0;flex:1}
-.dhead{padding:20px 22px 14px;display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid var(--line)}
-.dhead h2{font-family:var(--font-body);font-size:20px;font-weight:700;flex:1;line-height:1.3;overflow-wrap:anywhere}
-.dbody{padding:18px 22px;overflow:auto;display:flex;flex-direction:column;gap:18px;overscroll-behavior:contain}
-.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
-.split>div{display:flex;flex-direction:column;gap:18px;min-width:0}
-.dfoot{padding:13px 22px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dhead{padding:22px 24px 14px;display:flex;gap:14px;align-items:center}
+.dhead h2{font-size:21px;font-weight:800;letter-spacing:-.03em;flex:1;line-height:1.3;overflow-wrap:anywhere}
+.dhead .badge{width:46px;height:46px;font-size:20px;border-radius:14px}
+.dbody{padding:6px 24px 20px;overflow:auto;display:flex;flex-direction:column;gap:20px;overscroll-behavior:contain}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.split>div{display:flex;flex-direction:column;gap:20px;min-width:0}
+.dfoot{padding:14px 24px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .dfoot .grow{flex:1}
-.sec h4{margin:0 0 7px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.03em}
-.ing p{margin:0 0 6px}
+.sec h4{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.fact{background:var(--sunken);border-radius:var(--r-sm);padding:9px 13px;min-width:0}
+.fact small{display:block;font-size:11.5px;color:var(--muted);font-weight:600}
+.fact b{font-size:14.5px;font-weight:700;overflow-wrap:anywhere}
+.ing p{margin:0 0 7px}
 .ing strong{font-weight:700;color:var(--accent)}
-.steps{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:10px;counter-reset:s}
-.steps li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px}
-.steps li::before{content:counter(s);font-family:var(--font-display);font-weight:600;font-size:13px;width:26px;height:26px;border-radius:50%;background:var(--sunken);display:grid;place-items:center}
-.tip{background:var(--t-sand);border-radius:14px;padding:11px 14px;margin:0}
-.tags{display:flex;flex-wrap:wrap;gap:5px;font-size:12.5px}
-.tags span{border-radius:999px;padding:3px 10px;background:var(--ok-soft);color:var(--ok)}
+.steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:11px}
+.steps li::before{content:counter(s);font-weight:800;font-size:12.5px;width:26px;height:26px;border-radius:9px;background:var(--cta);color:var(--cta-ink);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.tip{background:var(--lack-soft);color:var(--ink);border-radius:var(--r-sm);padding:12px 14px;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tags span{border-radius:9px;padding:4px 10px;background:var(--ok-soft);color:var(--ok);font-weight:600}
 .tags span.no{background:var(--lack-soft);color:var(--lack)}
-.tags span.opt{background:var(--sunken);color:var(--muted)}
+.tags span.opt{background:var(--sunken);color:var(--muted);font-weight:500}
 .link{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
-form .f{display:flex;flex-direction:column;gap:5px}
-form label{font-size:12.5px;font-weight:700;color:var(--muted)}
+form .f{display:flex;flex-direction:column;gap:6px}
+form label{font-size:13px;font-weight:700;color:var(--sub)}
 form .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-textarea.field{min-height:96px;resize:vertical;line-height:1.5;border-radius:14px}
+textarea.field{min-height:96px;resize:vertical;line-height:1.5}
 .edchips{display:flex;flex-wrap:wrap;gap:6px}
-.edchip{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-size:13px}
-.edchip button{border:0;background:transparent;padding:5px 10px}
+.edchip{display:inline-flex;align-items:center;background:var(--sunken);border-radius:10px;overflow:hidden;font-size:13.5px}
+.edchip button{border:0;background:transparent;padding:6px 10px}
 .edchip .nm{font-weight:700}
-.edchip.opt .nm{font-weight:400;color:var(--muted)}
-.edchip .x{border-left:1px solid var(--line);color:var(--muted)}
+.edchip.opt .nm{font-weight:500;color:var(--muted)}
+.edchip .x{color:var(--muted);padding-left:4px}
 .addrow{display:flex;gap:8px;flex-wrap:wrap}
 .addrow .field{flex:1 1 160px;width:auto}
-.hint{font-size:12px;color:var(--muted);margin:0}
-.xbox{background:var(--sunken);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.xbox h3{font-family:var(--font-body);font-size:15px;font-weight:700}
-.xbox p{margin:0;font-size:13.5px;color:var(--muted)}
-.xcount{display:flex;flex-wrap:wrap;gap:6px}
-.xcount span{border-radius:999px;padding:3px 11px;font-size:13px;background:var(--surface)}
-.xcount .add{background:var(--ok-soft);color:var(--ok);font-weight:700}
-.xcount .chg{background:var(--lack-soft);color:var(--lack);font-weight:700}
-.xlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:13px;width:100%}
-.xlist li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px}
-.xlist b{font-weight:700}
-.xlist small{color:var(--muted)}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
 .err{color:var(--danger);font-size:13px;margin:0}
-.toast{position:fixed;left:50%;bottom:22px;width:max-content;transform:translateX(-50%);background:var(--nav);color:#fff;border-radius:14px;padding:11px 14px 11px 18px;display:flex;gap:14px;align-items:center;font-size:14px;z-index:60;max-width:calc(100% - 32px);box-shadow:0 10px 30px rgba(0,0,0,.3)}
-.toast button{border:0;background:rgba(255,255,255,.14);color:inherit;font-weight:700;border-radius:8px;padding:5px 11px;white-space:nowrap}
+.xbox{background:var(--sunken);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.xbox h3{font-size:15.5px;font-weight:700}
+.xbox p{margin:0;font-size:13.5px;color:var(--sub)}
+.xcount{display:flex;flex-wrap:wrap;gap:6px}
+.xcount span{border-radius:9px;padding:4px 11px;font-size:13px;background:var(--sunken);font-weight:600}
+.xcount .add{background:var(--ok-soft);color:var(--ok)}
+.xcount .chg{background:var(--lack-soft);color:var(--lack)}
+.xlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13.5px;width:100%}
+.xlist li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px}
+.xlist small{color:var(--muted)}
+.menu{display:flex;flex-direction:column;gap:6px}
+.menu button{border:0;background:var(--sunken);border-radius:var(--r);padding:15px 16px;display:flex;align-items:center;gap:13px;font-size:15.5px;font-weight:600;text-align:left}
+.menu button small{display:block;font-size:12.5px;font-weight:500;color:var(--muted)}
+.menu button:active{transform:scale(.98)}
+.toast{position:fixed;left:50%;bottom:24px;width:max-content;transform:translateX(-50%);background:var(--cta);color:var(--cta-ink);border-radius:14px;padding:11px 12px 11px 18px;display:flex;gap:14px;align-items:center;font-size:14px;font-weight:600;z-index:60;max-width:calc(100% - 32px);box-shadow:0 12px 34px rgba(5,12,28,.3)}
+.toast button{border:0;background:color-mix(in srgb,var(--cta-ink) 16%,transparent);color:inherit;font-weight:700;border-radius:9px;padding:6px 11px;white-space:nowrap}
 [hidden]{display:none!important}
 
-/* 노트북·아이패드 가로 (820~1179) */
-@media (max-width:1179px){
+/* 분류별 색(배지·재료 묶음 점) */
+[data-c="soup"]{--bc:#E0562A} [data-c="noodle"]{--bc:#D9950A} [data-c="main"]{--bc:#D43A52} [data-c="rice"]{--bc:#9A6B2F}
+[data-c="side"]{--bc:#2E9B57} [data-c="west"]{--bc:#7A55E0} [data-c="asia"]{--bc:#0E9AA7} [data-c="sea"]{--bc:#2B74E4}
+[data-c="bake"]{--bc:#DB5C9B} [data-c="salad"]{--bc:#6BA80E} [data-c="china"]{--bc:#C2410C} [data-c="etc"]{--bc:#6B7686}
+.group[data-g="육류"]{--gc:#D43A52} .group[data-g="해산물"]{--gc:#2B74E4} .group[data-g="채소·과일"]{--gc:#2E9B57}
+.group[data-g="면·밥·빵"]{--gc:#D9950A} .group[data-g="계란·두부·유제품"]{--gc:#E0A21A} .group[data-g="양념·소스"]{--gc:#9A6B2F}
+
+/* 노트북·아이패드 가로 */
+@media (max-width:1199px){
   :root{--gut:20px}
-  .cols{grid-template-columns:300px minmax(0,1fr);gap:16px}
-  .tiles{gap:12px}
-  .tile .big{font-size:25px}
-  .head h2{font-size:26px}
-  .top{grid-template-columns:auto 1fr auto}
-  .nav{justify-self:center}
+  .cols{grid-template-columns:316px minmax(0,1fr);gap:16px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .head h2{font-size:25px}
   .sync span{display:none}
   .sync{padding:10px}
 }
-/* 아이패드 세로·휴대폰 (820 미만): 1단, 재료 패널은 아래 시트 */
-@media (max-width:819px){
+/* 아이패드 세로·휴대폰: 1단. 위에 재료 선반, 전체 재료는 아래에서 올라오는 시트, 맨 아래 탭 막대 */
+@media (max-width:899px){
   body{padding-bottom:84px}
-  .top{grid-template-columns:1fr auto;row-gap:12px;padding-top:14px}
-  .nav{grid-column:1/-1;grid-row:2;justify-self:stretch}
-  .nav button{flex:1 0 auto;justify-content:center}
-  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cols{grid-template-columns:minmax(0,1fr)}
-  .pantry{position:fixed;left:0;right:0;bottom:0;top:9%;max-height:none;border-radius:22px 22px 0 0;z-index:50;transform:translateY(105%);visibility:hidden;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+  .hd{display:none}
+  .fridge{display:flex;flex-direction:column;gap:12px;background:var(--surface);border-radius:var(--r-lg);padding:18px 0 16px}
+  .fridge>.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 18px}
+  .fridge h2{font-size:20px;font-weight:800;letter-spacing:-.03em}
+  .fridge .sub{font-size:13px;color:var(--muted);padding:0 18px;margin:-6px 0 0}
+  .shelf{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 18px;scroll-padding:18px}
+  .shelf::-webkit-scrollbar{display:none}
+  .shelf .chip{flex:none}
+  .pantry{position:fixed;left:0;right:0;bottom:0;top:8%;max-height:none;border-radius:26px 26px 0 0;z-index:50;transform:translateY(105%);visibility:hidden;box-shadow:0 -14px 50px rgba(5,12,28,.3)}
   .pantry.open{transform:none;visibility:visible}
-  .scrim{display:block;position:fixed;inset:0;background:rgba(12,16,24,.5);z-index:45;opacity:0;pointer-events:none;border:0;padding:0}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(8,12,20,.5);z-index:45;opacity:0;pointer-events:none;border:0;padding:0}
   .scrim.open{opacity:1;pointer-events:auto}
   .pclose{display:inline-flex}
-  .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:12px var(--gut) 14px;background:linear-gradient(to top,var(--bg) 70%,transparent);justify-content:center}
-  .dock .btn{width:min(520px,100%);padding:13px 18px;font-size:15px}
-  .picked{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
-  .picked::-webkit-scrollbar{display:none}
-  .picked .chip{flex:none}
-  .toast{bottom:88px}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+  .tabbar button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 4px;font-size:11.5px;font-weight:600;color:var(--muted);border-radius:12px}
+  .tabbar button svg.ic{width:23px;height:23px}
+  .tabbar button[aria-pressed="true"]{color:var(--ink)}
+  .tabbar button:active{transform:scale(.94)}
+  .toast{bottom:92px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .head h2{font-size:24px}
+  .head p{display:none}
 }
 @media (max-width:640px){
-  :root{--gut:16px}
-  .head h2{font-size:23px}
-  .tile{padding:13px 14px;gap:10px}
-  .tile .big{font-size:23px}
-  .tile .ico{width:28px;height:28px}
+  :root{--gut:16px;--r-lg:20px}
   .grid{grid-template-columns:minmax(0,1fr)}
-  .tools select.field{flex:1 1 130px}
+  .nav{gap:6px}
+  .nav button{padding:11px 11px 10px;font-size:12px;border-radius:14px}
+  .nav button b{font-size:21px}
+  .card h3{font-size:15.5px}
+  .tools select.field{flex:1 1 110px}
   .split{grid-template-columns:minmax(0,1fr)}
   form .two{grid-template-columns:1fr}
   dialog:not(.narrow){width:100%;height:100%;max-height:none;border-radius:0;margin:0}
-  .dhead,.dbody,.dfoot{padding-left:16px;padding-right:16px}
-  .btn .wide{display:none}
+  dialog.narrow.sheet{width:100%;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:86%}
+  .dhead,.dbody,.dfoot{padding-left:18px;padding-right:18px}
+  .head h2{font-size:22px}
 }
-/* 손가락으로 누르는 기기: 누르는 면적 확대 */
 @media (pointer:coarse){
-  .chip{padding:9px 14px;font-size:14.5px}
-  .nav button{padding:11px 16px}
-  .btn.small{padding:9px 14px}
+  .chip{padding:10px 14px;font-size:15px}
+  .btn.small{padding:9px 13px}
   .edchip button{padding:9px 12px}
-  .field{padding:11px 14px;font-size:16px}
-  .search .field{padding-left:40px}
+  .field{padding:12px 14px;font-size:16px}
+  .search .field{padding-left:42px}
 }
 @media (prefers-reduced-motion:no-preference){
-  .bar i{transition:width .3s ease}
-  .chip,.nav button,.card,.tile{transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease,color .15s ease}
-  .pantry{transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility .28s}
+  .ring .pr{transition:stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1),stroke .2s}
+  .chip,.btn,.nav button,.tabbar button,.menu button{transition:transform .12s ease,background-color .15s ease,color .15s ease,border-color .15s ease}
+  .pantry{transition:transform .32s cubic-bezier(.2,.9,.2,1),visibility .32s}
   .scrim{transition:opacity .2s ease}
-  .grid.swap .card{animation:rise .28s ease both}
-  @keyframes rise{from{transform:translateY(6px);opacity:.4}to{transform:none;opacity:1}}
 }
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <span class="logo" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7c0-1.5 1.5-1.5 1.5-3M13.5 7c0-1.5 1.5-1.5 1.5-3"/></svg></span>
-    <div><h1>냉장고 레시피북</h1><p id="brandCount">요리 목록</p></div>
-  </div>
-  <nav class="nav" id="nav" aria-label="보기">
-    <button type="button" data-tab="all" aria-pressed="true">전체<b id="cAll"></b></button>
-    <button type="button" data-tab="ready" aria-pressed="false">바로 가능<b id="cReady"></b></button>
-    <button type="button" data-tab="near" aria-pressed="false">1~2개 부족<b id="cNear"></b></button>
-    <button type="button" data-tab="fav" aria-pressed="false">즐겨찾기<b id="cFav"></b></button>
-  </nav>
+<header class="top"><div class="in">
+  <div class="brand"><h1>냉장고 레시피북</h1><p id="brandCount"></p></div>
   <div class="acts">
     <button class="sync" id="sync" data-s="local" type="button"><i></i><span id="syncText" role="status">불러오는 중</span></button>
-    <button class="btn primary" id="btnAdd" type="button">+ <span class="wide">레시피</span>추가</button>
+    <button class="btn quiet hd" id="btnXlsx" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/></svg>엑셀</button>
+    <button class="btn quiet hd" id="btnSync" type="button" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>동기화</button>
+    <button class="btn primary" id="btnAdd" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="hd">레시피 추가</span></button>
   </div>
-</header>
+</div></header>
 
 <div class="page">
-  <div class="head"><h2 id="headTitle">전체 요리</h2><p id="headSub"></p></div>
-
   <div class="notice" id="syncNote" hidden>
     <span>지금은 이 기기에만 저장됩니다. 동기화를 켜면 휴대폰·아이패드·PC가 같은 즐겨찾기와 레시피를 봅니다.</span>
     <button class="btn small primary" id="syncNoteBtn" type="button">동기화 켜기</button>
     <button class="btn small ghost" id="syncNoteX" type="button">닫기</button>
   </div>
 
-  <div class="tiles" id="tiles">
-    <button type="button" class="tile sky" id="tilePick">
-      <span class="lab">고른 재료<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M5 9h14l-1.5 10h-11z"/><path d="M9 9l3-5 3 5"/></svg></span></span>
-      <span><span class="big" id="nPick">0<small>개</small></span><span class="sub" id="subPick"></span></span>
-    </button>
-    <button type="button" class="tile peach" data-tab="ready" aria-pressed="false">
-      <span class="lab">바로 만들 수 있음<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></span>
-      <span><span class="big" id="nReady">0<small>개</small></span><span class="sub">재료가 다 있는 요리</span></span>
-    </button>
-    <button type="button" class="tile sand" data-tab="near" aria-pressed="false">
-      <span class="lab">1~2개 부족<span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></span>
-      <span><span class="big" id="nNear">0<small>개</small></span><span class="sub">조금만 사 오면 되는 요리</span></span>
-    </button>
-    <button type="button" class="tile white" data-tab="fav" aria-pressed="false">
-      <span class="lab">즐겨찾기<span class="ico" style="background:var(--sunken)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg></span></span>
-      <span><span class="big" id="nFav">0<small>개</small></span><span class="sub">자주 해 먹는 요리</span></span>
-    </button>
-  </div>
-
   <div class="cols">
-    <aside class="pantry" id="pantry" aria-label="내 재료">
+    <aside class="pantry" id="pantry" aria-label="냉장고 재료">
       <div class="phead">
         <div class="row">
-          <h3>내 재료</h3>
+          <h2>냉장고</h2>
           <button class="btn small primary pclose" id="pClose" type="button">완료</button>
         </div>
         <div class="seg" role="group" aria-label="재료 구분">
@@ -360,6 +344,20 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5;border-radius:14p
     </aside>
 
     <main class="main">
+      <section class="fridge" aria-label="냉장고에 있는 재료">
+        <div class="row"><h2>냉장고</h2><button class="btn small" id="dockBtn" type="button">재료 전체 보기</button></div>
+        <p class="sub" id="fridgeSub"></p>
+        <div class="shelf" id="picked" aria-label="고른 재료"></div>
+        <div class="shelf" id="shelf" aria-label="자주 쓰는 재료"></div>
+      </section>
+
+      <div class="head"><h2 id="headTitle">전체 요리</h2><p id="headSub"></p></div>
+      <nav class="nav" id="nav" aria-label="보기">
+        <button type="button" data-tab="ready" aria-pressed="false">바로 가능<b id="cReady">0</b></button>
+        <button type="button" data-tab="near" aria-pressed="false">1~2개 부족<b id="cNear">0</b></button>
+        <button type="button" data-tab="fav" aria-pressed="false">즐겨찾기<b id="cFav">0</b></button>
+        <button type="button" data-tab="all" aria-pressed="true">전체<b id="cAll">0</b></button>
+      </nav>
       <div class="tools">
         <label class="search"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
           <input class="field" id="q" type="search" placeholder="요리 이름, 채널, 재료로 검색" autocomplete="off" aria-label="요리 검색"></label>
@@ -370,24 +368,27 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5;border-radius:14p
           <option value="no">번호순</option>
           <option value="name">이름순</option>
         </select>
-        <button class="btn tool" id="btnXlsx" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/></svg>엑셀</button>
-        <button class="btn tool" id="btnSync" type="button" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>동기화</button>
       </div>
-      <div class="picked" id="picked" aria-label="고른 재료"></div>
       <div class="listhead"><span id="summary"></span>
         <label class="check" id="onlyWrap"><input type="checkbox" id="onlyUsing" checked> 고른 재료가 들어간 요리만</label></div>
       <div class="grid" id="grid"></div>
     </main>
   </div>
 </div>
-
 <footer class="foot" id="foot"></footer>
-<button class="scrim" id="scrim" type="button" aria-label="재료 고르기 닫기" tabindex="-1"></button>
-<div class="dock"><button class="btn primary" id="dockBtn" type="button">재료 고르기</button></div>
+
+<button class="scrim" id="scrim" type="button" aria-label="냉장고 닫기" tabindex="-1"></button>
+<nav class="tabbar" id="tabbar" aria-label="메뉴">
+  <button type="button" data-go="list" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7.5c0-1.6 1.5-1.6 1.5-3.2M13.5 7.5c0-1.6 1.5-1.6 1.5-3.2"/></svg>요리</button>
+  <button type="button" data-go="pantry" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9.5 6.5v1.5M9.5 13v3"/></svg>냉장고</button>
+  <button type="button" data-go="fav" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg>즐겨찾기</button>
+  <button type="button" data-go="more" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>더보기</button>
+</nav>
 
 <dialog id="dlgDetail"><div class="dlg" id="detail"></div></dialog>
 <dialog id="dlgEdit"><form class="dlg" id="editForm" novalidate></form></dialog>
 <dialog id="dlgSync" class="narrow"><div class="dlg" id="syncBox"></div></dialog>
+<dialog id="dlgMore" class="narrow sheet"><div class="dlg" id="moreBox"></div></dialog>
 <dialog id="dlgXlsx"><div class="dlg" id="xlsxBox"></div></dialog>
 <input type="file" id="xlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <dialog id="dlgConfirm" class="narrow"><div class="dlg" id="confirmBox"></div></dialog>
@@ -397,8 +398,8 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5;border-radius:14p
 "use strict";
 /*TAGGER-START*/
 // 재료 문구 → 표준 재료 이름. 위에 있는 규칙이 먼저 적용됨. [정규식, 표준 이름]; null = 물·육수류(무시), '' = 도구 등(무시)
-const TAG_RULES = /*RULES*/[["쌀뜨물|김칫국물|면수|생수|얼음물|찬물|끓는 물|미지근한 물|다시마 물|불린 물|다시 육수|디포리육수|고기 육수|(?\u003c![가-힣])육수(?![가-힣])",null],["종이호일|쿠킹호일|꼬치|양념장",""],["소고기 다시다|멸치 다시다|조개다시다|다시다|미원|MSG|치킨스톡|치킨파우더|코인육수|핵산|맛샘|연두|닭육수","조미료(다시다·미원·스톡)"],["시판 사골곰탕|사골곰탕 1팩","사골곰탕(시판)"],["평양냉면육수","냉면육수(시판)"],["고추기름|라조장|라오깐마|칠리페이스트|고추 오일","고추기름·라조장"],["고추장","고추장"],["고춧가루|고추가루","고춧가루"],["땅콩버터","땅콩버터"],["땅콩","땅콩"],["토마토케첩|케첩","케첩"],["토마토 스파게티 소스|토마토 파스타 소스|토마토 소스","토마토소스"],["토마토 주스","토마토주스"],["바비큐 소스","바비큐소스"],["우스터","우스터소스"],["스리라차","스리라차"],["쯔유|가쓰오다시","쯔유"],["와사비","와사비"],["연겨자|겨자","연겨자"],["페퍼론치노|칠리 플레이크|레드페퍼","페퍼론치노"],["파프리카 가루","파프리카가루"],["큐민","큐민"],["월계수","월계수잎"],["두반장","두반장"],["춘장","춘장"],["쌈장","쌈장"],["흑된장|토장|맥된장|된장","된장"],["새우젓","새우젓"],["멸치액젓|까나리액젓|까나리|참치액젓|참치액|액젓","액젓·참치액"],["굴소스","굴소스"],["노추","노추(노두유)"],["진간장|양조간장|국간장|조선간장|맛간장|어간장|회간장|연간장|우스쿠치|간장","간장"],["흑설탕|황설탕|마스코바도|원당|알룰로스|스테비아|감미료|설탕","설탕"],["물엿|올리고당|(?\u003c![가-힣])꿀","물엿·올리고당·꿀"],["매실청","매실청"],["과일청|딸기잼|(?\u003c![가-힣])잼(?![가-힣])","잼·과일청"],["맛소금|꽃소금|소금","소금"],["통후추|후춧가루|후추","후추"],["들기름","들기름"],["참기름","참기름"],["올리브오일|올리브유","올리브오일"],["그린 올리브|올리브","올리브"],["식용유|(?\u003c![가-힣])오일","식용유"],["들깨가루|통들깨|들깨","들깨가루"],["깨소금|참깨|통깨|볶음깨|간 깨|(?\u003c![가-힣])깨(?![가-힣])","깨"],["현미식초|식초|적초","식초"],["복분자주","복분자주"],["막걸리","막걸리"],["화이트와인","화이트와인"],["맛술|미림|청주|소주|약주|청하|사케","맛술·청주"],["감자전분|전분가루|전분물|전분","전분"],["빵가루","빵가루"],["콩가루","콩가루"],["호떡 믹스","호떡믹스"],["중력밀가루|밀가루|부침가루|수제비 반죽","밀가루·부침가루"],["마요네즈","마요네즈"],["골든커리|고형 ?카레|카레","카레(고형)"],["카누|커피가루","커피가루"],["사이다","사이다"],["치즈롤 식빵|식빵|바게트|단과자빵 생지","빵·식빵"],["모짜렐라 치즈|체다치즈|파마산 치즈가루|파마산 치즈|크림치즈|치즈","치즈"],["버터","버터"],["생크림","생크림"],["요거트","요거트"],["우유","우유"],["메추리알","메추리알"],["계란후라이|계란|달걀","계란"],["두부","두부"],["짜파게티","짜파게티"],["멸치칼국수 라면|농심 멸치칼국수|오징어짬뽕 라면 ?스프|신라면|너구리 라면|사리곰탕면|감자면|라면사리|라면","라면"],["칼국수면","칼국수면"],["스파게티면|파스타면","파스타면"],["쌀국수","쌀국수"],["삶은 중화면|중화면","중화면"],["소면|중면|국수면|메밀면","소면·국수"],["당면","당면"],["토르티야","토르티야"],["라이스페이퍼","라이스페이퍼"],["햇반|즉석밥|냉동밥|찬밥|귀리밥|흰밥|(?\u003c![가-힣])밥(?![가-힣])|(?\u003c![가-힣])쌀(?![가-힣])","밥"],["(?\u003c![가-힣])떡(?![가-힣])","떡"],["돼지 등뼈","돼지 등뼈"],["우삼겹|차돌박이","차돌박이·우삼겹"],["대패삼겹살|통삼겹살|통오겹살|삼겹살","삼겹살"],["다진 소고기|소고기 다짐육|다짐육|다진 고기","다진 고기"],["대패 목살|돼지 목살|돼지 앞다리살|앞다리살|돼지 가브리살|항정살|돼지 사태|흑돼지|돼지고기","돼지고기(목살·앞다리 등)"],["소 갈빗살|아롱사태|소갈비|소불고기|불고기감|큐브 스테이크|육회용 소고기|샤브샤브용 소고기|샤브고기|소고기 근막|소고기","소고기"],["닭다리살|통닭다리|닭날개|닭안심|닭가슴살|볶음탕용 닭|통닭|(?\u003c![가-힣])닭(?![가-힣])","닭고기"],["베이컨","베이컨"],["비엔나소시지|소시지|스팸|캔햄|(?\u003c![가-힣])햄(?![가-힣])","소시지·햄"],["순대","순대"],["참치캔|기름 뺀 참치|(?\u003c![가-힣])참치(?![가-힣])","참치캔"],["대뱃살|중뱃살|속살|가마살|배꼽살|황새치|특수부위","참치(횟감)"],["흰살생선","흰살생선(회)"],["전복","전복"],["꽃게|게딱지장","꽃게"],["게맛살","게맛살"],["노바시 새우|대하|새우","새우"],["오징어","오징어"],["바지락|백합 조개|가리비|조개","조개·바지락"],["해물믹스|해산물|해물","해물믹스"],["북어|황태","황태·북어"],["어묵","어묵"],["디포리","멸치·디포리"],["시오콘부|다시마","다시마"],["김가루|조미김|구운 김|김자반|감태","김"],["김치|묵은지","김치"],["마늘종","마늘종"],["마늘","마늘"],["초생강|생강","생강"],["양파","양파"],["양배추","양배추"],["양송이버섯|양송이","양송이버섯"],["표고버섯|표고","표고버섯"],["팽이버섯","팽이버섯"],["버섯","버섯"],["대파|파채|파뿌리|파기름","대파"],["쪽파","쪽파"],["청양고추|청고추|홍고추|(?\u003c![가-힣])고추(?![가-힣])","고추(청양·홍)"],["감자","감자"],["당근","당근"],["애호박","애호박"],["무채|(?\u003c![가-힣])무(?![가-힣])","무"],["얼갈이","얼갈이배추"],["봄동","봄동"],["알배추|배추","배추·알배추"],["청경채","청경채"],["시래기","시래기"],["우엉","우엉"],["냉이","냉이"],["달래","달래"],["미나리","미나리"],["깻잎","깻잎"],["부추","부추"],["숙주","숙주"],["콩나물","콩나물"],["방울토마토|토마토","토마토"],["파프리카|피망","파프리카·피망"],["레몬","레몬"],["생바질|바질","바질"],["파슬리","파슬리"],["스위트콘","스위트콘"],["샐러드 채소|양상추","샐러드 채소"],["사과","사과"],["(?\u003c![가-힣])배(?![가-힣])","배"]]/*END-RULES*/;
-const TAG_CATS = /*CATS*/{"육류":["소고기","차돌박이·우삼겹","다진 고기","삼겹살","돼지고기(목살·앞다리 등)","돼지 등뼈","닭고기","베이컨","소시지·햄","순대"],"해산물":["새우","오징어","조개·바지락","해물믹스","전복","꽃게","게맛살","참치캔","참치(횟감)","흰살생선(회)","황태·북어","어묵","멸치·디포리","다시마","김"],"채소·과일":["양파","대파","쪽파","마늘","마늘종","생강","고추(청양·홍)","감자","당근","애호박","무","배추·알배추","얼갈이배추","봄동","양배추","청경채","김치","콩나물","숙주","부추","미나리","깻잎","냉이","달래","시래기","우엉","표고버섯","양송이버섯","팽이버섯","버섯","토마토","파프리카·피망","레몬","바질","파슬리","스위트콘","샐러드 채소","올리브","사과","배"],"면·밥·빵":["밥","라면","짜파게티","파스타면","칼국수면","소면·국수","중화면","쌀국수","당면","떡","빵·식빵","토르티야","라이스페이퍼","호떡믹스"],"계란·두부·유제품":["계란","메추리알","두부","버터","치즈","우유","생크림","요거트"],"양념·소스":["간장","설탕","소금","후추","고춧가루","고추장","된장","쌈장","참기름","들기름","식용유","올리브오일","깨","식초","맛술·청주","물엿·올리고당·꿀","매실청","액젓·참치액","새우젓","굴소스","조미료(다시다·미원·스톡)","전분","밀가루·부침가루","빵가루","마요네즈","케첩","들깨가루","두반장","춘장","고추기름·라조장","노추(노두유)","땅콩버터","땅콩","카레(고형)","토마토소스","토마토주스","바비큐소스","우스터소스","스리라차","쯔유","와사비","연겨자","페퍼론치노","파프리카가루","큐민","월계수잎","잼·과일청","콩가루","사골곰탕(시판)","냉면육수(시판)","막걸리","화이트와인","복분자주","커피가루","사이다"]}/*END-CATS*/;
+const TAG_RULES = /*RULES*/[["쌀뜨물|김칫국물|면수|생수|얼음물|찬물|끓는 물|미지근한 물|다시마 물|불린 물|다시 육수|디포리육수|고기 육수|(?\u003c![가-힣])육수(?![가-힣])",null],["종이호일|쿠킹호일|꼬치|양념장",""],["소고기 다시다|멸치 다시다|조개다시다|다시다|미원|MSG|치킨스톡|치킨파우더|코인육수|핵산|맛샘|연두|닭육수","조미료(다시다·미원·스톡)"],["시판 사골곰탕|사골곰탕 1팩","사골곰탕(시판)"],["평양냉면육수","냉면육수(시판)"],["고추기름|라조장|라오깐마|칠리페이스트|고추 오일","고추기름·라조장"],["고추장","고추장"],["고춧가루|고추가루","고춧가루"],["땅콩버터","땅콩버터"],["땅콩","땅콩"],["토마토케첩|케첩","케첩"],["토마토 스파게티 소스|토마토 파스타 소스|토마토 소스","토마토소스"],["토마토 주스","토마토주스"],["바비큐 소스","바비큐소스"],["우스터","우스터소스"],["스리라차","스리라차"],["쯔유|가쓰오다시","쯔유"],["와사비","와사비"],["연겨자|겨자","연겨자"],["건고추|베트남 고추|페퍼론치노|칠리 플레이크|레드페퍼","건고추·페퍼론치노"],["파프리카 가루","파프리카가루"],["큐민","큐민"],["월계수","월계수잎"],["두반장","두반장"],["춘장","춘장"],["쌈장","쌈장"],["흑된장|토장|맥된장|된장","된장"],["새우젓","새우젓"],["멸치액젓|까나리액젓|까나리|참치액젓|참치액|액젓","액젓·참치액"],["굴소스","굴소스"],["노추","노추(노두유)"],["진간장|양조간장|국간장|조선간장|맛간장|어간장|회간장|연간장|우스쿠치|간장","간장"],["흑설탕|황설탕|마스코바도|원당|알룰로스|스테비아|감미료|설탕","설탕"],["물엿|올리고당|(?\u003c![가-힣])꿀","물엿·올리고당·꿀"],["매실청","매실청"],["과일청|딸기잼|(?\u003c![가-힣])잼(?![가-힣])","잼·과일청"],["맛소금|꽃소금|소금","소금"],["통후추|후춧가루|후추","후추"],["들기름","들기름"],["참기름","참기름"],["올리브오일|올리브유","올리브오일"],["그린 올리브|올리브","올리브"],["식용유|(?\u003c![가-힣])오일","식용유"],["들깨가루|통들깨|들깨","들깨가루"],["깨소금|참깨|통깨|볶음깨|간 깨|(?\u003c![가-힣])깨(?![가-힣])","깨"],["현미식초|식초|적초","식초"],["복분자주","복분자주"],["막걸리","막걸리"],["화이트와인","화이트와인"],["요리술|맛술|미림|청주|소주|약주|청하|사케","맛술·청주"],["감자전분|전분가루|전분물|전분","전분"],["빵가루","빵가루"],["콩가루","콩가루"],["호떡 믹스","호떡믹스"],["중력밀가루|밀가루|부침가루|수제비 반죽","밀가루·부침가루"],["마요네즈","마요네즈"],["골든커리|고형 ?카레|카레","카레(고형)"],["카누|커피가루","커피가루"],["사이다","사이다"],["치즈롤 식빵|식빵|바게트|단과자빵 생지","빵·식빵"],["모짜렐라 치즈|체다치즈|파마산 치즈가루|파마산 치즈|크림치즈|치즈","치즈"],["버터","버터"],["생크림","생크림"],["요거트","요거트"],["우유","우유"],["메추리알","메추리알"],["계란후라이|계란|달걀","계란"],["두부","두부"],["짜파게티","짜파게티"],["멸치칼국수 라면|농심 멸치칼국수|오징어짬뽕 라면 ?스프|신라면|너구리 라면|사리곰탕면|감자면|라면사리|라면","라면"],["칼국수면","칼국수면"],["스파게티면|파스타면","파스타면"],["쌀국수","쌀국수"],["삶은 중화면|중화면","중화면"],["소면|중면|국수면|메밀면","소면·국수"],["당면","당면"],["토르티야","토르티야"],["라이스페이퍼","라이스페이퍼"],["햇반|즉석밥|냉동밥|찬밥|귀리밥|흰밥|(?\u003c![가-힣])밥(?![가-힣])|(?\u003c![가-힣])쌀(?![가-힣])","밥"],["(?\u003c![가-힣])떡(?![가-힣])","떡"],["돼지 등뼈","돼지 등뼈"],["우삼겹|차돌박이","차돌박이·우삼겹"],["대패삼겹살|통삼겹살|통오겹살|삼겹살","삼겹살"],["다진 소고기|소고기 다짐육|다짐육|다진 고기","다진 고기"],["대패 목살|돼지 목살|돼지 앞다리살|앞다리살|돼지 가브리살|항정살|돼지 사태|흑돼지|돼지고기","돼지고기(목살·앞다리 등)"],["소 갈빗살|아롱사태|소갈비|소불고기|불고기감|큐브 스테이크|육회용 소고기|샤브샤브용 소고기|샤브고기|소고기 근막|소고기","소고기"],["닭다리살|통닭다리|닭날개|닭안심|닭가슴살|볶음탕용 닭|통닭|(?\u003c![가-힣])닭(?![가-힣])","닭고기"],["베이컨","베이컨"],["비엔나소시지|소시지|스팸|캔햄|(?\u003c![가-힣])햄(?![가-힣])","소시지·햄"],["순대","순대"],["참치캔|기름 뺀 참치|(?\u003c![가-힣])참치(?![가-힣])","참치캔"],["대뱃살|중뱃살|속살|가마살|배꼽살|황새치|특수부위","참치(횟감)"],["흰살생선","흰살생선(회)"],["전복","전복"],["꽃게|게딱지장","꽃게"],["게맛살","게맛살"],["노바시 새우|대하|새우","새우"],["오징어","오징어"],["바지락|백합 조개|가리비|조개","조개·바지락"],["해물믹스|해산물|해물","해물믹스"],["북어|황태","황태·북어"],["어묵","어묵"],["디포리","멸치·디포리"],["시오콘부|다시마","다시마"],["김가루|조미김|구운 김|김자반|감태","김"],["김치|묵은지","김치"],["마늘종","마늘종"],["마늘","마늘"],["초생강|생강","생강"],["양파","양파"],["양배추","양배추"],["양송이버섯|양송이","양송이버섯"],["표고버섯|표고","표고버섯"],["팽이버섯","팽이버섯"],["버섯","버섯"],["대파|파채|파뿌리|파기름","대파"],["쪽파","쪽파"],["청양고추|청고추|홍고추|(?\u003c![가-힣])고추(?![가-힣])","고추(청양·홍)"],["감자","감자"],["당근","당근"],["애호박","애호박"],["무채|(?\u003c![가-힣])무(?![가-힣])","무"],["얼갈이","얼갈이배추"],["봄동","봄동"],["알배추|배추","배추·알배추"],["청경채","청경채"],["시래기","시래기"],["우엉","우엉"],["냉이","냉이"],["달래","달래"],["미나리","미나리"],["깻잎","깻잎"],["부추","부추"],["숙주","숙주"],["콩나물","콩나물"],["방울토마토|토마토","토마토"],["파프리카|피망","파프리카·피망"],["레몬","레몬"],["생바질|바질","바질"],["파슬리","파슬리"],["스위트콘","스위트콘"],["샐러드 채소|양상추","샐러드 채소"],["사과","사과"],["(?\u003c![가-힣])배(?![가-힣])","배"]]/*END-RULES*/;
+const TAG_CATS = /*CATS*/{"육류":["소고기","차돌박이·우삼겹","다진 고기","삼겹살","돼지고기(목살·앞다리 등)","돼지 등뼈","닭고기","베이컨","소시지·햄","순대"],"해산물":["새우","오징어","조개·바지락","해물믹스","전복","꽃게","게맛살","참치캔","참치(횟감)","흰살생선(회)","황태·북어","어묵","멸치·디포리","다시마","김"],"채소·과일":["양파","대파","쪽파","마늘","마늘종","생강","고추(청양·홍)","감자","당근","애호박","무","배추·알배추","얼갈이배추","봄동","양배추","청경채","김치","콩나물","숙주","부추","미나리","깻잎","냉이","달래","시래기","우엉","표고버섯","양송이버섯","팽이버섯","버섯","토마토","파프리카·피망","레몬","바질","파슬리","스위트콘","샐러드 채소","올리브","사과","배"],"면·밥·빵":["밥","라면","짜파게티","파스타면","칼국수면","소면·국수","중화면","쌀국수","당면","떡","빵·식빵","토르티야","라이스페이퍼","호떡믹스"],"계란·두부·유제품":["계란","메추리알","두부","버터","치즈","우유","생크림","요거트"],"양념·소스":["간장","설탕","소금","후추","고춧가루","고추장","된장","쌈장","참기름","들기름","식용유","올리브오일","깨","식초","맛술·청주","물엿·올리고당·꿀","매실청","액젓·참치액","새우젓","굴소스","조미료(다시다·미원·스톡)","전분","밀가루·부침가루","빵가루","마요네즈","케첩","들깨가루","두반장","춘장","고추기름·라조장","노추(노두유)","땅콩버터","땅콩","카레(고형)","토마토소스","토마토주스","바비큐소스","우스터소스","스리라차","쯔유","와사비","연겨자","건고추·페퍼론치노","파프리카가루","큐민","월계수잎","잼·과일청","콩가루","사골곰탕(시판)","냉면육수(시판)","막걸리","화이트와인","복분자주","커피가루","사이다"]}/*END-CATS*/;
 const DEFAULT_PANTRY = /*PANTRY*/["간장","설탕","소금","후추","고춧가루","고추장","된장","참기름","들기름","식용유","올리브오일","깨","식초","맛술·청주","물엿·올리고당·꿀","매실청","액젓·참치액","굴소스","조미료(다시다·미원·스톡)","전분","밀가루·부침가루","마요네즈","케첩","마늘"]/*END-PANTRY*/;
 const Tagger = (() => {
   const rules = TAG_RULES.map(([p, t]) => [new RegExp(p, 'g'), t]);
@@ -511,7 +512,32 @@ const $ = id => document.getElementById(id);
 const clone = o => JSON.parse(JSON.stringify(o));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const STAR = () => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M12 3.2l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17.1 6.6 20l1.1-6.1L3.2 9.6l6.1-.8z'); s.append(p); return s; };
-const setBig = (id, n) => $(id).replaceChildren(String(n), h('small', null, '개'));
+// 분류 → 한 글자 배지(색은 CSS의 data-c)
+const CAT_STYLE = [['국', 'soup', /국|찌개|탕/], ['면', 'noodle', /면|파스타/], ['볶', 'main', /메인|볶음|구이/], ['밥', 'rice', /밥|일품/], ['찬', 'side', /반찬/], ['양', 'west', /양식|오븐/],
+  ['일', 'asia', /일식|아시안/], ['해', 'sea', /해산물|안주/], ['빵', 'bake', /베이킹|디저트/], ['샐', 'salad', /샐러드|다이어트/], ['중', 'china', /중식|튀김/], ['팁', 'etc', /정보|가이드/]];
+function badge(cat) {
+  const c = (cat || '').trim(), hit = CAT_STYLE.find(x => x[2].test(c));
+  return h('span', { class: 'badge', 'data-c': hit ? hit[1] : 'etc', 'aria-hidden': 'true' }, hit ? hit[0] : (c[0] || '요'));
+}
+// 재료 일치 고리. 같은 요리의 직전 값에서 새 값으로 움직임
+const SVGNS = 'http://www.w3.org/2000/svg', RING_C = 2 * Math.PI * 19, ringPrev = {};
+function ring(m, id) {
+  const full = m.missing.length === 0, p = m.need ? m.ok / m.need : 1, from = ringPrev[id] === undefined ? p : ringPrev[id];
+  ringPrev[id] = p;
+  const svg = document.createElementNS(SVGNS, 'svg'); svg.setAttribute('viewBox', '0 0 46 46');
+  let prog;
+  for (const cls of ['tr', 'pr']) {
+    const c = document.createElementNS(SVGNS, 'circle');
+    c.setAttribute('class', cls); c.setAttribute('cx', '23'); c.setAttribute('cy', '23'); c.setAttribute('r', '19');
+    if (cls === 'pr') { c.setAttribute('stroke-dasharray', RING_C.toFixed(1)); c.setAttribute('stroke-dashoffset', (RING_C * (1 - from)).toFixed(1)); prog = c; }
+    svg.append(c);
+  }
+  if (from !== p) requestAnimationFrame(() => requestAnimationFrame(() => prog.setAttribute('stroke-dashoffset', (RING_C * (1 - p)).toFixed(1))));
+  let mid;
+  if (full) { mid = document.createElementNS(SVGNS, 'svg'); mid.setAttribute('viewBox', '0 0 24 24'); mid.setAttribute('class', 'ck'); const d = document.createElementNS(SVGNS, 'path'); d.setAttribute('d', 'M5.5 12.5l4.2 4.2L18.5 8'); mid.append(d); }
+  else mid = h('span', null, m.ok + '/' + m.need);
+  return h('div', { class: 'ring' + (full ? ' full' : ''), role: 'img', 'aria-label': '재료 ' + m.need + '개 중 ' + m.ok + '개 있음' }, svg, mid);
+}
 
 /* ---------- 데이터 ---------- */
 function allRecipes() {
@@ -545,14 +571,17 @@ function loadLocal() {
     if (d.user && typeof d.user === 'object') S.user = d.user;
   } catch (e) { /* 없으면 기본값으로 시작 */ }
 }
+// 재료 이름을 바꾼 경우, 예전 이름으로 저장된 선택을 새 이름으로 이어받음
+const TAG_RENAMED = { '파프리카': '파프리카·피망', '페퍼론치노': '건고추·페퍼론치노' };
+const renamed = list => (list || []).map(x => TAG_RENAMED[x] || x);
 function applyMeta(d) {
-  S.fav = new Set(d.fav || []); S.del = new Set(d.del || []); S.have = new Set(d.have || []);
-  if (Array.isArray(d.pantry)) S.pantry = new Set(d.pantry);
+  S.fav = new Set(d.fav || []); S.del = new Set(d.del || []); S.have = new Set(renamed(d.have));
+  if (Array.isArray(d.pantry)) S.pantry = new Set(renamed(d.pantry));
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612021027"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"0.7","date":"2026-12-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612021048"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"0.8","date":"2026-12-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -744,8 +773,8 @@ function renderPantry() {
     any = true;
     list.sort((a, b) => (counts[b] || 0) - (counts[a] || 0) || a.localeCompare(b, 'ko'));
     const set = mode === 'have' ? S.have : S.pantry;
-    body.append(h('section', { class: 'group' },
-      h('h4', null, c),
+    body.append(h('section', { class: 'group', 'data-g': c },
+      h('h3', null, c),
       h('div', { class: 'chips' }, list.map(t => h('button', {
         type: 'button', class: 'chip', 'aria-pressed': set.has(t) ? 'true' : 'false',
         onclick: () => { set.has(t) ? set.delete(t) : set.add(t); if (mode === 'pantry') S.have.delete(t); changedMeta(); render(); }
@@ -756,9 +785,12 @@ function renderPantry() {
   body.scrollTop = keep;
   $('pfootText').replaceChildren('고른 재료 ', h('b', { class: 'num' }, S.have.size), '개 · 기본 양념 ', h('b', { class: 'num' }, S.pantry.size), '개');
   $('btnClear').disabled = S.have.size === 0;
-  $('dockBtn').textContent = S.have.size ? '재료 고르기 · ' + S.have.size + '개 고름' : '가지고 있는 재료 고르기';
+  // 좁은 화면 위쪽 선반: 고른 재료 + 아직 안 고른 재료 중 요리에 많이 쓰이는 것
   $('picked').replaceChildren(...[...S.have].map(t => h('button', { type: 'button', class: 'chip', 'aria-pressed': 'true', 'aria-label': t + ' 빼기', onclick: () => toggleHave(t) }, t, h('small', null, '×'))));
   $('picked').hidden = S.have.size === 0;
+  const sugg = Object.keys(counts).filter(t => !S.have.has(t) && !S.pantry.has(t) && TAG_CAT[t] && TAG_CAT[t] !== SAUCE_CAT).sort((a, b) => counts[b] - counts[a]).slice(0, 18);
+  $('shelf').replaceChildren(...sugg.map(t => h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: () => toggleHave(t) }, t, h('small', null, counts[t]))));
+  $('fridgeSub').textContent = '있는 재료를 누르면 만들 수 있는 요리가 바로 바뀝니다.'; $('fridgeSub').hidden = S.have.size > 0;
 }
 
 /* ---------- 요리 목록 ---------- */
@@ -785,17 +817,16 @@ function visibleRecipes(base) {
 }
 function card({ r, m }) {
   const fav = S.fav.has(r.id);
-  const lack = m.missing.length === 0
-    ? [h('span', { class: 'ok' }, '재료 다 있음')]
-    : [...m.missing.slice(0, 3).map(q => h('span', null, reqLabel(q))), m.missing.length > 3 ? h('span', null, '외 ' + (m.missing.length - 3) + '개') : null];
+  const lack = m.missing.length ? h('div', { class: 'lack' }, h('span', { class: 'more' }, '부족'), m.missing.slice(0, 2).map(q => h('span', null, reqLabel(q))),
+    m.missing.length > 2 ? h('span', { class: 'more' }, '외 ' + (m.missing.length - 2) + '개') : null) : null;
   return h('article', { class: 'card' },
     h('button', { type: 'button', class: 'open', 'aria-label': r.name + ' 자세히 보기', onclick: () => openDetail(r.id) }),
-    h('button', { type: 'button', class: 'star', 'aria-pressed': fav ? 'true' : 'false', 'aria-label': fav ? '즐겨찾기 해제' : '즐겨찾기', onclick: () => toggleFav(r.id) }, STAR()),
-    h('h3', null, r.name),
-    h('div', { class: 'meta' }, h('span', { class: 'pill' }, r.cat || '미분류'), r.sg && r.sg !== '해당 없음' ? h('span', { class: 'pill serv' }, r.sg) : null, r.src ? h('span', null, r.src) : null),
-    h('div', { class: 'meter' }, h('div', { class: 'bar' }, h('i', { style: 'width:' + (m.need ? Math.round(m.ok / m.need * 100) : 100) + '%' })),
-      h('span', { class: 'num' }, '재료 ', h('b', null, m.ok), '/' + m.need)),
-    h('div', { class: 'lack' }, m.missing.length ? '부족' : null, lack));
+    badge(r.cat),
+    h('div', { class: 'cbody' }, h('h3', null, r.name),
+      h('div', { class: 'meta' }, r.sg && r.sg !== '해당 없음' ? h('span', { class: 'serv' }, r.sg) : null, r.src ? h('span', { class: 'src' }, r.src) : null),
+      lack),
+    h('div', { class: 'side' }, ring(m, r.id),
+      h('button', { type: 'button', class: 'star', 'aria-pressed': fav ? 'true' : 'false', 'aria-label': fav ? '즐겨찾기 해제' : '즐겨찾기', onclick: () => toggleFav(r.id) }, STAR())));
 }
 let lastView = '';
 function renderList() {
@@ -805,15 +836,14 @@ function renderList() {
   const nFav = all.filter(r => S.fav.has(r.id)).length;
   $('brandCount').textContent = '요리 ' + all.length + '개 · v' + APP.version;
   $('foot').replaceChildren('냉장고 레시피북 ', h('b', null, 'v' + APP.version), APP.date ? ' · ' + APP.date + ' 배포' : '', ' · 레시피 ' + all.length + '개');
-  setBig('nPick', S.have.size); setBig('nReady', nReady); setBig('nNear', nNear); setBig('nFav', nFav);
-  $('subPick').textContent = S.have.size ? [...S.have].slice(0, 3).join(', ') + (S.have.size > 3 ? ' 외 ' + (S.have.size - 3) + '개' : '') : '눌러서 재료 고르기';
   const tabCount = { all: all.length, ready: nReady, near: nNear, fav: nFav }[S.ui.tab];
   $('headTitle').replaceChildren(TAB_TITLE[S.ui.tab] + ' ', h('span', { class: 'cnt num' }, tabCount + '개'));
   $('cAll').textContent = all.length; $('cReady').textContent = nReady; $('cNear').textContent = nNear; $('cFav').textContent = nFav;
   $('headSub').textContent = S.have.size
     ? '고른 재료 ' + S.have.size + '개와 기본 양념으로 ' + nReady + '개는 바로 만들 수 있고, ' + nNear + '개는 재료 1~2개만 더 있으면 됩니다.'
-    : '가지고 있는 재료를 고르면 만들 수 있는 요리부터 보여 줍니다.';
+    : '냉장고에 있는 재료를 고르면 만들 수 있는 요리부터 보여 줍니다.';
   for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', b.dataset.tab === S.ui.tab);
+  for (const b of $('tabbar').querySelectorAll('[data-go]')) b.setAttribute('aria-pressed', b.dataset.go === (S.ui.tab === 'fav' ? 'fav' : 'list'));
   $('summary').replaceChildren(h('b', { class: 'num' }, list.length), '개 표시 · 전체 ', h('b', { class: 'num' }, all.length), '개');
   const grid = $('grid');
   if (!S.loaded) { grid.replaceChildren(h('div', { class: 'empty' }, '레시피를 불러오는 중입니다.')); return; }
@@ -822,7 +852,7 @@ function renderList() {
     grid.replaceChildren(h('div', { class: 'empty' }, why));
   } else grid.replaceChildren(...list.map(card));
   const view = S.ui.tab + '|' + S.ui.cat + '|' + S.ui.sg + '|' + S.ui.sort;
-  if (view !== lastView) { lastView = view; grid.classList.remove('swap'); void grid.offsetWidth; grid.classList.add('swap'); }
+  lastView = view;
   const cats = [...new Set(all.map(r => r.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
   const sel = $('cat'), cur = S.ui.cat;
   sel.replaceChildren(h('option', { value: '' }, '모든 분류'), ...cats.map(c => h('option', { value: c }, c + ' (' + all.filter(r => r.cat === c).length + ')')));
@@ -881,13 +911,16 @@ function openDetail(id) {
   const safeUrl = /^https:\/\//.test(r.url || '') ? r.url : '';
   $('detail').replaceChildren(
     h('div', { class: 'dhead' },
-      h('h2', null, r.name),
+      badge(r.cat), h('h2', null, r.name),
       h('button', { type: 'button', class: 'btn small ghost', onclick: () => $('dlgDetail').close() }, '닫기')),
     h('div', { class: 'dbody' },
-      h('div', { class: 'meta' }, h('span', { class: 'pill' }, r.cat || '미분류'), r.no ? h('span', { class: 'num' }, 'No.' + r.no) : null, r.src ? h('span', null, r.src) : null),
+      h('div', { class: 'facts' },
+        h('div', { class: 'fact' }, h('small', null, '분류'), h('b', null, r.cat || '미분류')),
+        r.serv ? h('div', { class: 'fact' }, h('small', null, '기준 인분' + (r.sb && r.sb !== '해당 없음' ? ' · ' + r.sb : '')), h('b', null, r.serv)) : null,
+        r.src ? h('div', { class: 'fact' }, h('small', null, '출처'), h('b', null, r.src)) : null,
+        r.no ? h('div', { class: 'fact' }, h('small', null, '번호'), h('b', { class: 'num' }, r.no)) : null),
       h('div', { class: 'split' },
         h('div', null,
-          r.serv ? h('div', { class: 'sec' }, h('h4', null, '기준 인분'), h('div', { class: 'servbox' }, h('b', null, r.serv), r.sb && r.sb !== '해당 없음' ? h('span', null, '근거: ' + r.sb) : null)) : null,
           h('div', { class: 'sec' }, h('h4', null, '내 재료와 비교 (' + m.ok + '/' + m.need + ')'),
             h('div', { class: 'tags' }, (r.req || []).map(q => h('span', { class: q.any.some(owned) ? '' : (q.opt ? 'opt' : 'no') }, reqLabel(q) + (q.opt ? ' (선택)' : ''))))),
           h('div', { class: 'sec' }, h('h4', null, '재료'), ingBlock(r.ing)),
@@ -1210,8 +1243,21 @@ function xlsxPreview(items, fileName) {
       work.length ? h('button', { type: 'button', class: 'btn primary', onclick: () => { $('dlgXlsx').close(); applyPlan(items); } }, work.length + '개 반영') : null));
 }
 $('btnXlsx').addEventListener('click', () => { xlsxHome(); $('dlgXlsx').showModal(); });
-if (!IN_CLAUDE && SB) {
-  const openSync = () => { syncDialog(); $('dlgSync').showModal(); };
+const CAN_SYNC = !IN_CLAUDE && !!SB;
+function openSync() { syncDialog(); $('dlgSync').showModal(); }
+// 좁은 화면의 '더보기': 추가·엑셀·동기화·기본 양념
+function moreDialog() {
+  const item = (title, sub, fn) => h('button', { type: 'button', onclick: () => { $('dlgMore').close(); fn(); } }, h('span', null, title, h('small', null, sub)));
+  $('moreBox').replaceChildren(
+    h('div', { class: 'dhead' }, h('h2', null, '더보기'), h('button', { type: 'button', class: 'btn small ghost', onclick: () => $('dlgMore').close() }, '닫기')),
+    h('div', { class: 'dbody' }, h('div', { class: 'menu' },
+      item('레시피 추가', '새 요리를 직접 적어 넣기', () => openEdit(null)),
+      item('기본 양념 설정', '늘 집에 있는 양념 ' + S.pantry.size + '개', () => { S.ui.mode = 'pantry'; renderPantry(); openSheet(true); }),
+      item('엑셀로 내보내기·가져오기', '전체 요리를 파일로 저장하거나 엑셀에서 불러오기', () => { xlsxHome(); $('dlgXlsx').showModal(); }),
+      CAN_SYNC ? item('기기 간 동기화', getCode() ? '켜져 있음 · 코드 보기' : '꺼져 있음 · 이 기기에만 저장 중', openSync) : null),
+      h('p', { class: 'hint', style: 'text-align:center' }, '냉장고 레시피북 v' + APP.version + (APP.date ? ' · ' + APP.date + ' 배포' : ''))));
+}
+if (CAN_SYNC) {
   $('btnSync').hidden = false;
   $('btnSync').addEventListener('click', openSync);
   $('sync').classList.add('can'); $('sync').addEventListener('click', openSync);     // 오른쪽 위 저장 상태 표시를 눌러도 열림
@@ -1242,19 +1288,20 @@ $('btnClear').addEventListener('click', () => { S.have.clear(); changedMeta(); r
 $('pClose').addEventListener('click', () => openSheet(false));
 $('scrim').addEventListener('click', () => openSheet(false));
 $('dockBtn').addEventListener('click', () => openSheet(true));
-$('tilePick').addEventListener('click', () => {
-  if (getComputedStyle($('pClose')).display !== 'none') openSheet(true);
-  else { $('pq').focus(); $('pantry').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-});
 document.addEventListener('keydown', e => { if (e.key === 'Escape') openSheet(false); });
 $('q').addEventListener('input', e => { S.ui.q = e.target.value; renderList(); });
 $('cat').addEventListener('change', e => { S.ui.cat = e.target.value; renderList(); });
 $('sg').addEventListener('change', e => { S.ui.sg = e.target.value; renderList(); });
 $('sort').addEventListener('change', e => { S.ui.sort = e.target.value; renderList(); });
 $('onlyUsing').addEventListener('change', e => { S.ui.onlyUsing = e.target.checked; renderList(); });
-function setTab(t) { S.ui.tab = S.ui.tab === t && t !== 'all' ? 'all' : t; renderList(); }
 $('nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { S.ui.tab = b.dataset.tab; renderList(); } });
-$('tiles').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
+$('tabbar').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  const go = b.dataset.go;
+  if (go === 'pantry') { S.ui.mode = 'have'; renderPantry(); openSheet(true); return; }
+  if (go === 'more') { moreDialog(); $('dlgMore').showModal(); return; }
+  openSheet(false); S.ui.tab = go === 'fav' ? 'fav' : 'all'; renderList(); window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 $('toastUndo').addEventListener('click', () => { const f = undo; undo = null; $('toast').hidden = true; if (f) f(); });
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
