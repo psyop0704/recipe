@@ -186,7 +186,7 @@ dialog.narrow{width:min(440px,calc(100% - 32px))}
 .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
 .split>div{display:flex;flex-direction:column;gap:20px;min-width:0}
 .dfoot{padding:14px 24px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.dfoot .grow{flex:1}
+.dfoot .grow,.mrow .grow{flex:1}
 .sec h4{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--muted)}
 .facts{display:flex;flex-wrap:wrap;gap:8px}
 .fact{background:var(--sunken);border-radius:var(--r-sm);padding:9px 13px;min-width:0}
@@ -198,6 +198,19 @@ dialog.narrow{width:min(440px,calc(100% - 32px))}
 .steps li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:11px}
 .steps li::before{content:counter(s);font-weight:800;font-size:12.5px;width:26px;height:26px;border-radius:9px;background:var(--cta);color:var(--cta-ink);display:grid;place-items:center;font-variant-numeric:tabular-nums}
 .tip{background:var(--lack-soft);color:var(--ink);border-radius:var(--r-sm);padding:12px 14px;margin:0}
+.memo{background:var(--accent-soft);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.memo .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
+.memo h4{margin:0;font-size:13px;font-weight:700;color:var(--accent)}
+.memo p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px;line-height:1.6}
+.memo textarea.field{min-height:120px}
+.memo .mrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.memoadd{width:100%;text-align:left;border:1.5px dashed var(--line);background:transparent;border-radius:var(--r);padding:12px 16px;display:flex;flex-direction:column;gap:2px}
+.memoadd:hover{border-color:var(--accent)}
+.memowrap{display:flex;flex-direction:column;gap:6px}
+.mundo .link{border:0;background:transparent;padding:6px 4px;font-size:inherit}
+.memoadd b{font-weight:700;color:var(--accent)}
+.memoadd small{font-size:12.5px;color:var(--muted)}
+.meta .mm{color:var(--accent);font-weight:700}
 .tags{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
 .tags span{border-radius:9px;padding:4px 10px;background:var(--ok-soft);color:var(--ok);font-weight:600}
 .tags span.no{background:var(--lack-soft);color:var(--lack)}
@@ -489,6 +502,7 @@ const TAB_TITLE = { all: '전체 요리', ready: '바로 만들 수 있는 요�
 const S = {
   seed: [], seedIds: new Set(), loaded: false,
   user: {},                    // id → 내가 고치거나 새로 넣은 레시피
+  notes: {},                   // id → 내 메모(글)
   fav: new Set(), del: new Set(), have: new Set(), pantry: new Set(DEFAULT_PANTRY),
   ui: { q: '', cat: '', sg: '', tab: 'all', onlyUsing: true, sort: 'match', mode: 'have', pq: '' }
 };
@@ -561,9 +575,10 @@ function match(r) {
 const reqLabel = q => q.any.join(' 또는 ');
 
 /* ---------- 저장: 이 기기(localStorage) + 가능하면 클라우드(db) ---------- */
+// 내 메모: 레시피 본문과 따로 둠(기본 레시피가 바뀌어도 메모는 남고, 메모만 써도 레시피를 '고친 것'으로 치지 않음)
 function snapshotMeta() { return { fav: [...S.fav], del: [...S.del], have: [...S.have], pantry: [...S.pantry], v: 2 }; }
 function saveLocal() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify({ ...snapshotMeta(), user: S.user })); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ ...snapshotMeta(), user: S.user, notes: S.notes })); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
 }
 function loadLocal() {
   try {
@@ -571,6 +586,7 @@ function loadLocal() {
     if (!d) return;
     const old = applyMeta(d);
     if (d.user && typeof d.user === 'object') { S.user = d.user; for (const id in S.user) migrateRecipe(S.user[id]); }
+    if (d.notes && typeof d.notes === 'object') S.notes = d.notes;
     if (old) saveLocal();                 // 새 형식으로 바로 다시 적어 둠
   } catch (e) { /* 없으면 기본값으로 시작 */ }
 }
@@ -591,15 +607,15 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612021107"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"0.10","date":"2026-12-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612021203"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"0.11","date":"2026-12-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
 // pendingMeta·pendingRec = 아직 서버에 올라가지 않은 변경. 기기에 적어 두고, 다음에 열었을 때 이 기기 내용을 우선함
-const Cloud = { be: null, kind: '', state: 'init', busy: 0, err: null, chains: {}, metaTimer: null, pendingMeta: false, pendingRec: new Set(), metaSeq: 0, recSeq: {} };
-function loadDirty() { try { const d = JSON.parse(localStorage.getItem(DIRTY_KEY) || 'null'); if (d) { Cloud.pendingMeta = !!d.meta; Cloud.pendingRec = new Set(d.rec || []); } } catch (e) { /* 없음 */ } }
-function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify({ meta: Cloud.pendingMeta, rec: [...Cloud.pendingRec] })); } catch (e) { /* 저장소를 못 쓰는 환경 */ } }
+const Cloud = { be: null, kind: '', state: 'init', busy: 0, err: null, chains: {}, metaTimer: null, pendingMeta: false, pendingRec: new Set(), pendingNote: new Set(), metaSeq: 0, recSeq: {}, noteSeq: {} };
+function loadDirty() { try { const d = JSON.parse(localStorage.getItem(DIRTY_KEY) || 'null'); if (d) { Cloud.pendingMeta = !!d.meta; Cloud.pendingRec = new Set(d.rec || []); Cloud.pendingNote = new Set(d.note || []); } } catch (e) { /* 없음 */ } }
+function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify({ meta: Cloud.pendingMeta, rec: [...Cloud.pendingRec], note: [...Cloud.pendingNote] })); } catch (e) { /* 저장소를 못 쓰는 환경 */ } }
 function renderSync() {
   let s = 'local', text = IN_CLAUDE || !SB ? '이 기기에만 저장' : getCode() ? '서버 연결 안 됨 · 이 기기에 저장' : '이 기기에만 저장';
   if (Cloud.state === 'init' || Cloud.state === 'connecting') { s = 'busy'; text = '저장소 연결 중'; }
@@ -615,10 +631,11 @@ function renderSync() {
 function claudeBackend(db) {
   return {
     async load() {
-      const [m, rs] = await Promise.all([db.doc('book/meta').get(), db.collection('recipes').limit(1000).get()]);
-      const recipes = {};
+      const [m, rs, ns] = await Promise.all([db.doc('book/meta').get(), db.collection('recipes').limit(1000).get(), db.collection('notes').limit(1000).get()]);
+      const recipes = {}, notes = {};
       for (const d of rs.docs) { const r = d.data(); if (r && typeof r.name === 'string') recipes[d.id] = clone(r); }
-      return { meta: m.exists ? clone(m.data()) : null, recipes };
+      for (const d of ns.docs) { const n = d.data(); if (n && typeof n.t === 'string' && n.t) notes[d.id] = n.t; }
+      return { meta: m.exists ? clone(m.data()) : null, recipes, notes };
     },
     set: (path, body) => db.doc(path).set(body),
     del: path => db.doc(path).delete()
@@ -628,7 +645,7 @@ function claudeBackend(db) {
 function supabaseBackend(code) {
   const uid = 'recipe:' + code, base = SB.url + '/rest/v1/wdays';
   const hdr = { apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Type': 'application/json' };
-  const ds = path => path === 'book/meta' ? 'rb_meta' : 'rb_r_' + path.slice(8);
+  const ds = path => path === 'book/meta' ? 'rb_meta' : path.startsWith('notes/') ? 'rb_n_' + path.slice(6) : 'rb_r_' + path.slice(8);
   const call = async (url, opt) => {
     let r; try { r = await fetch(url, opt); } catch (e) { throw { code: 'unavailable' }; }
     if (!r.ok) throw { code: r.status >= 500 ? 'unavailable' : 'error' };
@@ -639,13 +656,14 @@ function supabaseBackend(code) {
   return {
     async load() {
       const rows = await (await call(base + '?uid=eq.' + encodeURIComponent(uid) + '&select=ds,data', { headers: hdr })).json();
-      let meta = null; const recipes = {};
+      let meta = null; const recipes = {}, notes = {};
       for (const row of rows) {
         if (!row || !row.data) continue;                       // data가 비어 있으면 지운 항목
         if (row.ds === 'rb_meta') meta = row.data;
         else if (String(row.ds).startsWith('rb_r_') && typeof row.data.name === 'string') recipes[row.ds.slice(5)] = row.data;
+        else if (String(row.ds).startsWith('rb_n_') && typeof row.data.t === 'string' && row.data.t) notes[row.ds.slice(5)] = row.data.t;
       }
-      return { meta, recipes };
+      return { meta, recipes, notes };
     },
     set: (path, body) => put(path, body),
     del: path => put(path, null)
@@ -674,6 +692,12 @@ function pushRecipe(id, chain) {
   enqueue(chain || 'recipes/' + id, () => body ? be.set('recipes/' + id, body) : be.del('recipes/' + id),
     () => { if (seq === (Cloud.recSeq[id] || 0)) { Cloud.pendingRec.delete(id); saveDirty(); } });
 }
+function pushNote(id, chain) {
+  const t = S.notes[id] || '', seq = Cloud.noteSeq[id] || 0, be = Cloud.be; if (!be) return;
+  enqueue(chain || 'notes/' + id, () => t ? be.set('notes/' + id, { t, at: new Date().toISOString() }) : be.del('notes/' + id),
+    () => { if (seq === (Cloud.noteSeq[id] || 0)) { Cloud.pendingNote.delete(id); saveDirty(); } });
+}
+function changedNote(id, chain) { saveLocal(); Cloud.noteSeq[id] = (Cloud.noteSeq[id] || 0) + 1; Cloud.pendingNote.add(id); saveDirty(); if (Cloud.be) pushNote(id, chain); }
 function changedMeta() { saveLocal(); Cloud.metaSeq++; Cloud.pendingMeta = true; saveDirty(); if (Cloud.be) pushMeta(); }
 function changedRecipe(id, chain) { saveLocal(); Cloud.recSeq[id] = (Cloud.recSeq[id] || 0) + 1; Cloud.pendingRec.add(id); saveDirty(); if (Cloud.be) pushRecipe(id, chain); }
 // explicit = 사용자가 방금 코드를 넣어 연결한 경우: 서버 자료와 이 기기 자료를 합침
@@ -681,10 +705,10 @@ async function connect(be, kind, explicit) {
   Cloud.state = 'connecting'; renderSync();
   const timer = setTimeout(() => { if (Cloud.state === 'connecting') { Cloud.state = 'local'; renderSync(); } }, 10000);
   try {
-    const { meta, recipes } = await be.load();
+    const loaded = await be.load(), { meta, recipes } = loaded, notes = loaded.notes || {};
     clearTimeout(timer);
     Cloud.be = be; Cloud.kind = kind;
-    if (meta || Object.keys(recipes).length) {
+    if (meta || Object.keys(recipes).length || Object.keys(notes).length) {
       if (explicit && meta) {                                  // 즐겨찾기·삭제 목록은 합치고, 고른 재료·기본 양념은 서버 것을 따름
         const fav = [...S.fav], del = [...S.del];
         applyMeta(meta); fav.forEach(x => S.fav.add(x)); del.forEach(x => S.del.add(x));
@@ -694,10 +718,18 @@ async function connect(be, kind, explicit) {
       if (explicit) for (const id in S.user) if (!recipes[id]) Cloud.pendingRec.add(id);
       for (const id of Cloud.pendingRec) { if (S.user[id]) recipes[id] = S.user[id]; else delete recipes[id]; }
       S.user = recipes;
-    } else { Cloud.metaSeq++; Cloud.pendingMeta = true; for (const id in S.user) Cloud.pendingRec.add(id); }
+      // 메모: 방금 코드를 넣어 연결했는데 양쪽에 서로 다른 메모가 있으면 지우지 않고 둘 다 이어 붙임
+      if (explicit) for (const id in S.notes) {
+        if (notes[id] && notes[id] !== S.notes[id] && !S.notes[id].includes(notes[id])) S.notes[id] = notes[id] + '\n' + S.notes[id];
+        if (notes[id] !== S.notes[id]) Cloud.pendingNote.add(id);
+      }
+      for (const id of Cloud.pendingNote) { if (S.notes[id]) notes[id] = S.notes[id]; else delete notes[id]; }
+      S.notes = notes;
+    } else { Cloud.metaSeq++; Cloud.pendingMeta = true; for (const id in S.user) Cloud.pendingRec.add(id); for (const id in S.notes) Cloud.pendingNote.add(id); }
     saveLocal(); saveDirty(); render();
     if (Cloud.pendingMeta) pushMeta();
     for (const id of [...Cloud.pendingRec]) pushRecipe(id, 'bulk');
+    for (const id of [...Cloud.pendingNote]) pushNote(id, 'bulk');
     Cloud.state = 'cloud'; Cloud.err = null; renderSync();
     return true;
   } catch (e) { clearTimeout(timer); Cloud.be = null; Cloud.state = 'local'; renderSync(); return false; }
@@ -819,7 +851,7 @@ function visibleRecipes(base) {
   if (ui.tab === 'near') list = list.filter(x => x.m.missing.length >= 1 && x.m.missing.length <= 2);
   if (ui.cat) list = list.filter(x => x.r.cat === ui.cat);
   if (ui.sg) list = list.filter(x => (x.r.sg || '') === ui.sg);
-  if (q) list = list.filter(x => [x.r.name, x.r.src, x.r.vtitle, x.r.ing, x.r.cat, x.r.serv].some(s => (s || '').toLowerCase().includes(q)));
+  if (q) list = list.filter(x => [x.r.name, x.r.src, x.r.vtitle, x.r.ing, x.r.cat, x.r.serv, S.notes[x.r.id]].some(s => (s || '').toLowerCase().includes(q)));
   const byNo = (a, b) => (a.r.no || 1e9) - (b.r.no || 1e9);
   list = [...list];
   if (ui.sort === 'name') list.sort((a, b) => a.r.name.localeCompare(b.r.name, 'ko'));
@@ -835,7 +867,7 @@ function card({ r, m }) {
     h('button', { type: 'button', class: 'open', 'aria-label': r.name + ' 자세히 보기', onclick: () => openDetail(r.id) }),
     badge(r.cat),
     h('div', { class: 'cbody' }, h('h3', null, r.name),
-      h('div', { class: 'meta' }, r.sg && r.sg !== '해당 없음' ? h('span', { class: 'serv' }, r.sg) : null, r.src ? h('span', { class: 'src' }, r.src) : null),
+      h('div', { class: 'meta' }, r.sg && r.sg !== '해당 없음' ? h('span', { class: 'serv' }, r.sg) : null, S.notes[r.id] ? h('span', { class: 'mm' }, '메모') : null, r.src ? h('span', { class: 'src' }, r.src) : null),
       lack),
     h('div', { class: 'side' }, ring(m, r.id),
       h('button', { type: 'button', class: 'star', 'aria-pressed': fav ? 'true' : 'false', 'aria-label': fav ? '즐겨찾기 해제' : '즐겨찾기', onclick: () => toggleFav(r.id) }, STAR())));
@@ -888,13 +920,14 @@ function toast(text, undoFn) {
 function deleteRecipe(id) {
   const r = getRecipe(id); if (!r) return;
   const wasSeed = S.seedIds.has(id), prevUser = S.user[id] ? clone(S.user[id]) : null, wasFav = S.fav.has(id);
+  const prevNote = wasSeed ? '' : (S.notes[id] || '');      // 내가 추가한 요리는 메모도 함께 지움(기본 레시피의 메모는 남겨 둠)
   if (wasSeed) S.del.add(id);
   delete S.user[id]; S.fav.delete(id);
-  changedMeta(); if (prevUser) changedRecipe(id);
+  changedMeta(); if (prevUser) changedRecipe(id); if (prevNote) setNote(id, '');
   render();
   toast("'" + r.name + "' 삭제됨", () => {
     S.del.delete(id); if (prevUser) S.user[id] = prevUser; if (wasFav) S.fav.add(id);
-    changedMeta(); if (prevUser) changedRecipe(id); render();
+    changedMeta(); if (prevUser) changedRecipe(id); if (prevNote) setNote(id, prevNote); render();
   });
 }
 function askDelete(id) {
@@ -904,7 +937,7 @@ function askDelete(id) {
     h('div', { class: 'dbody' }, h('p', { style: 'margin:0' }, r.name), h('p', { class: 'hint' }, '삭제 직후에는 화면 아래 되돌리기로 복구할 수 있습니다.')),
     h('div', { class: 'dfoot' },
       h('button', { type: 'button', class: 'btn', onclick: () => $('dlgConfirm').close() }, '취소'),
-      h('button', { type: 'button', class: 'btn danger', onclick: () => { $('dlgConfirm').close(); $('dlgDetail').close(); deleteRecipe(id); } }, '삭제')));
+      h('button', { type: 'button', class: 'btn danger', onclick: () => { flushNote(); $('dlgConfirm').close(); $('dlgDetail').close(); deleteRecipe(id); } }, '삭제')));
   $('dlgConfirm').showModal();
 }
 function openSheet(on) { $('pantry').classList.toggle('open', on); $('scrim').classList.toggle('open', on); }
@@ -916,8 +949,52 @@ function ingBlock(text) {
     return m ? h('p', null, h('strong', null, m[1]), ' ', m[2]) : h('p', null, line);
   }));
 }
+// 내 메모. N = 상세 화면에서 메모를 쓰는 중일 때 {id, draft}. noteUndo = 방금 지운 메모 {id, text}
+// (상세 화면이 떠 있는 동안에는 화면 아래 알림이 가려지므로, 되돌리기를 메모 자리에 직접 보여 줌)
+let N = null, noteUndo = null;
+function setNote(id, text) {
+  const t = String(text || '').replace(/\r\n?/g, '\n').trim().slice(0, 4000);
+  if ((S.notes[id] || '') === t) return false;
+  if (t) S.notes[id] = t; else delete S.notes[id];
+  changedNote(id); return true;
+}
+// 쓰던 메모가 있으면 저장하고 쓰기 상태를 끝냄(닫기·수정·삭제로 화면을 벗어날 때 글이 사라지지 않게)
+function flushNote() {
+  if (!N) return;
+  const ta = $('noteTa'), id = N.id; N = null;
+  if (ta && setNote(id, ta.value)) { render(); toast('쓰던 메모를 저장했습니다.'); }
+}
+function noteBlock(id) {
+  const cur = S.notes[id] || '';
+  const edit = () => { N = { id, draft: cur }; openDetail(id); };
+  if (N && N.id === id) {
+    const ta = h('textarea', { class: 'field', id: 'noteTa', 'aria-label': '내 메모', maxlength: '4000',
+      placeholder: '예: 소금 1숟가락은 짜서 반 숟가락이 맞음\n청양고추는 빼도 됨. 없으면 꽈리고추로 대신함\n돼지고기 600g 기준으로 양념은 그대로' }, N.draft);
+    const done = (save, text) => {
+      N = null;
+      if (save && setNote(id, text)) { noteUndo = S.notes[id] ? null : { id, text: cur }; render(); }
+      openDetail(id);
+    };
+    return h('div', { class: 'memo' }, h('div', { class: 'mh' }, h('h4', null, '내 메모')), ta,
+      h('div', { class: 'mrow' },
+        cur ? h('button', { type: 'button', class: 'btn small ghost', onclick: () => done(true, '') }, '메모 지우기') : null,
+        h('span', { class: 'grow' }),
+        h('button', { type: 'button', class: 'btn small', onclick: () => done(false) }, '취소'),
+        h('button', { type: 'button', class: 'btn small primary', onclick: () => done(true, ta.value) }, '메모 저장')));
+  }
+  if (!cur) {
+    const add = h('button', { type: 'button', class: 'memoadd', onclick: edit }, h('b', null, '내 메모 쓰기'),
+      h('small', null, '간 조절, 빼도 되는 재료, 대신 쓸 재료, 실제 중량처럼 내 기준을 적어 둡니다.'));
+    if (!noteUndo || noteUndo.id !== id) return add;
+    return h('div', { class: 'memowrap' }, add, h('p', { class: 'hint mundo', role: 'status' }, '메모를 지웠습니다. ',
+      h('button', { type: 'button', class: 'link', onclick: () => { const u = noteUndo; noteUndo = null; setNote(id, u.text); render(); openDetail(id); } }, '되돌리기')));
+  }
+  return h('div', { class: 'memo' }, h('div', { class: 'mh' }, h('h4', null, '내 메모'),
+    h('button', { type: 'button', class: 'btn small', onclick: edit }, '고치기')), h('p', null, cur));
+}
 function openDetail(id) {
   const r = getRecipe(id); if (!r) return;
+  const ta0 = $('noteTa'); if (N && N.id === id && ta0) N.draft = ta0.value; else if (N && N.id !== id) N = null;
   const m = match(r), fav = S.fav.has(id);
   const steps = String(r.steps || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => s.replace(/^\d+[.)]\s*/, ''));
   const safeUrl = /^https:\/\//.test(r.url || '') ? r.url : '';
@@ -931,6 +1008,7 @@ function openDetail(id) {
         r.serv ? h('div', { class: 'fact' }, h('small', null, '기준 인분' + (r.sb && r.sb !== '해당 없음' ? ' · ' + r.sb : '')), h('b', null, r.serv)) : null,
         r.src ? h('div', { class: 'fact' }, h('small', null, '출처'), h('b', null, r.src)) : null,
         r.no ? h('div', { class: 'fact' }, h('small', null, '번호'), h('b', { class: 'num' }, r.no)) : null),
+      noteBlock(id),
       h('div', { class: 'split' },
         h('div', null,
           h('div', { class: 'sec' }, h('h4', null, '내 재료와 비교 (' + m.ok + '/' + m.need + ')'),
@@ -944,10 +1022,12 @@ function openDetail(id) {
       h('button', { type: 'button', class: 'btn danger', onclick: () => askDelete(id) }, '삭제'),
       h('span', { class: 'grow' }),
       h('button', { type: 'button', class: 'btn', onclick: () => toggleFav(id) }, fav ? '즐겨찾기 해제' : '즐겨찾기'),
-      h('button', { type: 'button', class: 'btn primary', onclick: () => { $('dlgDetail').close(); openEdit(id); } }, '수정')));
+      h('button', { type: 'button', class: 'btn primary', onclick: () => { flushNote(); $('dlgDetail').close(); openEdit(id); } }, '수정')));
   if (!$('dlgDetail').open) $('dlgDetail').showModal();
   $('detail').querySelector('.dbody').scrollTop = 0;
+  if (N && N.id === id) { const ta = $('noteTa'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
 }
+$('dlgDetail').addEventListener('close', () => { flushNote(); noteUndo = null; });
 
 /* ---------- 추가·수정 ---------- */
 let E = null;
@@ -986,6 +1066,7 @@ function openEdit(id) {
         h('p', { class: 'hint' }, '이름을 누르면 필수와 선택이 바뀝니다. 둘 중 하나만 있어도 되는 재료는 "삼겹살/베이컨"처럼 입력하세요.')),
       fld('eSteps', '조리 순서 (한 줄에 한 단계)', h('textarea', { class: 'field', id: 'eSteps', style: 'min-height:140px' }, v('steps'))),
       fld('eTip', '핵심 팁 / 비고', h('textarea', { class: 'field', id: 'eTip', style: 'min-height:64px' }, v('tip'))),
+      fld('eNote', '내 메모 (간 조절, 빼도 되는 재료, 대신 쓸 재료 등 내 기준)', h('textarea', { class: 'field', id: 'eNote', style: 'min-height:64px', maxlength: '4000' }, (id && S.notes[id]) || '')),
       h('p', { class: 'err', id: 'eErr', hidden: true })),
     h('div', { class: 'dfoot' },
       h('button', { type: 'button', class: 'btn', onclick: () => $('dlgEdit').close() }, '취소'),
@@ -1020,10 +1101,13 @@ $('editForm').addEventListener('submit', e => {
   const prev = E.id ? getRecipe(E.id) : null;
   const id = E.id || ('u' + Date.now().toString(36));
   const no = prev ? prev.no : allRecipes().concat(S.seed).reduce((mx, r) => Math.max(mx, r.no || 0), 0) + 1;
-  S.user[id] = { id, no, cat: $('eCat').value.trim() || '미분류', name, src: $('eSrc').value.trim(), vtitle: $('eVt').value.trim(),
+  const next = { id, no, cat: $('eCat').value.trim() || '미분류', name, src: $('eSrc').value.trim(), vtitle: $('eVt').value.trim(),
     serv: $('eServ').value.trim(), sg: $('eSg').value.trim(), sb: prev && prev.serv === $('eServ').value.trim() ? (prev.sb || '') : ($('eServ').value.trim() ? '직접 입력' : ''),
     ing: $('eIng').value.trim(), steps: $('eSteps').value.trim(), tip: $('eTip').value.trim(), url, req: clone(E.req), tv: 2, updatedAt: new Date().toISOString() };
-  changedRecipe(id);
+  // 메모만 고친 경우에는 레시피 본문을 '고친 것'으로 남기지 않음
+  const same = prev && XTEXT.every(k => k === 'sb' || xnorm(prev[k]) === xnorm(next[k])) && reqToText(prev.req) === reqToText(next.req);
+  if (!same) { S.user[id] = next; changedRecipe(id); }
+  setNote(id, $('eNote').value);
   $('dlgEdit').close(); render();
   toast(prev ? '수정한 내용을 저장했습니다.' : "'" + name + "' 추가됨");
 });
@@ -1049,9 +1133,9 @@ function loadLib(name) {
 // 엑셀 열: [머리글, 항목, 너비]. 앞 12개는 원본 엑셀과 같은 순서
 const XCOLS = [['번호', 'no', 7], ['분류', 'cat', 15], ['요리 이름', 'name', 32], ['기준 인분', 'serv', 24], ['인분 구분', 'sg', 15], ['인분 근거', 'sb', 20],
   ['출처 (유튜브 채널)', 'src', 20], ['영상 제목', 'vtitle', 38], ['재료', 'ing', 62], ['조리 순서', 'steps', 72], ['핵심 팁 / 비고', 'tip', 52], ['유튜브 주소', 'url', 44],
-  ['즐겨찾기', 'fav', 10], ['찾기용 재료', 'req', 44]];
+  ['즐겨찾기', 'fav', 10], ['찾기용 재료', 'req', 44], ['내 메모', 'note', 44]];
 const XTEXT = ['cat', 'name', 'serv', 'sg', 'sb', 'src', 'vtitle', 'ing', 'steps', 'tip', 'url'];
-const XLABEL = { cat: '분류', name: '이름', serv: '기준 인분', sg: '인분 구분', sb: '인분 근거', src: '출처', vtitle: '영상 제목', ing: '재료', steps: '조리 순서', tip: '팁', url: '주소', req: '찾기용 재료', fav: '즐겨찾기' };
+const XLABEL = { cat: '분류', name: '이름', serv: '기준 인분', sg: '인분 구분', sb: '인분 근거', src: '출처', vtitle: '영상 제목', ing: '재료', steps: '조리 순서', tip: '팁', url: '주소', req: '찾기용 재료', fav: '즐겨찾기', note: '내 메모' };
 const xnorm = v => String(v == null ? '' : v).replace(/\r\n?/g, '\n').trim();
 const reqToText = req => (req || []).map(q => (q.opt ? '(선택)' : '') + q.any.join('/')).join(', ');
 // 예전 엑셀에 남아 있는 묶인 이름(지금은 없는 이름)만 나뉜 이름으로 바꿈
@@ -1085,7 +1169,7 @@ async function exportXlsx() {
   const list = allRecipes().sort((a, b) => (a.no || 1e9) - (b.no || 1e9));
   for (const r of list) {
     const row = {}; for (const k of XTEXT) row[k] = r[k] || '';
-    row.no = r.no || ''; row.fav = S.fav.has(r.id) ? 'Y' : ''; row.req = reqToText(r.req);
+    row.no = r.no || ''; row.fav = S.fav.has(r.id) ? 'Y' : ''; row.req = reqToText(r.req); row.note = S.notes[r.id] || '';
     ws.addRow(row);
   }
   ws.eachRow((row, n) => row.eachCell({ includeEmpty: true }, cell => {
@@ -1158,7 +1242,7 @@ async function readSheets(file) {
 async function readXlsx(file) {
   const sheets = await readSheets(file);
   const key = h => xnorm(h).replace(/\s+/g, '');
-  const want = { '번호': 'no', '분류': 'cat', '요리이름': 'name', '기준인분': 'serv', '인분구분': 'sg', '인분근거': 'sb', '영상제목': 'vtitle', '재료': 'ing', '조리순서': 'steps', '유튜브주소': 'url', '즐겨찾기': 'fav', '찾기용재료': 'req' };
+  const want = { '번호': 'no', '분류': 'cat', '요리이름': 'name', '기준인분': 'serv', '인분구분': 'sg', '인분근거': 'sb', '영상제목': 'vtitle', '재료': 'ing', '조리순서': 'steps', '유튜브주소': 'url', '즐겨찾기': 'fav', '찾기용재료': 'req', '내메모': 'note' };
   for (const { rows } of sheets) {
     const hi = rows.slice(0, 10).findIndex(r => r.some(c => key(c) === '요리이름'));
     if (hi < 0) continue;
@@ -1194,26 +1278,30 @@ function buildPlan(data, col) {
     else if (!cur || diff.includes('ing')) { const q = Tagger.tagText(next.ing || ''); if (reqToText(q) !== reqToText(next.req)) { next.req = q; if (cur) diff.push('req'); } }
     let fav = null;
     if (has('fav')) { const want = /^(y|yes|o|v|1|true|★|ㅇ|예)$/i.test(get(row, 'fav')); if (want !== S.fav.has(id) || !cur) { fav = want; if (cur && want !== S.fav.has(id)) diff.push('fav'); } }
+    // 내 메모: 엑셀 칸에 글이 있고 앱과 다를 때만 바꿈. 빈 칸은 '지움'이 아니라 '그대로'(예전에 내보낸 엑셀로 메모가 지워지지 않게)
+    let note = null;
+    if (has('note')) { const v = get(row, 'note').slice(0, 4000); if (v && v !== (S.notes[id] || '')) { note = v; if (cur) diff.push('note'); } }
     const kind = !cur ? 'add' : wasDeleted ? 'back' : diff.length ? 'chg' : 'same';
-    items.push({ id, kind, next, diff, fav, dataChanged: !cur || diff.some(f => f !== 'fav') });
+    items.push({ id, kind, next, diff, fav, note, dataChanged: !cur || diff.some(f => f !== 'fav' && f !== 'note') });
   });
   return items;
 }
 function applyPlan(items) {
-  const before = { user: clone(S.user), fav: [...S.fav], del: [...S.del] };
-  const touched = [];
+  const before = { user: clone(S.user), fav: [...S.fav], del: [...S.del], notes: clone(S.notes) };
+  const touched = [], noted = [];
   for (const it of items) {
     if (it.kind === 'same') continue;
     if (it.kind === 'back') S.del.delete(it.id);
     if (it.dataChanged) { S.user[it.id] = { ...it.next, tv: 2, updatedAt: new Date().toISOString() }; touched.push(it.id); }
     if (it.fav === true) S.fav.add(it.id); else if (it.fav === false) S.fav.delete(it.id);
+    if (it.note) { S.notes[it.id] = it.note; noted.push(it.id); }
   }
-  changedMeta(); for (const id of touched) changedRecipe(id, 'bulk');
+  changedMeta(); for (const id of touched) changedRecipe(id, 'bulk'); for (const id of noted) changedNote(id, 'bulk');
   render();
   const n = items.filter(it => it.kind !== 'same').length;
   toast('엑셀에서 ' + n + '개를 반영했습니다.', () => {
-    S.user = before.user; S.fav = new Set(before.fav); S.del = new Set(before.del);
-    changedMeta(); for (const id of touched) changedRecipe(id, 'bulk'); render();
+    S.user = before.user; S.fav = new Set(before.fav); S.del = new Set(before.del); S.notes = before.notes;
+    changedMeta(); for (const id of touched) changedRecipe(id, 'bulk'); for (const id of noted) changedNote(id, 'bulk'); render();
   });
 }
 function xlsxHome(note) {
@@ -1231,9 +1319,9 @@ function xlsxHome(note) {
       h('button', { type: 'button', class: 'btn small ghost', onclick: () => $('dlgXlsx').close() }, '닫기')),
     h('div', { class: 'dbody' },
       h('div', { class: 'xbox' }, h('h3', null, '내보내기'),
-        h('p', null, '지금 목록의 요리 ' + n + '개를 엑셀 파일 하나로 저장합니다. 앱에서 고치거나 추가한 내용, 즐겨찾기, 찾기용 재료까지 들어갑니다.'), bExp),
+        h('p', null, '지금 목록의 요리 ' + n + '개를 엑셀 파일 하나로 저장합니다. 앱에서 고치거나 추가한 내용, 즐겨찾기, 찾기용 재료, 내 메모까지 들어갑니다.'), bExp),
       h('div', { class: 'xbox' }, h('h3', null, '가져오기'),
-        h('p', null, '원본 엑셀이나 내보낸 엑셀을 고쳐서 다시 넣을 수 있습니다. 번호가 같은 요리는 엑셀 내용으로 바뀌고, 새 번호는 추가됩니다. 엑셀에 없는 요리는 그대로 둡니다.'),
+        h('p', null, '원본 엑셀이나 내보낸 엑셀을 고쳐서 다시 넣을 수 있습니다. 번호가 같은 요리는 엑셀 내용으로 바뀌고, 새 번호는 추가됩니다. 엑셀에 없는 요리는 그대로 두고, 내 메모 칸이 비어 있는 요리는 앱에 적어 둔 메모를 그대로 둡니다.'),
         h('button', { type: 'button', class: 'btn', onclick: () => { $('xlsxFile').value = ''; $('xlsxFile').click(); } }, '엑셀 파일 고르기')),
       msg));
 }
