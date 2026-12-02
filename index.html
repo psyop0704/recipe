@@ -260,9 +260,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
   .fridge>.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 18px}
   .fridge h2{font-size:20px;font-weight:800;letter-spacing:-.03em}
   .fridge .sub{font-size:13px;color:var(--muted);padding:0 18px;margin:-6px 0 0}
-  .shelf{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:2px 18px;scroll-padding:18px}
-  .shelf::-webkit-scrollbar{display:none}
-  .shelf .chip{flex:none}
+  .shelf{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px}
   .pantry{position:fixed;left:0;right:0;bottom:0;top:8%;max-height:none;border-radius:26px 26px 0 0;z-index:50;transform:translateY(105%);visibility:hidden;box-shadow:0 -14px 50px rgba(5,12,28,.3)}
   .pantry.open{transform:none;visibility:visible}
   .scrim{display:block;position:fixed;inset:0;background:rgba(8,12,20,.5);z-index:45;opacity:0;pointer-events:none;border:0;padding:0}
@@ -347,7 +345,6 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
       <section class="fridge" aria-label="냉장고에 있는 재료">
         <div class="row"><h2>냉장고</h2><button class="btn small" id="dockBtn" type="button">재료 전체 보기</button></div>
         <p class="sub" id="fridgeSub"></p>
-        <div class="shelf" id="picked" aria-label="고른 재료"></div>
         <div class="shelf" id="shelf" aria-label="자주 쓰는 재료"></div>
       </section>
 
@@ -594,8 +591,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612021100"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"0.9","date":"2026-12-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612021107"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"0.10","date":"2026-12-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -801,11 +798,11 @@ function renderPantry() {
   $('pfootText').replaceChildren('고른 재료 ', h('b', { class: 'num' }, S.have.size), '개 · 기본 양념 ', h('b', { class: 'num' }, S.pantry.size), '개');
   $('btnClear').disabled = S.have.size === 0;
   // 좁은 화면 위쪽 선반: 고른 재료 + 아직 안 고른 재료 중 요리에 많이 쓰이는 것
-  $('picked').replaceChildren(...[...S.have].map(t => h('button', { type: 'button', class: 'chip', 'aria-pressed': 'true', 'aria-label': t + ' 빼기', onclick: () => toggleHave(t) }, t, h('small', null, '×'))));
-  $('picked').hidden = S.have.size === 0;
-  const sugg = Object.keys(counts).filter(t => !S.have.has(t) && !S.pantry.has(t) && TAG_CAT[t] && TAG_CAT[t] !== SAUCE_CAT).sort((a, b) => counts[b] - counts[a]).slice(0, 18);
-  $('shelf').replaceChildren(...sugg.map(t => h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: () => toggleHave(t) }, t, h('small', null, counts[t]))));
-  $('fridgeSub').textContent = '있는 재료를 누르면 만들 수 있는 요리가 바로 바뀝니다.'; $('fridgeSub').hidden = S.have.size > 0;
+  // 자주 쓰는 재료 12개는 늘 같은 자리에 두고(눌러도 자리가 안 바뀜), 그 밖에 고른 재료는 앞에 붙임
+  const top = Object.keys(counts).filter(t => !S.pantry.has(t) && TAG_CAT[t] && TAG_CAT[t] !== SAUCE_CAT).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b, 'ko')).slice(0, 12);
+  const shelf = [...[...S.have].filter(t => !top.includes(t)), ...top];
+  $('shelf').replaceChildren(...shelf.map(t => h('button', { type: 'button', class: 'chip', 'aria-pressed': S.have.has(t) ? 'true' : 'false', onclick: () => toggleHave(t) }, t, h('small', null, counts[t] || 0))));
+  $('fridgeSub').textContent = S.have.size ? '고른 재료 ' + S.have.size + '개. 다른 재료는 재료 전체 보기에서 고를 수 있습니다.' : '있는 재료를 누르면 만들 수 있는 요리가 바로 바뀝니다. 아래는 자주 쓰는 재료입니다.';
 }
 
 /* ---------- 요리 목록 ---------- */
