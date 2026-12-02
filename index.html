@@ -197,7 +197,7 @@ dialog.narrow{width:min(440px,calc(100% - 32px))}
 .steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:11px}
 .steps li::before{content:counter(s);font-weight:800;font-size:12.5px;width:26px;height:26px;border-radius:9px;background:var(--cta);color:var(--cta-ink);display:grid;place-items:center;font-variant-numeric:tabular-nums}
-.tip{background:var(--lack-soft);color:var(--ink);border-radius:var(--r-sm);padding:12px 14px;margin:0}
+.tip{background:var(--lack-soft);color:var(--ink);border-radius:var(--r-sm);padding:12px 14px;margin:0;white-space:pre-line}
 .memo{background:var(--accent-soft);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .memo .mh{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}
 .memo h4{margin:0;font-size:13px;font-weight:700;color:var(--accent)}
@@ -607,8 +607,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612021203"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"0.11","date":"2026-12-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612021238"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"0.12","date":"2026-12-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
