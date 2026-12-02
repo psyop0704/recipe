@@ -81,7 +81,10 @@ svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .nav button:hover{color:#fff}
 .nav button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:700}
 .acts{display:flex;justify-content:flex-end;align-items:center;gap:10px;min-width:0}
-.sync{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);padding:8px 12px;background:var(--surface);border-radius:999px;white-space:nowrap;box-shadow:var(--shadow)}
+.sync{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);padding:8px 12px;background:var(--surface);border:0;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow);cursor:default}
+.sync.can{cursor:pointer}
+.notice{background:var(--t-sky);border-radius:var(--r);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:14px}
+.notice span{flex:1 1 260px}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
 .sync[data-s="cloud"] i{background:var(--ok)}
 .sync[data-s="busy"] i{background:var(--star)}
@@ -169,6 +172,8 @@ svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .lack{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px;color:var(--muted);min-height:24px}
 .lack span{background:var(--lack-soft);color:var(--lack);border-radius:999px;padding:2px 9px}
 .lack .ok{background:var(--ok-soft);color:var(--ok);font-weight:700}
+.foot{max-width:1480px;margin:0 auto;padding:0 var(--gut) 28px;font-size:12.5px;color:var(--muted);text-align:center}
+.foot b{color:var(--ink);font-family:var(--font-display);font-weight:600}
 .empty{grid-column:1/-1;background:var(--surface);border-radius:var(--r);padding:36px 20px;text-align:center;color:var(--muted);box-shadow:var(--shadow)}
 
 /* 대화상자 */
@@ -260,7 +265,6 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5;border-radius:14p
 }
 @media (max-width:640px){
   :root{--gut:16px}
-  .brand p{display:none}
   .head h2{font-size:23px}
   .tile{padding:13px 14px;gap:10px}
   .tile .big{font-size:23px}
@@ -305,13 +309,19 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5;border-radius:14p
     <button type="button" data-tab="fav" aria-pressed="false">즐겨찾기<b id="cFav"></b></button>
   </nav>
   <div class="acts">
-    <span class="sync" id="sync" data-s="local" role="status"><i></i><span id="syncText">불러오는 중</span></span>
+    <button class="sync" id="sync" data-s="local" type="button"><i></i><span id="syncText" role="status">불러오는 중</span></button>
     <button class="btn primary" id="btnAdd" type="button">+ <span class="wide">레시피</span>추가</button>
   </div>
 </header>
 
 <div class="page">
   <div class="head"><h2 id="headTitle">전체 요리</h2><p id="headSub"></p></div>
+
+  <div class="notice" id="syncNote" hidden>
+    <span>지금은 이 기기에만 저장됩니다. 동기화를 켜면 휴대폰·아이패드·PC가 같은 즐겨찾기와 레시피를 봅니다.</span>
+    <button class="btn small primary" id="syncNoteBtn" type="button">동기화 켜기</button>
+    <button class="btn small ghost" id="syncNoteX" type="button">닫기</button>
+  </div>
 
   <div class="tiles" id="tiles">
     <button type="button" class="tile sky" id="tilePick">
@@ -371,6 +381,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5;border-radius:14p
   </div>
 </div>
 
+<footer class="foot" id="foot"></footer>
 <button class="scrim" id="scrim" type="button" aria-label="재료 고르기 닫기" tabindex="-1"></button>
 <div class="dock"><button class="btn primary" id="dockBtn" type="button">재료 고르기</button></div>
 
@@ -540,7 +551,8 @@ function applyMeta(d) {
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612020952"/*END-BUILD*/;
+const BUILD = /*BUILD*/"202612021027"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"0.7","date":"2026-12-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -557,6 +569,8 @@ function renderSync() {
     else { s = 'cloud'; text = Cloud.kind === 'sync' ? '기기 간 동기화 중' : '클라우드에 저장됨'; }
   }
   $('sync').dataset.s = s; $('syncText').textContent = text; $('sync').title = text;
+  let hide = true; try { hide = IN_CLAUDE || !SB || !!getCode() || localStorage.getItem('fridge-sync-note') === 'off'; } catch (e) { /* 그대로 숨김 */ }
+  $('syncNote').hidden = hide;
 }
 function claudeBackend(db) {
   return {
@@ -789,7 +803,8 @@ function renderList() {
   const nReady = base.filter(x => x.m.missing.length === 0).length;
   const nNear = base.filter(x => x.m.missing.length >= 1 && x.m.missing.length <= 2).length;
   const nFav = all.filter(r => S.fav.has(r.id)).length;
-  $('brandCount').textContent = '요리 ' + all.length + '개';
+  $('brandCount').textContent = '요리 ' + all.length + '개 · v' + APP.version;
+  $('foot').replaceChildren('냉장고 레시피북 ', h('b', null, 'v' + APP.version), APP.date ? ' · ' + APP.date + ' 배포' : '', ' · 레시피 ' + all.length + '개');
   setBig('nPick', S.have.size); setBig('nReady', nReady); setBig('nNear', nNear); setBig('nFav', nFav);
   $('subPick').textContent = S.have.size ? [...S.have].slice(0, 3).join(', ') + (S.have.size > 3 ? ' 외 ' + (S.have.size - 3) + '개' : '') : '눌러서 재료 고르기';
   const tabCount = { all: all.length, ready: nReady, near: nNear, fav: nFav }[S.ui.tab];
@@ -1196,8 +1211,12 @@ function xlsxPreview(items, fileName) {
 }
 $('btnXlsx').addEventListener('click', () => { xlsxHome(); $('dlgXlsx').showModal(); });
 if (!IN_CLAUDE && SB) {
+  const openSync = () => { syncDialog(); $('dlgSync').showModal(); };
   $('btnSync').hidden = false;
-  $('btnSync').addEventListener('click', () => { syncDialog(); $('dlgSync').showModal(); });
+  $('btnSync').addEventListener('click', openSync);
+  $('sync').classList.add('can'); $('sync').addEventListener('click', openSync);     // 오른쪽 위 저장 상태 표시를 눌러도 열림
+  $('syncNoteBtn').addEventListener('click', openSync);
+  $('syncNoteX').addEventListener('click', () => { try { localStorage.setItem('fridge-sync-note', 'off'); } catch (e) { /* 무시 */ } $('syncNote').hidden = true; });
   window.addEventListener('online', () => { if (!Cloud.be && Cloud.state === 'local' && getCode()) cloudInit(); });
 }
 $('xlsxFile').addEventListener('change', async e => {
