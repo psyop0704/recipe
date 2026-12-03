@@ -622,8 +622,10 @@ const reqLabel = q => q.any.join(' 또는 ');
 
 /* ---------- 저장: 이 기기(localStorage) + 가능하면 클라우드(db) ---------- */
 // 내 메모: 레시피 본문과 따로 둠(기본 레시피가 바뀌어도 메모는 남고, 메모만 써도 레시피를 '고친 것'으로 치지 않음)
-function snapshotMeta() { return { fav: [...S.fav], del: [...S.del], have: [...S.have], pantry: [...S.pantry], v: 2 }; }
+// fv: 즐겨찾기를 요리마다 따로 저장하기 시작했다는 표시(v1.20~). fav는 이 기기 저장과 예전 버전 호환용으로 함께 둠
+function snapshotMeta() { return { fav: [...S.fav], del: [...S.del], have: [...S.have], pantry: [...S.pantry], v: 2, fv: 1 }; }
 function saveLocal() {
+  Cloud.tick++;
   try { localStorage.setItem(LS_KEY, JSON.stringify({ ...snapshotMeta(), user: S.user, notes: S.notes, stars: S.stars, cooked: S.cooked })); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
 }
 function loadLocal() {
@@ -655,15 +657,15 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612031721"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"1.19","date":"2026-12-03"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612031752"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"1.20","date":"2026-12-03"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
 // pendingMeta·pendingRec = 아직 서버에 올라가지 않은 변경. 기기에 적어 두고, 다음에 열었을 때 이 기기 내용을 우선함
-const Cloud = { be: null, kind: '', state: 'init', busy: 0, err: null, chains: {}, metaTimer: null, pendingMeta: false, pendingRec: new Set(), pendingNote: new Set(), pendingStar: new Set(), pendingCook: new Set(), metaSeq: 0, recSeq: {}, noteSeq: {}, starSeq: {}, cookSeq: {} };
-function loadDirty() { try { const d = JSON.parse(localStorage.getItem(DIRTY_KEY) || 'null'); if (d) { Cloud.pendingMeta = !!d.meta; Cloud.pendingRec = new Set(d.rec || []); Cloud.pendingNote = new Set(d.note || []); Cloud.pendingStar = new Set(d.star || []); Cloud.pendingCook = new Set(d.cook || []); } } catch (e) { /* 없음 */ } }
-function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify({ meta: Cloud.pendingMeta, rec: [...Cloud.pendingRec], note: [...Cloud.pendingNote], star: [...Cloud.pendingStar], cook: [...Cloud.pendingCook] })); } catch (e) { /* 저장소를 못 쓰는 환경 */ } }
+const Cloud = { be: null, kind: '', state: 'init', busy: 0, err: null, chains: {}, metaTimer: null, pendingMeta: false, pendingRec: new Set(), pendingNote: new Set(), pendingStar: new Set(), pendingCook: new Set(), pendingFav: new Set(), favSeq: {}, favBase: new Set(), metaBase: '', tick: 0, metaSeq: 0, recSeq: {}, noteSeq: {}, starSeq: {}, cookSeq: {} };
+function loadDirty() { try { const d = JSON.parse(localStorage.getItem(DIRTY_KEY) || 'null'); if (d) { Cloud.pendingMeta = !!d.meta; Cloud.pendingRec = new Set(d.rec || []); Cloud.pendingNote = new Set(d.note || []); Cloud.pendingStar = new Set(d.star || []); Cloud.pendingCook = new Set(d.cook || []); Cloud.pendingFav = new Set(d.fav || []); } } catch (e) { /* 없음 */ } }
+function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify({ meta: Cloud.pendingMeta, rec: [...Cloud.pendingRec], note: [...Cloud.pendingNote], star: [...Cloud.pendingStar], cook: [...Cloud.pendingCook], fav: [...Cloud.pendingFav] })); } catch (e) { /* 저장소를 못 쓰는 환경 */ } }
 function renderSync() {
   let s = 'local', text = IN_CLAUDE || !SB ? '이 기기에만 저장' : getCode() ? '서버 연결 안 됨 · 이 기기에 저장' : '이 기기에만 저장';
   if (Cloud.state === 'init' || Cloud.state === 'connecting') { s = 'busy'; text = '저장소 연결 중'; }
@@ -679,13 +681,14 @@ function renderSync() {
 function claudeBackend(db) {
   return {
     async load() {
-      const [m, rs, ns, ss, cs] = await Promise.all([db.doc('book/meta').get(), db.collection('recipes').limit(1000).get(), db.collection('notes').limit(1000).get(), db.collection('stars').limit(1000).get(), db.collection('cooked').limit(1000).get().catch(() => ({ docs: [] }))]);
-      const recipes = {}, notes = {}, stars = {}, cooked = {};
+      const [m, rs, ns, ss, cs, fs] = await Promise.all([db.doc('book/meta').get(), db.collection('recipes').limit(1000).get(), db.collection('notes').limit(1000).get(), db.collection('stars').limit(1000).get(), db.collection('cooked').limit(1000).get().catch(() => ({ docs: [] })), db.collection('favs').limit(1000).get().catch(() => ({ docs: [] }))]);
+      const recipes = {}, notes = {}, stars = {}, cooked = {}, favs = {};
       for (const d of rs.docs) { const r = d.data(); if (r && typeof r.name === 'string') recipes[d.id] = clone(r); }
       for (const d of ns.docs) { const n = d.data(); if (n && typeof n.t === 'string' && n.t) notes[d.id] = n.t; }
       for (const d of ss.docs) { const n = d.data(); if (n && n.n >= 1 && n.n <= 5) stars[d.id] = Math.round(n.n); }
       for (const d of cs.docs) { const n = d.data(); if (n && isDay(n.d)) cooked[d.id] = n.d; }
-      return { meta: m.exists ? clone(m.data()) : null, recipes, notes, stars, cooked };
+      for (const d of fs.docs) { const n = d.data(); if (n && n.on) favs[d.id] = true; }
+      return { meta: m.exists ? clone(m.data()) : null, recipes, notes, stars, cooked, favs };
     },
     set: (path, body) => db.doc(path).set(body),
     del: path => db.doc(path).delete()
@@ -695,7 +698,7 @@ function claudeBackend(db) {
 function supabaseBackend(code) {
   const uid = 'recipe:' + code, base = SB.url + '/rest/v1/wdays';
   const hdr = { apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Type': 'application/json' };
-  const ds = path => path === 'book/meta' ? 'rb_meta' : path.startsWith('notes/') ? 'rb_n_' + path.slice(6) : path.startsWith('stars/') ? 'rb_s_' + path.slice(6) : path.startsWith('cooked/') ? 'rb_c_' + path.slice(7) : 'rb_r_' + path.slice(8);
+  const ds = path => path === 'book/meta' ? 'rb_meta' : path.startsWith('notes/') ? 'rb_n_' + path.slice(6) : path.startsWith('stars/') ? 'rb_s_' + path.slice(6) : path.startsWith('cooked/') ? 'rb_c_' + path.slice(7) : path.startsWith('favs/') ? 'rb_f_' + path.slice(5) : 'rb_r_' + path.slice(8);
   const call = async (url, opt) => {
     let r; try { r = await fetch(url, opt); } catch (e) { throw { code: 'unavailable' }; }
     if (!r.ok) throw { code: r.status >= 500 ? 'unavailable' : 'error' };
@@ -706,7 +709,7 @@ function supabaseBackend(code) {
   return {
     async load() {
       const rows = await (await call(base + '?uid=eq.' + encodeURIComponent(uid) + '&select=ds,data', { headers: hdr })).json();
-      let meta = null; const recipes = {}, notes = {}, stars = {}, cooked = {};
+      let meta = null; const recipes = {}, notes = {}, stars = {}, cooked = {}, favs = {};
       for (const row of rows) {
         if (!row || !row.data) continue;                       // data가 비어 있으면 지운 항목
         if (row.ds === 'rb_meta') meta = row.data;
@@ -714,8 +717,9 @@ function supabaseBackend(code) {
         else if (String(row.ds).startsWith('rb_n_') && typeof row.data.t === 'string' && row.data.t) notes[row.ds.slice(5)] = row.data.t;
         else if (String(row.ds).startsWith('rb_s_') && row.data.n >= 1 && row.data.n <= 5) stars[row.ds.slice(5)] = Math.round(row.data.n);
         else if (String(row.ds).startsWith('rb_c_') && isDay(row.data.d)) cooked[row.ds.slice(5)] = row.data.d;
+        else if (String(row.ds).startsWith('rb_f_') && row.data.on) favs[row.ds.slice(5)] = true;
       }
-      return { meta, recipes, notes, stars, cooked };
+      return { meta, recipes, notes, stars, cooked, favs };
     },
     set: (path, body) => put(path, body),
     del: path => put(path, null)
@@ -801,53 +805,123 @@ function pushNote(id, chain) {
     () => { if (seq === (Cloud.noteSeq[id] || 0)) { Cloud.pendingNote.delete(id); saveDirty(); } });
 }
 function changedNote(id, chain) { saveLocal(); Cloud.noteSeq[id] = (Cloud.noteSeq[id] || 0) + 1; Cloud.pendingNote.add(id); saveDirty(); if (Cloud.be) pushNote(id, chain); }
-function changedMeta() { saveLocal(); Cloud.metaSeq++; Cloud.pendingMeta = true; saveDirty(); if (Cloud.be) pushMeta(); }
+// 즐겨찾기: 요리마다 따로 저장(한 기기가 예전 목록으로 다른 기기의 즐겨찾기를 덮어쓰지 않게). 메타(고른 재료·기본 양념·삭제 목록)와 분리
+const FAVV_KEY = 'fridge-fav-v';
+const favTracked = () => { try { return localStorage.getItem(FAVV_KEY) === '1'; } catch (e) { return false; } };
+const metaKey = () => JSON.stringify([[...S.del].sort(), [...S.have].sort(), [...S.pantry].sort()]);
+function pushFav(id, chain) {
+  const on = S.fav.has(id), seq = Cloud.favSeq[id] || 0, be = Cloud.be; if (!be) return;
+  enqueue(chain || 'favs/' + id, () => on ? be.set('favs/' + id, { on: 1, at: new Date().toISOString() }) : be.del('favs/' + id),
+    () => { if (seq === (Cloud.favSeq[id] || 0)) { Cloud.pendingFav.delete(id); saveDirty(); } });
+}
+// 마지막으로 본 즐겨찾기 목록(favBase)과 달라진 요리를 '올릴 것'으로 표시하고 그 목록을 돌려줌
+function syncFavDiff() {
+  const changed = [];
+  for (const id of new Set([...S.fav, ...Cloud.favBase])) if (S.fav.has(id) !== Cloud.favBase.has(id)) { Cloud.favSeq[id] = (Cloud.favSeq[id] || 0) + 1; Cloud.pendingFav.add(id); changed.push(id); }
+  Cloud.favBase = new Set(S.fav);
+  return changed;
+}
+function changedMeta() {
+  saveLocal();
+  const favs = syncFavDiff(), k = metaKey();
+  if (k !== Cloud.metaBase) { Cloud.metaBase = k; Cloud.metaSeq++; Cloud.pendingMeta = true; }      // 즐겨찾기만 바뀌면 메타는 올리지 않음
+  saveDirty();
+  if (Cloud.be) { if (Cloud.pendingMeta) pushMeta(); for (const id of favs) pushFav(id); }
+}
 function changedRecipe(id, chain) { saveLocal(); Cloud.recSeq[id] = (Cloud.recSeq[id] || 0) + 1; Cloud.pendingRec.add(id); saveDirty(); if (Cloud.be) pushRecipe(id, chain); }
-// explicit = 사용자가 방금 코드를 넣어 연결한 경우: 서버 자료와 이 기기 자료를 합침
+// 서버에서 받은 자료를 이 기기 자료와 합침. explicit = 사용자가 방금 코드를 넣어 연결한 경우(양쪽 자료를 합침)
+function mergeLoaded(loaded, explicit) {
+  const { meta, recipes } = loaded, notes = loaded.notes || {}, stars = loaded.stars || {}, cooked = loaded.cooked || {}, favDocs = loaded.favs || {};
+  const localFav = new Set(S.fav);
+  if (meta || Object.keys(recipes).length || Object.keys(notes).length || Object.keys(stars).length || Object.keys(cooked).length || Object.keys(favDocs).length) {
+    if (explicit && meta) {                                  // 삭제 목록은 합치고, 고른 재료·기본 양념은 서버 것을 따름
+      const del = [...S.del];
+      applyMeta(meta); del.forEach(x => S.del.add(x));
+      Cloud.metaSeq++; Cloud.pendingMeta = true;
+    } else if (!Cloud.pendingMeta && meta) { if (applyMeta(meta)) { Cloud.metaSeq++; Cloud.pendingMeta = true; } }   // 예전 형식이면 새 형식으로 다시 저장
+    // 즐겨찾기: 서버의 요리별 표시가 기준. 예전 방식(메타 안의 목록)만 있으면 그 목록을 옮겨 오고,
+    // 이 기기가 새 방식을 처음 쓰거나 방금 코드를 넣은 경우에는 이 기기의 즐겨찾기를 지우지 않고 합침
+    const migrated = !!(meta && meta.fv >= 1), keepLocal = explicit || !meta || !favTracked();
+    const fav = new Set(Object.keys(favDocs));
+    if (!migrated && meta) for (const id of meta.fav || []) fav.add(id);
+    if (keepLocal) for (const id of localFav) fav.add(id);
+    for (const id of Cloud.pendingFav) { if (localFav.has(id)) fav.add(id); else fav.delete(id); }
+    for (const id of new Set([...fav, ...Object.keys(favDocs)])) if (fav.has(id) !== !!favDocs[id]) Cloud.pendingFav.add(id);
+    S.fav = fav;
+    if (!migrated) { Cloud.metaSeq++; Cloud.pendingMeta = true; }
+    for (const id in recipes) if (migrateRecipe(recipes[id])) { Cloud.recSeq[id] = (Cloud.recSeq[id] || 0) + 1; Cloud.pendingRec.add(id); S.user[id] = S.user[id] || recipes[id]; }
+    if (explicit) for (const id in S.user) if (!recipes[id]) Cloud.pendingRec.add(id);
+    for (const id of Cloud.pendingRec) { if (S.user[id]) recipes[id] = S.user[id]; else delete recipes[id]; }
+    S.user = recipes;
+    // 메모: 방금 코드를 넣어 연결했는데 양쪽에 서로 다른 메모가 있으면 지우지 않고 둘 다 이어 붙임
+    if (explicit) for (const id in S.notes) {
+      if (notes[id] && notes[id] !== S.notes[id] && !S.notes[id].includes(notes[id])) S.notes[id] = notes[id] + '\n' + S.notes[id];
+      if (notes[id] !== S.notes[id]) Cloud.pendingNote.add(id);
+    }
+    for (const id of Cloud.pendingNote) { if (S.notes[id]) notes[id] = S.notes[id]; else delete notes[id]; }
+    S.notes = notes;
+    // 별점: 방금 코드를 넣어 연결한 경우 이 기기에서 준 별점을 남김
+    if (explicit) for (const id in S.stars) if (stars[id] !== S.stars[id]) Cloud.pendingStar.add(id);
+    for (const id of Cloud.pendingStar) { if (S.stars[id]) stars[id] = S.stars[id]; else delete stars[id]; }
+    S.stars = stars;
+    // 해 본 요리: 방금 코드를 넣어 연결한 경우 이 기기에서 표시한 것을 남김
+    if (explicit) for (const id in S.cooked) if (cooked[id] !== S.cooked[id]) Cloud.pendingCook.add(id);
+    for (const id of Cloud.pendingCook) { if (S.cooked[id]) cooked[id] = S.cooked[id]; else delete cooked[id]; }
+    S.cooked = cooked;
+  } else { Cloud.metaSeq++; Cloud.pendingMeta = true; for (const id in S.user) Cloud.pendingRec.add(id); for (const id in S.notes) Cloud.pendingNote.add(id); for (const id in S.stars) Cloud.pendingStar.add(id); for (const id in S.cooked) Cloud.pendingCook.add(id); for (const id of S.fav) Cloud.pendingFav.add(id); }
+  Cloud.favBase = new Set(S.fav); Cloud.metaBase = metaKey();
+  try { localStorage.setItem(FAVV_KEY, '1'); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+}
+function pushPending() {
+  syncFavDiff();
+  if (Cloud.pendingMeta) pushMeta();
+  for (const id of [...Cloud.pendingRec]) pushRecipe(id, 'bulk');
+  for (const id of [...Cloud.pendingNote]) pushNote(id, 'bulk');
+  for (const id of [...Cloud.pendingStar]) pushStar(id, 'bulk');
+  for (const id of [...Cloud.pendingCook]) pushCook(id, 'bulk');
+  for (const id of [...Cloud.pendingFav]) pushFav(id, 'bulk');
+}
 async function connect(be, kind, explicit) {
   Cloud.state = 'connecting'; renderSync();
   const timer = setTimeout(() => { if (Cloud.state === 'connecting') { Cloud.state = 'local'; renderSync(); } }, 10000);
   try {
-    const loaded = await be.load(), { meta, recipes } = loaded, notes = loaded.notes || {}, stars = loaded.stars || {}, cooked = loaded.cooked || {};
+    const loaded = await be.load();
     clearTimeout(timer);
     Cloud.be = be; Cloud.kind = kind;
-    if (meta || Object.keys(recipes).length || Object.keys(notes).length || Object.keys(stars).length || Object.keys(cooked).length) {
-      if (explicit && meta) {                                  // 즐겨찾기·삭제 목록은 합치고, 고른 재료·기본 양념은 서버 것을 따름
-        const fav = [...S.fav], del = [...S.del];
-        applyMeta(meta); fav.forEach(x => S.fav.add(x)); del.forEach(x => S.del.add(x));
-        Cloud.metaSeq++; Cloud.pendingMeta = true;
-      } else if (!Cloud.pendingMeta && meta) { if (applyMeta(meta)) { Cloud.metaSeq++; Cloud.pendingMeta = true; } }   // 예전 형식이면 새 형식으로 다시 저장
-      for (const id in recipes) if (migrateRecipe(recipes[id])) { Cloud.recSeq[id] = (Cloud.recSeq[id] || 0) + 1; Cloud.pendingRec.add(id); S.user[id] = S.user[id] || recipes[id]; }
-      if (explicit) for (const id in S.user) if (!recipes[id]) Cloud.pendingRec.add(id);
-      for (const id of Cloud.pendingRec) { if (S.user[id]) recipes[id] = S.user[id]; else delete recipes[id]; }
-      S.user = recipes;
-      // 메모: 방금 코드를 넣어 연결했는데 양쪽에 서로 다른 메모가 있으면 지우지 않고 둘 다 이어 붙임
-      if (explicit) for (const id in S.notes) {
-        if (notes[id] && notes[id] !== S.notes[id] && !S.notes[id].includes(notes[id])) S.notes[id] = notes[id] + '\n' + S.notes[id];
-        if (notes[id] !== S.notes[id]) Cloud.pendingNote.add(id);
-      }
-      for (const id of Cloud.pendingNote) { if (S.notes[id]) notes[id] = S.notes[id]; else delete notes[id]; }
-      S.notes = notes;
-      // 별점: 방금 코드를 넣어 연결한 경우 이 기기에서 준 별점을 남김
-      if (explicit) for (const id in S.stars) if (stars[id] !== S.stars[id]) Cloud.pendingStar.add(id);
-      for (const id of Cloud.pendingStar) { if (S.stars[id]) stars[id] = S.stars[id]; else delete stars[id]; }
-      S.stars = stars;
-      // 해 본 요리: 방금 코드를 넣어 연결한 경우 이 기기에서 표시한 것을 남김
-      if (explicit) for (const id in S.cooked) if (cooked[id] !== S.cooked[id]) Cloud.pendingCook.add(id);
-      for (const id of Cloud.pendingCook) { if (S.cooked[id]) cooked[id] = S.cooked[id]; else delete cooked[id]; }
-      S.cooked = cooked;
-    } else { Cloud.metaSeq++; Cloud.pendingMeta = true; for (const id in S.user) Cloud.pendingRec.add(id); for (const id in S.notes) Cloud.pendingNote.add(id); for (const id in S.stars) Cloud.pendingStar.add(id); for (const id in S.cooked) Cloud.pendingCook.add(id); }
+    mergeLoaded(loaded, explicit);
     foldMerged();
     saveLocal(); saveDirty(); render();
-    if (Cloud.pendingMeta) pushMeta();
-    for (const id of [...Cloud.pendingRec]) pushRecipe(id, 'bulk');
-    for (const id of [...Cloud.pendingNote]) pushNote(id, 'bulk');
-    for (const id of [...Cloud.pendingStar]) pushStar(id, 'bulk');
-    for (const id of [...Cloud.pendingCook]) pushCook(id, 'bulk');
-    Cloud.state = 'cloud'; Cloud.err = null; renderSync();
+    pushPending();
+    Cloud.state = 'cloud'; Cloud.err = null; Cloud.lastPull = Date.now(); renderSync();
     return true;
   } catch (e) { clearTimeout(timer); Cloud.be = null; Cloud.state = 'local'; renderSync(); return false; }
 }
+// 다른 기기에서 바꾼 내용을 다시 받아 옴: 앱으로 돌아왔을 때와 켜 둔 동안 주기적으로.
+// 받는 사이에 이 기기에서 바꾼 것이 있거나 올리는 중이면 이번에는 건너뜀(다음 번에 다시 받음)
+const stateKey = () => JSON.stringify([snapshotMeta(), S.user, S.notes, S.stars, S.cooked]);
+async function pull(force) {
+  const be = Cloud.be;
+  if (!be || Cloud.state !== 'cloud' || Cloud.pulling || Cloud.busy || document.hidden) return;
+  if (!force && Date.now() - (Cloud.lastPull || 0) < 15000) return;
+  Cloud.pulling = true; const tick = Cloud.tick;
+  try {
+    const loaded = await be.load();
+    if (be !== Cloud.be || tick !== Cloud.tick || Cloud.busy) return;
+    Cloud.lastPull = Date.now();
+    const before = stateKey();
+    mergeLoaded(loaded, false); foldMerged();
+    if (stateKey() !== before) {
+      saveLocal(); render();
+      if ($('dlgDetail').open && detailId && !N) { if (getRecipe(detailId)) openDetail(detailId, true); else $('dlgDetail').close(); }
+    }
+    saveDirty(); pushPending();
+  } catch (e) { /* 다음 번에 다시 */ } finally { Cloud.pulling = false; }
+}
+function wake() { if (document.hidden) return; if (!Cloud.be && Cloud.state === 'local' && (IN_CLAUDE || getCode())) cloudInit(); else pull(); }
+document.addEventListener('visibilitychange', wake);
+window.addEventListener('focus', wake);
+window.addEventListener('pageshow', e => { if (e.persisted) pull(true); });
+setInterval(() => { if (Cloud.kind === 'sync') pull(true); }, 30000);
 async function cloudInit() {
   if (IN_CLAUDE) {
     Cloud.state = 'connecting'; renderSync();
@@ -1154,8 +1228,10 @@ function noteBlock(id) {
   return h('div', { class: 'memo' }, h('div', { class: 'mh' }, h('h4', null, '내 메모'),
     h('button', { type: 'button', class: 'btn small', onclick: edit }, '고치기')), h('p', null, cur));
 }
+let detailId = null;
 function openDetail(id, keepScroll) {
   const r = getRecipe(id); if (!r) return;
+  detailId = id;
   const body0 = $('detail').querySelector('.dbody'), top0 = keepScroll && body0 ? body0.scrollTop : 0;
   const ta0 = $('noteTa'); if (N && N.id === id && ta0) N.draft = ta0.value; else if (N && N.id !== id) N = null;
   const m = match(r), fav = S.fav.has(id);
@@ -1194,7 +1270,7 @@ function openDetail(id, keepScroll) {
   $('detail').querySelector('.dbody').scrollTop = top0;
   if (N && N.id === id) { const ta = $('noteTa'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
 }
-$('dlgDetail').addEventListener('close', () => { flushNote(); noteUndo = null; });
+$('dlgDetail').addEventListener('close', () => { flushNote(); noteUndo = null; detailId = null; });
 
 /* ---------- 추가·수정 ---------- */
 let E = null;
@@ -1617,7 +1693,8 @@ $('toastUndo').addEventListener('click', () => { const f = undo; undo = null; $(
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
 
 loadLocal(); loadDirty();
-if (foldMerged()) { saveLocal(); saveDirty(); }
+Cloud.favBase = new Set(S.fav); Cloud.metaBase = metaKey();
+if (foldMerged()) { syncFavDiff(); saveLocal(); saveDirty(); }
 render(); renderSync();
 fetch('recipes.json' + (BUILD ? '?v=' + BUILD : '')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(list => {
   S.seed = list; S.seedIds = new Set(list.map(r => r.id)); S.loaded = true; render();
