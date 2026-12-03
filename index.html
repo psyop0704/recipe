@@ -213,6 +213,8 @@ dialog.narrow{width:min(440px,calc(100% - 32px))}
 .meta .mm{color:var(--accent);font-weight:700}
 .meta .rt{font-weight:700;white-space:nowrap}
 .meta .dn{color:var(--ok);font-weight:700;white-space:nowrap}
+.meta .ct{white-space:nowrap}
+.fact b i{font-style:normal;font-weight:500;color:var(--sub);font-size:.88em}
 .done{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .done .dbtn{border:1.5px solid var(--line);background:transparent;color:var(--sub);border-radius:11px;padding:8px 13px;font-size:14px;font-weight:600;display:inline-flex;align-items:baseline;gap:6px}
 .done .dbtn b{font-weight:800}
@@ -409,6 +411,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
           <option value="match">부족한 재료 적은 순</option>
           <option value="no">번호순</option>
           <option value="name">이름순</option>
+          <option value="ct">요리 시간 짧은 순</option>
           <option value="star">별점 높은 순</option>
           <option value="added">최근 입력순</option>
           <option value="pub">영상 최신순</option>
@@ -603,10 +606,18 @@ function withServ(u, seed) {
   if (!u) return seed;
   const o = u.serv === undefined && seed ? { ...u, serv: seed.serv, sg: seed.sg, sb: seed.sb } : u;
   // 번호는 늘 기본 레시피의 현재 번호를 따르고(v1.0에서 번호를 다시 매김), 날짜가 없는 예전 수정본은 기본 레시피의 날짜를 씀
-  return seed && (o.no !== seed.no || o.added === undefined || o.pub === undefined) ? { ...o, no: seed.no, added: o.added ?? seed.added, pub: o.pub ?? seed.pub } : o;
+  return seed && (o.no !== seed.no || o.added === undefined || o.pub === undefined || o.ct === undefined) ? { ...o, no: seed.no, added: o.added ?? seed.added, pub: o.pub ?? seed.pub, ct: o.ct ?? seed.ct, cw: o.cw ?? seed.cw } : o;
 }
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const addedOf = r => r.added || (!S.seedIds.has(r.id) && r.updatedAt ? String(r.updatedAt).slice(0, 10) : '');      // 입력 날짜(예전에 직접 추가한 요리는 마지막으로 저장한 날)
+// 요리 시간(분): 60분 이상은 '1시간 30분'처럼 적음. 글자('1시간 30분', '약 40분', '90')는 분으로 읽음
+const fmtMin = n => { n = Math.round(Number(n) || 0); if (!n) return ''; const h = Math.floor(n / 60), m = n % 60; return (h ? h + '시간' : '') + (h && m ? ' ' : '') + (m ? m + '분' : ''); };
+function parseMin(v) {
+  v = String(v == null ? '' : v).trim(); if (!v) return '';
+  const h = v.match(/(\d+(?:\.\d+)?)\s*시간/), m = v.match(/(\d+)\s*분/);
+  let n = h || m ? (h ? Number(h[1]) * 60 : 0) + (m ? Number(m[1]) : 0) : Number(v.replace(/[^\d.]/g, ''));
+  n = Math.round(n); return n > 0 && n <= 6000 ? n : '';
+}
 const isDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const dateText = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s.replace(/-/g, '.') : (s || '');
 function getRecipe(id) { const seed = S.seed.find(r => r.id === id) || null; return withServ(S.user[id], seed) || null; }
@@ -657,8 +668,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612031752"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"1.20","date":"2026-12-03"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612031754"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"1.21","date":"2026-12-03"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -1073,6 +1084,7 @@ function visibleRecipes(base) {
   if (ui.sort === 'name') list.sort((a, b) => a.r.name.localeCompare(b.r.name, 'ko'));
   else if (ui.sort === 'added') list.sort((a, b) => addedOf(b.r).localeCompare(addedOf(a.r)) || (b.r.no || 0) - (a.r.no || 0));
   else if (ui.sort === 'pub') list.sort((a, b) => (b.r.pub || '').localeCompare(a.r.pub || '') || byNo(a, b));
+  else if (ui.sort === 'ct') list.sort((a, b) => (a.r.ct || 1e9) - (b.r.ct || 1e9) || byNo(a, b));
   else if (ui.sort === 'star') list.sort((a, b) => (S.stars[b.r.id] || 0) - (S.stars[a.r.id] || 0) || byNo(a, b));
   else if (ui.sort === 'match') list.sort((a, b) => a.m.missing.length - b.m.missing.length || b.m.uses - a.m.uses || byNo(a, b));
   else list.sort(byNo);
@@ -1086,7 +1098,7 @@ function card({ r, m }) {
     h('button', { type: 'button', class: 'open', 'aria-label': r.name + ' 자세히 보기', onclick: () => openDetail(r.id) }),
     badge(r.cat),
     h('div', { class: 'cbody' }, h('h3', null, r.name),
-      h('div', { class: 'meta' }, r.sg && r.sg !== '해당 없음' ? h('span', { class: 'serv' }, r.sg) : null, S.stars[r.id] ? h('span', { class: 'rt', 'aria-label': '내 별점 ' + S.stars[r.id] + '점' }, h('i', null, '★'), S.stars[r.id]) : null, S.cooked[r.id] ? h('span', { class: 'dn' }, '해 봄') : null, S.notes[r.id] ? h('span', { class: 'mm' }, '메모') : null, r.src ? h('span', { class: 'src' }, r.src) : null),
+      h('div', { class: 'meta' }, r.sg && r.sg !== '해당 없음' ? h('span', { class: 'serv' }, r.sg) : null, r.ct ? h('span', { class: 'ct', 'aria-label': '요리 시간 약 ' + fmtMin(r.ct) }, fmtMin(r.ct)) : null, S.stars[r.id] ? h('span', { class: 'rt', 'aria-label': '내 별점 ' + S.stars[r.id] + '점' }, h('i', null, '★'), S.stars[r.id]) : null, S.cooked[r.id] ? h('span', { class: 'dn' }, '해 봄') : null, S.notes[r.id] ? h('span', { class: 'mm' }, '메모') : null, r.src ? h('span', { class: 'src' }, r.src) : null),
       lack),
     h('div', { class: 'side' }, ring(m, r.id),
       h('button', { type: 'button', class: 'star', 'aria-pressed': fav ? 'true' : 'false', 'aria-label': fav ? '즐겨찾기 해제' : '즐겨찾기', onclick: () => toggleFav(r.id) }, STAR())));
@@ -1246,6 +1258,7 @@ function openDetail(id, keepScroll) {
         h('div', { class: 'fact' }, h('small', null, '분류'), h('b', null, r.cat || '미분류')),
         r.serv ? h('div', { class: 'fact' }, h('small', null, '기준 인분' + (r.sb && r.sb !== '해당 없음' ? ' · ' + r.sb : '')), h('b', null, r.serv)) : null,
         r.src ? h('div', { class: 'fact' }, h('small', null, '출처'), h('b', null, r.src)) : null,
+        r.ct ? h('div', { class: 'fact' }, h('small', null, '요리 시간 · 추정'), h('b', null, '약 ' + fmtMin(r.ct), r.cw ? h('i', null, ' + ' + r.cw) : null)) : null,
         r.no ? h('div', { class: 'fact' }, h('small', null, '번호'), h('b', { class: 'num' }, r.no)) : null,
         addedOf(r) ? h('div', { class: 'fact' }, h('small', null, '입력'), h('b', { class: 'num' }, dateText(addedOf(r)))) : null,
         r.pub ? h('div', { class: 'fact' }, h('small', null, '영상 업로드'), h('b', { class: 'num' }, dateText(r.pub))) : null),
@@ -1296,6 +1309,8 @@ function openEdit(id) {
       h('datalist', { id: 'sgList' }, SG_ORDER.map(c => h('option', { value: c }))),
       h('div', { class: 'two' },
         fld('eUrl', '유튜브 주소', h('input', { class: 'field', id: 'eUrl', value: v('url'), type: 'url', placeholder: 'https://', autocomplete: 'off' })),
+        fld('eCt', '요리 시간 (분, 대략)', h('input', { class: 'field', id: 'eCt', value: v('ct'), inputmode: 'numeric', autocomplete: 'off', placeholder: '예: 30' })),
+        fld('eCw', '기다리는 시간 (재우기·불리기 등, 선택)', h('input', { class: 'field', id: 'eCw', value: v('cw'), autocomplete: 'off', placeholder: '예: 양념 숙성 30분' })),
         fld('ePub', '영상 업로드 날짜 (선택)', h('input', { class: 'field', id: 'ePub', value: v('pub'), type: 'date' })),
         fld('eVt', '영상 제목', h('input', { class: 'field', id: 'eVt', value: v('vtitle'), autocomplete: 'off' }))),
       fld('eIng', '재료 (분량 포함, 자유롭게)', h('textarea', { class: 'field', id: 'eIng', placeholder: '[주재료] 삼겹살 300g, 양파 1개\n[양념] 고추장 2T, 간장 1T' }, v('ing'))),
@@ -1347,9 +1362,9 @@ $('editForm').addEventListener('submit', e => {
   const no = prev ? prev.no : allRecipes().concat(S.seed).reduce((mx, r) => Math.max(mx, r.no || 0), 0) + 1;
   const next = { id, no, cat: $('eCat').value.trim() || '미분류', name, src: $('eSrc').value.trim(), vtitle: $('eVt').value.trim(),
     serv: $('eServ').value.trim(), sg: $('eSg').value.trim(), sb: prev && prev.serv === $('eServ').value.trim() ? (prev.sb || '') : ($('eServ').value.trim() ? '직접 입력' : ''),
-    ing: $('eIng').value.trim(), steps: $('eSteps').value.trim(), tip: $('eTip').value.trim(), url, added: prev ? addedOf(prev) : today(), pub: $('ePub').value || '', req: clone(E.req), tv: 2, updatedAt: new Date().toISOString() };
+    ing: $('eIng').value.trim(), steps: $('eSteps').value.trim(), tip: $('eTip').value.trim(), url, added: prev ? addedOf(prev) : today(), pub: $('ePub').value || '', ct: parseMin($('eCt').value), cw: $('eCw').value.trim(), req: clone(E.req), tv: 2, updatedAt: new Date().toISOString() };
   // 메모만 고친 경우에는 레시피 본문을 '고친 것'으로 남기지 않음
-  const same = prev && XTEXT.every(k => k === 'sb' || xnorm(prev[k]) === xnorm(next[k])) && reqToText(prev.req) === reqToText(next.req) && (prev.pub || '') === next.pub;
+  const same = prev && XTEXT.every(k => k === 'sb' || xnorm(prev[k]) === xnorm(next[k])) && reqToText(prev.req) === reqToText(next.req) && (prev.pub || '') === next.pub && (prev.ct || '') === next.ct;
   if (!same) { S.user[id] = next; changedRecipe(id); }
   setNote(id, $('eNote').value);
   $('dlgEdit').close(); render();
@@ -1377,8 +1392,8 @@ function loadLib(name) {
 // 엑셀 열: [머리글, 항목, 너비]. 앞 12개는 원본 엑셀과 같은 순서
 const XCOLS = [['번호', 'no', 7], ['분류', 'cat', 15], ['요리 이름', 'name', 32], ['기준 인분', 'serv', 24], ['인분 구분', 'sg', 15], ['인분 근거', 'sb', 20],
   ['출처 (유튜브 채널)', 'src', 20], ['영상 제목', 'vtitle', 38], ['재료', 'ing', 62], ['조리 순서', 'steps', 72], ['핵심 팁 / 비고', 'tip', 52], ['유튜브 주소', 'url', 44],
-  ['즐겨찾기', 'fav', 10], ['찾기용 재료', 'req', 44], ['내 메모', 'note', 44], ['별점', 'star', 8], ['입력 날짜', 'added', 13], ['업로드 날짜', 'pub', 13], ['해 본 날짜', 'cooked', 13]];
-const XTEXT = ['cat', 'name', 'serv', 'sg', 'sb', 'src', 'vtitle', 'ing', 'steps', 'tip', 'url'];
+  ['즐겨찾기', 'fav', 10], ['찾기용 재료', 'req', 44], ['내 메모', 'note', 44], ['별점', 'star', 8], ['입력 날짜', 'added', 13], ['업로드 날짜', 'pub', 13], ['해 본 날짜', 'cooked', 13], ['요리 시간(분)', 'ct', 12], ['기다리는 시간', 'cw', 26]];
+const XTEXT = ['cat', 'name', 'serv', 'sg', 'sb', 'src', 'vtitle', 'ing', 'steps', 'tip', 'url', 'cw'];
 const XDATE = ['added', 'pub'];
 // 엑셀의 날짜 칸: 글자(2026-12-03, 2026.12.3, 2026/12/3)와 엑셀 날짜 숫자를 모두 YYYY-MM-DD로 맞춤. 알아볼 수 없으면 ''
 function xdate(v) {
@@ -1388,7 +1403,7 @@ function xdate(v) {
   if (/^\d{5}(\.\d+)?$/.test(v)) { const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(v)) * 86400000); return d.toISOString().slice(0, 10); }
   return '';
 }
-const XLABEL = { cat: '분류', name: '이름', serv: '기준 인분', sg: '인분 구분', sb: '인분 근거', src: '출처', vtitle: '영상 제목', ing: '재료', steps: '조리 순서', tip: '팁', url: '주소', req: '찾기용 재료', fav: '즐겨찾기', note: '내 메모', star: '별점', added: '입력 날짜', pub: '업로드 날짜', cooked: '해 본 요리' };
+const XLABEL = { cat: '분류', name: '이름', serv: '기준 인분', sg: '인분 구분', sb: '인분 근거', src: '출처', vtitle: '영상 제목', ing: '재료', steps: '조리 순서', tip: '팁', url: '주소', req: '찾기용 재료', fav: '즐겨찾기', note: '내 메모', star: '별점', added: '입력 날짜', pub: '업로드 날짜', cooked: '해 본 요리', ct: '요리 시간', cw: '기다리는 시간' };
 const xnorm = v => String(v == null ? '' : v).replace(/\r\n?/g, '\n').trim();
 const reqToText = req => (req || []).map(q => (q.opt ? '(선택)' : '') + q.any.join('/')).join(', ');
 // 예전 엑셀에 남아 있는 묶인 이름(지금은 없는 이름)만 나뉜 이름으로 바꿈
@@ -1421,7 +1436,7 @@ async function exportXlsx() {
   ws.columns = XCOLS.map(([header, key, width]) => ({ header, key, width }));
   const list = allRecipes().sort((a, b) => (a.no || 1e9) - (b.no || 1e9));
   for (const r of list) {
-    const row = {}; for (const k of XTEXT) row[k] = r[k] || ''; row.added = addedOf(r); row.pub = r.pub || '';
+    const row = {}; for (const k of XTEXT) row[k] = r[k] || ''; row.added = addedOf(r); row.pub = r.pub || ''; row.ct = r.ct || '';
     row.no = r.no || ''; row.fav = S.fav.has(r.id) ? 'Y' : ''; row.req = reqToText(r.req); row.note = S.notes[r.id] || ''; row.star = S.stars[r.id] || ''; row.cooked = S.cooked[r.id] || '';
     ws.addRow(row);
   }
@@ -1495,7 +1510,7 @@ async function readSheets(file) {
 async function readXlsx(file) {
   const sheets = await readSheets(file);
   const key = h => xnorm(h).replace(/\s+/g, '');
-  const want = { '번호': 'no', '분류': 'cat', '요리이름': 'name', '기준인분': 'serv', '인분구분': 'sg', '인분근거': 'sb', '영상제목': 'vtitle', '재료': 'ing', '조리순서': 'steps', '유튜브주소': 'url', '즐겨찾기': 'fav', '찾기용재료': 'req', '내메모': 'note', '별점': 'star', '입력날짜': 'added', '입력일': 'added', '업로드날짜': 'pub', '유튜브업로드날짜': 'pub', '영상업로드날짜': 'pub', '해본날짜': 'cooked', '해본날': 'cooked', '해본요리': 'cooked', '해봄': 'cooked' };
+  const want = { '번호': 'no', '분류': 'cat', '요리이름': 'name', '기준인분': 'serv', '인분구분': 'sg', '인분근거': 'sb', '영상제목': 'vtitle', '재료': 'ing', '조리순서': 'steps', '유튜브주소': 'url', '즐겨찾기': 'fav', '찾기용재료': 'req', '내메모': 'note', '별점': 'star', '입력날짜': 'added', '입력일': 'added', '업로드날짜': 'pub', '유튜브업로드날짜': 'pub', '영상업로드날짜': 'pub', '해본날짜': 'cooked', '해본날': 'cooked', '해본요리': 'cooked', '해봄': 'cooked', '요리시간(분)': 'ct', '요리시간': 'ct', '조리시간': 'ct', '기다리는시간': 'cw' };
   // 레시피 표가 있는 시트: 머리글에 '요리 이름'과 함께 '재료'나 '조리 순서'가 있는 시트를 먼저 찾음(검색·요약용 시트를 건너뛰기 위함)
   const head = (rows, strict) => rows.slice(0, 10).findIndex(r => r.some(c => key(c) === '요리이름') && (!strict || r.some(c => key(c) === '재료' || key(c) === '조리순서')));
   const order = [...sheets.filter(s => head(s.rows, true) >= 0), ...sheets.filter(s => head(s.rows, true) < 0)];
@@ -1545,6 +1560,8 @@ function buildPlan(data, col) {
     const curDate = f => f === 'added' && cur ? addedOf(cur) : (next[f] || '');
     for (const f of XDATE) if (has(f)) { const v = xdate(get(row, f)); if (v && curDate(f) !== v) { next[f] = v; diff.push(f); } }
     if (!cur && !next.added) next.added = today();
+    // 요리 시간: 엑셀에 값이 있고 앱과 다를 때만 바꿈(빈 칸은 그대로)
+    if (has('ct')) { const v = parseMin(get(row, 'ct')); if (v && v !== (next.ct || '')) { next.ct = v; diff.push('ct'); } }
     if (!next.cat) next.cat = '미분류';
     const reqText = get(row, 'req');
     if (reqText) { const q = textToReq(reqText); if (reqToText(q) !== reqToText(next.req)) { next.req = q; diff.push('req'); } }
