@@ -211,6 +211,15 @@ dialog.narrow{width:min(440px,calc(100% - 32px))}
 .memoadd b{font-weight:700;color:var(--accent)}
 .memoadd small{font-size:12.5px;color:var(--muted)}
 .meta .mm{color:var(--accent);font-weight:700}
+.meta .rt{font-weight:700;white-space:nowrap}
+.meta .rt i{font-style:normal;color:var(--star);margin-right:2px}
+.rate{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.rate .rl{font-size:13px;font-weight:700;color:var(--muted);margin-right:8px}
+.rate button{border:0;background:transparent;padding:7px 4px;border-radius:10px;color:var(--line);display:grid;place-items:center}
+.rate button svg{width:28px;height:28px;fill:currentColor}
+.rate button[aria-pressed="true"]{color:var(--star)}
+.rate button:hover{background:var(--sunken)}
+.rate .rv{font-size:13px;color:var(--muted);margin-left:8px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
 .tags span{border-radius:9px;padding:4px 10px;background:var(--ok-soft);color:var(--ok);font-weight:600}
 .tags span.no{background:var(--lack-soft);color:var(--lack)}
@@ -377,6 +386,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
           <option value="match">부족한 재료 적은 순</option>
           <option value="no">번호순</option>
           <option value="name">이름순</option>
+          <option value="star">별점 높은 순</option>
         </select>
       </div>
       <div class="listhead"><span id="summary"></span>
@@ -503,6 +513,7 @@ const S = {
   seed: [], seedIds: new Set(), loaded: false,
   user: {},                    // id → 내가 고치거나 새로 넣은 레시피
   notes: {},                   // id → 내 메모(글)
+  stars: {},                   // id → 내 별점(1~5)
   fav: new Set(), del: new Set(), have: new Set(), pantry: new Set(DEFAULT_PANTRY),
   ui: { q: '', cat: '', sg: '', tab: 'all', onlyUsing: true, sort: 'match', mode: 'have', pq: '' }
 };
@@ -582,7 +593,7 @@ const reqLabel = q => q.any.join(' 또는 ');
 // 내 메모: 레시피 본문과 따로 둠(기본 레시피가 바뀌어도 메모는 남고, 메모만 써도 레시피를 '고친 것'으로 치지 않음)
 function snapshotMeta() { return { fav: [...S.fav], del: [...S.del], have: [...S.have], pantry: [...S.pantry], v: 2 }; }
 function saveLocal() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify({ ...snapshotMeta(), user: S.user, notes: S.notes })); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ ...snapshotMeta(), user: S.user, notes: S.notes, stars: S.stars })); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
 }
 function loadLocal() {
   try {
@@ -591,6 +602,7 @@ function loadLocal() {
     const old = applyMeta(d);
     if (d.user && typeof d.user === 'object') { S.user = d.user; for (const id in S.user) migrateRecipe(S.user[id]); }
     if (d.notes && typeof d.notes === 'object') S.notes = d.notes;
+    if (d.stars && typeof d.stars === 'object') S.stars = d.stars;
     if (old) saveLocal();                 // 새 형식으로 바로 다시 적어 둠
   } catch (e) { /* 없으면 기본값으로 시작 */ }
 }
@@ -611,15 +623,15 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612031544"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"1.15","date":"2026-12-03"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612031604"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"1.16","date":"2026-12-03"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
 // pendingMeta·pendingRec = 아직 서버에 올라가지 않은 변경. 기기에 적어 두고, 다음에 열었을 때 이 기기 내용을 우선함
-const Cloud = { be: null, kind: '', state: 'init', busy: 0, err: null, chains: {}, metaTimer: null, pendingMeta: false, pendingRec: new Set(), pendingNote: new Set(), metaSeq: 0, recSeq: {}, noteSeq: {} };
-function loadDirty() { try { const d = JSON.parse(localStorage.getItem(DIRTY_KEY) || 'null'); if (d) { Cloud.pendingMeta = !!d.meta; Cloud.pendingRec = new Set(d.rec || []); Cloud.pendingNote = new Set(d.note || []); } } catch (e) { /* 없음 */ } }
-function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify({ meta: Cloud.pendingMeta, rec: [...Cloud.pendingRec], note: [...Cloud.pendingNote] })); } catch (e) { /* 저장소를 못 쓰는 환경 */ } }
+const Cloud = { be: null, kind: '', state: 'init', busy: 0, err: null, chains: {}, metaTimer: null, pendingMeta: false, pendingRec: new Set(), pendingNote: new Set(), pendingStar: new Set(), metaSeq: 0, recSeq: {}, noteSeq: {}, starSeq: {} };
+function loadDirty() { try { const d = JSON.parse(localStorage.getItem(DIRTY_KEY) || 'null'); if (d) { Cloud.pendingMeta = !!d.meta; Cloud.pendingRec = new Set(d.rec || []); Cloud.pendingNote = new Set(d.note || []); Cloud.pendingStar = new Set(d.star || []); } } catch (e) { /* 없음 */ } }
+function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify({ meta: Cloud.pendingMeta, rec: [...Cloud.pendingRec], note: [...Cloud.pendingNote], star: [...Cloud.pendingStar] })); } catch (e) { /* 저장소를 못 쓰는 환경 */ } }
 function renderSync() {
   let s = 'local', text = IN_CLAUDE || !SB ? '이 기기에만 저장' : getCode() ? '서버 연결 안 됨 · 이 기기에 저장' : '이 기기에만 저장';
   if (Cloud.state === 'init' || Cloud.state === 'connecting') { s = 'busy'; text = '저장소 연결 중'; }
@@ -635,11 +647,12 @@ function renderSync() {
 function claudeBackend(db) {
   return {
     async load() {
-      const [m, rs, ns] = await Promise.all([db.doc('book/meta').get(), db.collection('recipes').limit(1000).get(), db.collection('notes').limit(1000).get()]);
-      const recipes = {}, notes = {};
+      const [m, rs, ns, ss] = await Promise.all([db.doc('book/meta').get(), db.collection('recipes').limit(1000).get(), db.collection('notes').limit(1000).get(), db.collection('stars').limit(1000).get()]);
+      const recipes = {}, notes = {}, stars = {};
       for (const d of rs.docs) { const r = d.data(); if (r && typeof r.name === 'string') recipes[d.id] = clone(r); }
       for (const d of ns.docs) { const n = d.data(); if (n && typeof n.t === 'string' && n.t) notes[d.id] = n.t; }
-      return { meta: m.exists ? clone(m.data()) : null, recipes, notes };
+      for (const d of ss.docs) { const n = d.data(); if (n && n.n >= 1 && n.n <= 5) stars[d.id] = Math.round(n.n); }
+      return { meta: m.exists ? clone(m.data()) : null, recipes, notes, stars };
     },
     set: (path, body) => db.doc(path).set(body),
     del: path => db.doc(path).delete()
@@ -649,7 +662,7 @@ function claudeBackend(db) {
 function supabaseBackend(code) {
   const uid = 'recipe:' + code, base = SB.url + '/rest/v1/wdays';
   const hdr = { apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Type': 'application/json' };
-  const ds = path => path === 'book/meta' ? 'rb_meta' : path.startsWith('notes/') ? 'rb_n_' + path.slice(6) : 'rb_r_' + path.slice(8);
+  const ds = path => path === 'book/meta' ? 'rb_meta' : path.startsWith('notes/') ? 'rb_n_' + path.slice(6) : path.startsWith('stars/') ? 'rb_s_' + path.slice(6) : 'rb_r_' + path.slice(8);
   const call = async (url, opt) => {
     let r; try { r = await fetch(url, opt); } catch (e) { throw { code: 'unavailable' }; }
     if (!r.ok) throw { code: r.status >= 500 ? 'unavailable' : 'error' };
@@ -660,14 +673,15 @@ function supabaseBackend(code) {
   return {
     async load() {
       const rows = await (await call(base + '?uid=eq.' + encodeURIComponent(uid) + '&select=ds,data', { headers: hdr })).json();
-      let meta = null; const recipes = {}, notes = {};
+      let meta = null; const recipes = {}, notes = {}, stars = {};
       for (const row of rows) {
         if (!row || !row.data) continue;                       // data가 비어 있으면 지운 항목
         if (row.ds === 'rb_meta') meta = row.data;
         else if (String(row.ds).startsWith('rb_r_') && typeof row.data.name === 'string') recipes[row.ds.slice(5)] = row.data;
         else if (String(row.ds).startsWith('rb_n_') && typeof row.data.t === 'string' && row.data.t) notes[row.ds.slice(5)] = row.data.t;
+        else if (String(row.ds).startsWith('rb_s_') && row.data.n >= 1 && row.data.n <= 5) stars[row.ds.slice(5)] = Math.round(row.data.n);
       }
-      return { meta, recipes, notes };
+      return { meta, recipes, notes, stars };
     },
     set: (path, body) => put(path, body),
     del: path => put(path, null)
@@ -700,7 +714,7 @@ function pushRecipe(id, chain) {
 const MERGED = /*MERGED*/{"10":"31","16":"50","17":"50","53":"49","59":"72","61":"96","71":"88","74":"73","75":"73","76":"73","116":"115","148":"57"}/*END-MERGED*/;
 // 빠진 요리에 달려 있던 즐겨찾기·메모를 대표 요리로 옮김. 저장과 서버 올리기는 부른 쪽에서 함
 function foldMerged() {
-  let meta = false, any = false; const noted = new Set();
+  let meta = false, any = false; const noted = new Set(), starred = new Set();
   for (const old in MERGED) {
     const rep = MERGED[old];
     if (S.fav.has(old)) { S.fav.delete(old); S.fav.add(rep); meta = true; }
@@ -709,13 +723,28 @@ function foldMerged() {
       if (!(S.notes[rep] || '').includes(S.notes[old])) S.notes[rep] = S.notes[rep] ? S.notes[rep] + '\n' + S.notes[old] : S.notes[old];
       delete S.notes[old]; noted.add(old); noted.add(rep);
     }
+    if (S.stars[old]) { if (!S.stars[rep]) S.stars[rep] = S.stars[old]; delete S.stars[old]; starred.add(old); starred.add(rep); }
     if (S.user[old] && S.user[old].no) {      // 직접 고쳐 둔 내용은 지우지 않고 번호 없는 내 요리로 남김
       S.user[old].no = null; Cloud.recSeq[old] = (Cloud.recSeq[old] || 0) + 1; Cloud.pendingRec.add(old); any = true;
     }
   }
   if (meta) { Cloud.metaSeq++; Cloud.pendingMeta = true; }
   for (const id of noted) { Cloud.noteSeq[id] = (Cloud.noteSeq[id] || 0) + 1; Cloud.pendingNote.add(id); }
-  return meta || any || noted.size > 0;
+  for (const id of starred) { Cloud.starSeq[id] = (Cloud.starSeq[id] || 0) + 1; Cloud.pendingStar.add(id); }
+  return meta || any || noted.size > 0 || starred.size > 0;
+}
+// 내 별점: 메모와 같은 방식으로 요리마다 따로 저장(레시피 본문·즐겨찾기와 분리)
+function pushStar(id, chain) {
+  const n = S.stars[id] || 0, seq = Cloud.starSeq[id] || 0, be = Cloud.be; if (!be) return;
+  enqueue(chain || 'stars/' + id, () => n ? be.set('stars/' + id, { n, at: new Date().toISOString() }) : be.del('stars/' + id),
+    () => { if (seq === (Cloud.starSeq[id] || 0)) { Cloud.pendingStar.delete(id); saveDirty(); } });
+}
+function changedStar(id, chain) { saveLocal(); Cloud.starSeq[id] = (Cloud.starSeq[id] || 0) + 1; Cloud.pendingStar.add(id); saveDirty(); if (Cloud.be) pushStar(id, chain); }
+function setStar(id, n) {
+  n = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+  if ((S.stars[id] || 0) === n) return false;
+  if (n) S.stars[id] = n; else delete S.stars[id];
+  changedStar(id); return true;
 }
 function pushNote(id, chain) {
   const t = S.notes[id] || '', seq = Cloud.noteSeq[id] || 0, be = Cloud.be; if (!be) return;
@@ -730,10 +759,10 @@ async function connect(be, kind, explicit) {
   Cloud.state = 'connecting'; renderSync();
   const timer = setTimeout(() => { if (Cloud.state === 'connecting') { Cloud.state = 'local'; renderSync(); } }, 10000);
   try {
-    const loaded = await be.load(), { meta, recipes } = loaded, notes = loaded.notes || {};
+    const loaded = await be.load(), { meta, recipes } = loaded, notes = loaded.notes || {}, stars = loaded.stars || {};
     clearTimeout(timer);
     Cloud.be = be; Cloud.kind = kind;
-    if (meta || Object.keys(recipes).length || Object.keys(notes).length) {
+    if (meta || Object.keys(recipes).length || Object.keys(notes).length || Object.keys(stars).length) {
       if (explicit && meta) {                                  // 즐겨찾기·삭제 목록은 합치고, 고른 재료·기본 양념은 서버 것을 따름
         const fav = [...S.fav], del = [...S.del];
         applyMeta(meta); fav.forEach(x => S.fav.add(x)); del.forEach(x => S.del.add(x));
@@ -750,12 +779,17 @@ async function connect(be, kind, explicit) {
       }
       for (const id of Cloud.pendingNote) { if (S.notes[id]) notes[id] = S.notes[id]; else delete notes[id]; }
       S.notes = notes;
-    } else { Cloud.metaSeq++; Cloud.pendingMeta = true; for (const id in S.user) Cloud.pendingRec.add(id); for (const id in S.notes) Cloud.pendingNote.add(id); }
+      // 별점: 방금 코드를 넣어 연결한 경우 이 기기에서 준 별점을 남김
+      if (explicit) for (const id in S.stars) if (stars[id] !== S.stars[id]) Cloud.pendingStar.add(id);
+      for (const id of Cloud.pendingStar) { if (S.stars[id]) stars[id] = S.stars[id]; else delete stars[id]; }
+      S.stars = stars;
+    } else { Cloud.metaSeq++; Cloud.pendingMeta = true; for (const id in S.user) Cloud.pendingRec.add(id); for (const id in S.notes) Cloud.pendingNote.add(id); for (const id in S.stars) Cloud.pendingStar.add(id); }
     foldMerged();
     saveLocal(); saveDirty(); render();
     if (Cloud.pendingMeta) pushMeta();
     for (const id of [...Cloud.pendingRec]) pushRecipe(id, 'bulk');
     for (const id of [...Cloud.pendingNote]) pushNote(id, 'bulk');
+    for (const id of [...Cloud.pendingStar]) pushStar(id, 'bulk');
     Cloud.state = 'cloud'; Cloud.err = null; renderSync();
     return true;
   } catch (e) { clearTimeout(timer); Cloud.be = null; Cloud.state = 'local'; renderSync(); return false; }
@@ -881,6 +915,7 @@ function visibleRecipes(base) {
   const byNo = (a, b) => (a.r.no || 1e9) - (b.r.no || 1e9);
   list = [...list];
   if (ui.sort === 'name') list.sort((a, b) => a.r.name.localeCompare(b.r.name, 'ko'));
+  else if (ui.sort === 'star') list.sort((a, b) => (S.stars[b.r.id] || 0) - (S.stars[a.r.id] || 0) || byNo(a, b));
   else if (ui.sort === 'match') list.sort((a, b) => a.m.missing.length - b.m.missing.length || b.m.uses - a.m.uses || byNo(a, b));
   else list.sort(byNo);
   return list;
@@ -893,7 +928,7 @@ function card({ r, m }) {
     h('button', { type: 'button', class: 'open', 'aria-label': r.name + ' 자세히 보기', onclick: () => openDetail(r.id) }),
     badge(r.cat),
     h('div', { class: 'cbody' }, h('h3', null, r.name),
-      h('div', { class: 'meta' }, r.sg && r.sg !== '해당 없음' ? h('span', { class: 'serv' }, r.sg) : null, S.notes[r.id] ? h('span', { class: 'mm' }, '메모') : null, r.src ? h('span', { class: 'src' }, r.src) : null),
+      h('div', { class: 'meta' }, r.sg && r.sg !== '해당 없음' ? h('span', { class: 'serv' }, r.sg) : null, S.stars[r.id] ? h('span', { class: 'rt', 'aria-label': '내 별점 ' + S.stars[r.id] + '점' }, h('i', null, '★'), S.stars[r.id]) : null, S.notes[r.id] ? h('span', { class: 'mm' }, '메모') : null, r.src ? h('span', { class: 'src' }, r.src) : null),
       lack),
     h('div', { class: 'side' }, ring(m, r.id),
       h('button', { type: 'button', class: 'star', 'aria-pressed': fav ? 'true' : 'false', 'aria-label': fav ? '즐겨찾기 해제' : '즐겨찾기', onclick: () => toggleFav(r.id) }, STAR())));
@@ -946,14 +981,14 @@ function toast(text, undoFn) {
 function deleteRecipe(id) {
   const r = getRecipe(id); if (!r) return;
   const wasSeed = S.seedIds.has(id), prevUser = S.user[id] ? clone(S.user[id]) : null, wasFav = S.fav.has(id);
-  const prevNote = wasSeed ? '' : (S.notes[id] || '');      // 내가 추가한 요리는 메모도 함께 지움(기본 레시피의 메모는 남겨 둠)
+  const prevNote = wasSeed ? '' : (S.notes[id] || ''), prevStar = wasSeed ? 0 : (S.stars[id] || 0);      // 내가 추가한 요리는 메모도 함께 지움(기본 레시피의 메모는 남겨 둠)
   if (wasSeed) S.del.add(id);
   delete S.user[id]; S.fav.delete(id);
-  changedMeta(); if (prevUser) changedRecipe(id); if (prevNote) setNote(id, '');
+  changedMeta(); if (prevUser) changedRecipe(id); if (prevNote) setNote(id, ''); if (prevStar) setStar(id, 0);
   render();
   toast("'" + r.name + "' 삭제됨", () => {
     S.del.delete(id); if (prevUser) S.user[id] = prevUser; if (wasFav) S.fav.add(id);
-    changedMeta(); if (prevUser) changedRecipe(id); if (prevNote) setNote(id, prevNote); render();
+    changedMeta(); if (prevUser) changedRecipe(id); if (prevNote) setNote(id, prevNote); if (prevStar) setStar(id, prevStar); render();
   });
 }
 function askDelete(id) {
@@ -989,6 +1024,13 @@ function flushNote() {
   if (!N) return;
   const ta = $('noteTa'), id = N.id; N = null;
   if (ta && setNote(id, ta.value)) { render(); toast('쓰던 메모를 저장했습니다.'); }
+}
+function rateBlock(id) {
+  const cur = S.stars[id] || 0;
+  return h('div', { class: 'rate', role: 'group', 'aria-label': '내 별점' }, h('span', { class: 'rl' }, '내 별점'),
+    [1, 2, 3, 4, 5].map(n => h('button', { type: 'button', 'aria-pressed': n <= cur ? 'true' : 'false', 'aria-label': '별 ' + n + '개' + (n === cur ? ' (다시 누르면 지움)' : ''),
+      onclick: () => { setStar(id, n === cur ? 0 : n); render(); openDetail(id); } }, STAR())),
+    h('span', { class: 'rv' }, cur ? cur + '점' : '아직 없음'));
 }
 function noteBlock(id) {
   const cur = S.notes[id] || '';
@@ -1034,6 +1076,7 @@ function openDetail(id) {
         r.serv ? h('div', { class: 'fact' }, h('small', null, '기준 인분' + (r.sb && r.sb !== '해당 없음' ? ' · ' + r.sb : '')), h('b', null, r.serv)) : null,
         r.src ? h('div', { class: 'fact' }, h('small', null, '출처'), h('b', null, r.src)) : null,
         r.no ? h('div', { class: 'fact' }, h('small', null, '번호'), h('b', { class: 'num' }, r.no)) : null),
+      rateBlock(id),
       noteBlock(id),
       h('div', { class: 'split' },
         h('div', null,
@@ -1159,9 +1202,9 @@ function loadLib(name) {
 // 엑셀 열: [머리글, 항목, 너비]. 앞 12개는 원본 엑셀과 같은 순서
 const XCOLS = [['번호', 'no', 7], ['분류', 'cat', 15], ['요리 이름', 'name', 32], ['기준 인분', 'serv', 24], ['인분 구분', 'sg', 15], ['인분 근거', 'sb', 20],
   ['출처 (유튜브 채널)', 'src', 20], ['영상 제목', 'vtitle', 38], ['재료', 'ing', 62], ['조리 순서', 'steps', 72], ['핵심 팁 / 비고', 'tip', 52], ['유튜브 주소', 'url', 44],
-  ['즐겨찾기', 'fav', 10], ['찾기용 재료', 'req', 44], ['내 메모', 'note', 44]];
+  ['즐겨찾기', 'fav', 10], ['찾기용 재료', 'req', 44], ['내 메모', 'note', 44], ['별점', 'star', 8]];
 const XTEXT = ['cat', 'name', 'serv', 'sg', 'sb', 'src', 'vtitle', 'ing', 'steps', 'tip', 'url'];
-const XLABEL = { cat: '분류', name: '이름', serv: '기준 인분', sg: '인분 구분', sb: '인분 근거', src: '출처', vtitle: '영상 제목', ing: '재료', steps: '조리 순서', tip: '팁', url: '주소', req: '찾기용 재료', fav: '즐겨찾기', note: '내 메모' };
+const XLABEL = { cat: '분류', name: '이름', serv: '기준 인분', sg: '인분 구분', sb: '인분 근거', src: '출처', vtitle: '영상 제목', ing: '재료', steps: '조리 순서', tip: '팁', url: '주소', req: '찾기용 재료', fav: '즐겨찾기', note: '내 메모', star: '별점' };
 const xnorm = v => String(v == null ? '' : v).replace(/\r\n?/g, '\n').trim();
 const reqToText = req => (req || []).map(q => (q.opt ? '(선택)' : '') + q.any.join('/')).join(', ');
 // 예전 엑셀에 남아 있는 묶인 이름(지금은 없는 이름)만 나뉜 이름으로 바꿈
@@ -1195,7 +1238,7 @@ async function exportXlsx() {
   const list = allRecipes().sort((a, b) => (a.no || 1e9) - (b.no || 1e9));
   for (const r of list) {
     const row = {}; for (const k of XTEXT) row[k] = r[k] || '';
-    row.no = r.no || ''; row.fav = S.fav.has(r.id) ? 'Y' : ''; row.req = reqToText(r.req); row.note = S.notes[r.id] || '';
+    row.no = r.no || ''; row.fav = S.fav.has(r.id) ? 'Y' : ''; row.req = reqToText(r.req); row.note = S.notes[r.id] || ''; row.star = S.stars[r.id] || '';
     ws.addRow(row);
   }
   ws.eachRow((row, n) => row.eachCell({ includeEmpty: true }, cell => {
@@ -1268,7 +1311,7 @@ async function readSheets(file) {
 async function readXlsx(file) {
   const sheets = await readSheets(file);
   const key = h => xnorm(h).replace(/\s+/g, '');
-  const want = { '번호': 'no', '분류': 'cat', '요리이름': 'name', '기준인분': 'serv', '인분구분': 'sg', '인분근거': 'sb', '영상제목': 'vtitle', '재료': 'ing', '조리순서': 'steps', '유튜브주소': 'url', '즐겨찾기': 'fav', '찾기용재료': 'req', '내메모': 'note' };
+  const want = { '번호': 'no', '분류': 'cat', '요리이름': 'name', '기준인분': 'serv', '인분구분': 'sg', '인분근거': 'sb', '영상제목': 'vtitle', '재료': 'ing', '조리순서': 'steps', '유튜브주소': 'url', '즐겨찾기': 'fav', '찾기용재료': 'req', '내메모': 'note', '별점': 'star' };
   // 레시피 표가 있는 시트: 머리글에 '요리 이름'과 함께 '재료'나 '조리 순서'가 있는 시트를 먼저 찾음(검색·요약용 시트를 건너뛰기 위함)
   const head = (rows, strict) => rows.slice(0, 10).findIndex(r => r.some(c => key(c) === '요리이름') && (!strict || r.some(c => key(c) === '재료' || key(c) === '조리순서')));
   const order = [...sheets.filter(s => head(s.rows, true) >= 0), ...sheets.filter(s => head(s.rows, true) < 0)];
@@ -1323,28 +1366,32 @@ function buildPlan(data, col) {
     // 내 메모: 엑셀 칸에 글이 있고 앱과 다를 때만 바꿈. 빈 칸은 '지움'이 아니라 '그대로'(예전에 내보낸 엑셀로 메모가 지워지지 않게)
     let note = null;
     if (has('note')) { const v = get(row, 'note').slice(0, 4000); if (v && v !== (S.notes[id] || '')) { note = v; if (cur) diff.push('note'); } }
+    // 별점: 엑셀 칸에 1~5가 있고 앱과 다를 때만 바꿈(빈 칸은 그대로)
+    let star = null;
+    if (has('star')) { const v = Math.round(Number(get(row, 'star'))); if (v >= 1 && v <= 5 && v !== (S.stars[id] || 0)) { star = v; if (cur) diff.push('star'); } }
     const kind = !cur ? 'add' : wasDeleted ? 'back' : diff.length ? 'chg' : 'same';
-    items.push({ id, kind, next, diff, fav, note, dataChanged: !cur || diff.some(f => f !== 'fav' && f !== 'note') });
+    items.push({ id, kind, next, diff, fav, note, star, dataChanged: !cur || diff.some(f => f !== 'fav' && f !== 'note' && f !== 'star') });
   });
   items.oldNos = oldNos; items.mergedSkip = mergedSkip;
   return items;
 }
 function applyPlan(items) {
-  const before = { user: clone(S.user), fav: [...S.fav], del: [...S.del], notes: clone(S.notes) };
-  const touched = [], noted = [];
+  const before = { user: clone(S.user), fav: [...S.fav], del: [...S.del], notes: clone(S.notes), stars: clone(S.stars) };
+  const touched = [], noted = [], starred = [];
   for (const it of items) {
     if (it.kind === 'same') continue;
     if (it.kind === 'back') S.del.delete(it.id);
     if (it.dataChanged) { S.user[it.id] = { ...it.next, tv: 2, updatedAt: new Date().toISOString() }; touched.push(it.id); }
     if (it.fav === true) S.fav.add(it.id); else if (it.fav === false) S.fav.delete(it.id);
     if (it.note) { S.notes[it.id] = it.note; noted.push(it.id); }
+    if (it.star) { S.stars[it.id] = it.star; starred.push(it.id); }
   }
-  changedMeta(); for (const id of touched) changedRecipe(id, 'bulk'); for (const id of noted) changedNote(id, 'bulk');
+  changedMeta(); for (const id of touched) changedRecipe(id, 'bulk'); for (const id of noted) changedNote(id, 'bulk'); for (const id of starred) changedStar(id, 'bulk');
   render();
   const n = items.filter(it => it.kind !== 'same').length;
   toast('엑셀에서 ' + n + '개를 반영했습니다.', () => {
-    S.user = before.user; S.fav = new Set(before.fav); S.del = new Set(before.del); S.notes = before.notes;
-    changedMeta(); for (const id of touched) changedRecipe(id, 'bulk'); for (const id of noted) changedNote(id, 'bulk'); render();
+    S.user = before.user; S.fav = new Set(before.fav); S.del = new Set(before.del); S.notes = before.notes; S.stars = before.stars;
+    changedMeta(); for (const id of touched) changedRecipe(id, 'bulk'); for (const id of noted) changedNote(id, 'bulk'); for (const id of starred) changedStar(id, 'bulk'); render();
   });
 }
 function xlsxHome(note) {
@@ -1362,7 +1409,7 @@ function xlsxHome(note) {
       h('button', { type: 'button', class: 'btn small ghost', onclick: () => $('dlgXlsx').close() }, '닫기')),
     h('div', { class: 'dbody' },
       h('div', { class: 'xbox' }, h('h3', null, '내보내기'),
-        h('p', null, '지금 목록의 요리 ' + n + '개를 엑셀 파일 하나로 저장합니다. 앱에서 고치거나 추가한 내용, 즐겨찾기, 찾기용 재료, 내 메모까지 들어갑니다.'), bExp),
+        h('p', null, '지금 목록의 요리 ' + n + '개를 엑셀 파일 하나로 저장합니다. 앱에서 고치거나 추가한 내용, 즐겨찾기, 찾기용 재료, 내 메모, 별점까지 들어갑니다.'), bExp),
       h('div', { class: 'xbox' }, h('h3', null, '가져오기'),
         h('p', null, '원본 엑셀이나 내보낸 엑셀을 고쳐서 다시 넣을 수 있습니다. 번호가 같은 요리는 엑셀 내용으로 바뀌고, 새 번호는 추가됩니다. 엑셀에 없는 요리는 그대로 두고, 내 메모 칸이 비어 있는 요리는 앱에 적어 둔 메모를 그대로 둡니다.'),
         h('button', { type: 'button', class: 'btn', onclick: () => { $('xlsxFile').value = ''; $('xlsxFile').click(); } }, '엑셀 파일 고르기')),
