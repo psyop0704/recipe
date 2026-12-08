@@ -451,7 +451,7 @@ const TAG_CATS = /*CATS*/{"육류":["소고기","우삼겹","차돌박이","다�
 const TAG_GENERIC = /*GENERIC*/{"액젓(아무거나)":["멸치액젓","까나리액젓","참치액"],"치즈(아무거나)":["모짜렐라 치즈","슬라이스 치즈","파마산 치즈","크림치즈"],"라면(아무거나)":["신라면","너구리","감자면","사리곰탕면","멸치칼국수 라면","오징어짬뽕 라면","라면사리"],"조개(아무거나)":["바지락","백합","가리비"],"버섯(아무거나)":["표고버섯","양송이버섯","팽이버섯"],"고추(아무거나)":["청양고추","풋고추","홍고추"]}/*END-GENERIC*/;   // '~(아무거나)': 오른쪽 재료 중 하나만 있어도 있는 것으로 봄
 const TAG_SPLIT = /*SPLIT*/{"조미료(다시다·미원·스톡)":["멸치 다시다","조개 다시다","다시다","미원","핵산","치킨스톡","코인육수","연두"],"고추기름·라조장":["칠리페이스트","라조장","고추기름"],"건고추·페퍼론치노":["건고추","페퍼론치노"],"액젓·참치액":["멸치액젓","까나리액젓","참치액","액젓(아무거나)"],"간장":["국간장","맛간장","어간장","회간장","연간장","진간장"],"설탕":["흑설탕","알룰로스","설탕"],"물엿·올리고당·꿀":["물엿","올리고당","꿀"],"잼·과일청":["과일청","잼"],"소금":["소금","맛소금"],"식초":["적초","식초"],"맛술·청주":["맛술","미림","청주","소주","요리술"],"밀가루·부침가루":["부침가루","밀가루"],"빵·식빵":["식빵","바게트","냉동 생지"],"치즈":["슬라이스 치즈","모짜렐라 치즈","파마산 치즈","크림치즈","치즈(아무거나)"],"라면":["멸치칼국수 라면","오징어짬뽕 라면","신라면","너구리","사리곰탕면","감자면","라면사리","라면(아무거나)"],"소면·국수":["메밀면","소면","중면"],"차돌박이·우삼겹":["우삼겹","차돌박이"],"소시지·햄":["소시지","스팸","햄"],"조개·바지락":["바지락","백합","가리비","조개(아무거나)"],"멸치·디포리":["디포리"],"다시마":["시오콘부","다시마"],"김":["감태","김"],"버섯":["버섯(아무거나)"],"고추(청양·홍)":["청양고추","홍고추","풋고추","고추(아무거나)"],"파프리카·피망":["파프리카","피망"],"페퍼론치노":["페퍼론치노"],"파프리카":["파프리카"]}/*END-SPLIT*/;       // 예전에 묶여 있던 이름 → 나뉜 이름들
 const TAG_CARRY = /*CARRY*/{"조미료(다시다·미원·스톡)":["다시다","미원","치킨스톡","코인육수"],"고추기름·라조장":["고추기름","라조장"],"건고추·페퍼론치노":["건고추","페퍼론치노"],"액젓·참치액":["멸치액젓","까나리액젓","참치액"],"간장":["진간장","국간장"],"설탕":["설탕"],"물엿·올리고당·꿀":["물엿","올리고당","꿀"],"잼·과일청":["과일청","잼"],"소금":["소금"],"식초":["식초"],"맛술·청주":["맛술","미림","청주","소주"],"밀가루·부침가루":["부침가루","밀가루"],"빵·식빵":["식빵","바게트","냉동 생지"],"치즈":["모짜렐라 치즈","슬라이스 치즈","파마산 치즈","크림치즈"],"라면":["신라면","너구리","감자면","사리곰탕면","멸치칼국수 라면","오징어짬뽕 라면","라면사리"],"소면·국수":["메밀면","소면","중면"],"차돌박이·우삼겹":["우삼겹","차돌박이"],"소시지·햄":["소시지","스팸","햄"],"조개·바지락":["바지락","백합","가리비"],"멸치·디포리":["디포리"],"다시마":["다시마"],"김":["김"],"버섯":["버섯(아무거나)"],"고추(청양·홍)":["청양고추","홍고추","풋고추"],"파프리카·피망":["파프리카","피망"],"페퍼론치노":["페퍼론치노"],"파프리카":["파프리카"]}/*END-CARRY*/;       // 예전 이름으로 고른 재료·기본 양념을 이어받을 때: 흔히 쓰는 것만 옮김
-const DEFAULT_PANTRY = /*PANTRY*/["진간장","국간장","설탕","소금","후추","고춧가루","고추장","된장","참기름","들기름","식용유","올리브오일","깨","식초","맛술","물엿","올리고당","매실청","멸치액젓","굴소스","다시다","전분","밀가루","마요네즈","케첩","마늘"]/*END-PANTRY*/;
+const DEFAULT_PANTRY = /*PANTRY*/["진간장","국간장","설탕","소금","후추","고춧가루","고추장","된장","참기름","들기름","식용유","올리브오일","깨","식초","맛술","물엿","올리고당","매실청","굴소스","다시다","전분","밀가루","마요네즈","케첩","마늘"]/*END-PANTRY*/;
 const Tagger = (() => {
   const rules = TAG_RULES.map(([p, t]) => [new RegExp(p, 'g'), t]);
   let ign = false;
@@ -634,7 +634,7 @@ const reqLabel = q => q.any.join(' 또는 ');
 /* ---------- 저장: 이 기기(localStorage) + 가능하면 클라우드(db) ---------- */
 // 내 메모: 레시피 본문과 따로 둠(기본 레시피가 바뀌어도 메모는 남고, 메모만 써도 레시피를 '고친 것'으로 치지 않음)
 // fv: 즐겨찾기를 요리마다 따로 저장하기 시작했다는 표시(v1.20~). fav는 이 기기 저장과 예전 버전 호환용으로 함께 둠
-function snapshotMeta() { return { fav: [...S.fav], del: [...S.del], have: [...S.have], pantry: [...S.pantry], v: 2, fv: 1 }; }
+function snapshotMeta() { return { fav: [...S.fav], del: [...S.del], have: [...S.have], pantry: [...S.pantry], v: 2, fv: 1, pm: 1 }; }
 function saveLocal() {
   Cloud.tick++;
   try { localStorage.setItem(LS_KEY, JSON.stringify({ ...snapshotMeta(), user: S.user, notes: S.notes, stars: S.stars, cooked: S.cooked })); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
@@ -653,13 +653,17 @@ function loadLocal() {
 }
 // v1(묶인 재료 이름)로 저장된 내용을 v2(나뉜 이름)로 이어받음.
 // 고른 재료·기본 양념은 묶음 안에서 흔히 쓰는 것만 옮기고(특수한 것은 직접 켜도록), 레시피의 찾기용 재료는 묶음 전체를 '이 중 하나'로 옮김
+const PANTRY_MOVE = ['멸치액젓', '액젓(아무거나)'];
 const splitTags = list => [...new Set((list || []).flatMap(x => TAG_SPLIT[x] || [x]))];
 const carryTags = list => [...new Set((list || []).flatMap(x => TAG_CARRY[x] || [x]))];
 function applyMeta(d) {
   const old = (d.v || 1) < 2, fix = old ? carryTags : (x => x || []);
   S.fav = new Set(d.fav || []); S.del = new Set(d.del || []); S.have = new Set(fix(d.have));
   if (Array.isArray(d.pantry)) S.pantry = new Set(fix(d.pantry));
-  return old;
+  // v1.37: 멸치액젓·액젓(아무거나)를 '지금 있는 재료'에서 고를 수 있게, 기본 양념에 들어 있던 것을 한 번만 '지금 있는 재료'로 옮김(pm = 옮겼다는 표시)
+  let moved = false;
+  if ((d.pm | 0) < 1) for (const x of PANTRY_MOVE) if (S.pantry.has(x)) { S.pantry.delete(x); S.have.add(x); moved = true; }
+  return old || moved;
 }
 function migrateRecipe(r) {            // 내가 고치거나 추가한 레시피의 찾기용 재료
   if (!r || r.tv >= 2) return false;
@@ -668,8 +672,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612062344"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"1.36","date":"2026-12-06"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612090430"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"1.37","date":"2026-12-09"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -1052,6 +1056,7 @@ function renderPantry() {
   }
   if (!any) body.append(h('p', { class: 'pnote' }, pq ? `'${pq}'에 맞는 재료가 없습니다.` : '표시할 재료가 없습니다.'));
   if (mode === 'pantry' && !pq) body.append(h('p', { class: 'pnote' }, '채소·고기 등 다른 재료를 기본으로 두려면 위 검색창에서 이름을 찾아 켜세요.'));
+  if (mode === 'have' && !pq && S.pantry.size) body.append(h('p', { class: 'pnote' }, '기본 양념으로 켜 둔 재료 ' + S.pantry.size + '개는 늘 있는 것으로 보아 이 목록에 나오지 않습니다. ‘항상 있는 기본 양념’에서 끄면 여기에 나옵니다.'));
   body.scrollTop = keep;
   $('pfootText').replaceChildren('고른 재료 ', h('b', { class: 'num' }, S.have.size), '개 · 기본 양념 ', h('b', { class: 'num' }, S.pantry.size), '개');
   $('btnClear').disabled = S.have.size === 0;
