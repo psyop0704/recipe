@@ -687,8 +687,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612091721"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"1.41","date":"2026-12-09"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612091722"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"1.42","date":"2026-12-09"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -1180,6 +1180,7 @@ function placePill(box, instant) {
   if (!p) { p = document.createElement('span'); p.className = 'pill'; p.setAttribute('aria-hidden', 'true'); box.prepend(p); instant = true; }
   const b = box.querySelector(':scope > button[aria-pressed="true"]');
   if (!b || !b.offsetWidth) { box.classList.remove('pilled'); return; }
+  if (p._b !== b) { p._b = b; } else instant = true;            // 같은 버튼이면(다시 그리기·자리 바뀜) 미끄러지지 않고 바로 맞춤
   if (instant || !moving()) p.classList.remove('go'); else p.classList.add('go');
   const br = b.getBoundingClientRect(), xr = box.getBoundingClientRect();
   p.style.width = br.width + 'px'; p.style.height = br.height + 'px';
