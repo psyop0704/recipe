@@ -687,8 +687,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612091802"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"1.44","date":"2026-12-09"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612092231"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"1.45","date":"2026-12-09"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -1099,7 +1099,16 @@ function visibleRecipes(base) {
   if (ui.cat) list = list.filter(x => x.r.cat === ui.cat);
   if (ui.sg) list = list.filter(x => (x.r.sg || '') === ui.sg);
   if (ui.done) list = list.filter(x => !!S.cooked[x.r.id] === (ui.done === 'y'));
-  if (q) list = list.filter(x => [x.r.name, x.r.src, x.r.vtitle, x.r.ing, x.r.cat, x.r.serv, S.notes[x.r.id]].some(s => (s || '').toLowerCase().includes(q)));
+  if (q) {
+    // 띄어쓴 낱말은 모두 들어 있어야 함. 요리 이름은 사이에 한두 글자가 끼어도 찾음(예: '감자볶음' → '감자채볶음')
+    const words = q.split(/\s+/).filter(Boolean);
+    const near = (name, w) => { if (w.length < 3) return false; let i = 0, start = -1; for (let k = 0; k < name.length && i < w.length; k++) if (name[k] === w[i]) { if (i === 0) start = k; i++; } return i === w.length && (name.lastIndexOf(w[w.length - 1]) >= 0) && spanOk(name, w); };
+    const spanOk = (name, w) => { for (let s = name.indexOf(w[0]); s >= 0; s = name.indexOf(w[0], s + 1)) { let i = 1, k = s + 1; for (; k < name.length && i < w.length && k - s < w.length + 2; k++) if (name[k] === w[i]) i++; if (i === w.length) return true; } return false; };
+    list = list.filter(x => {
+      const hay = [x.r.name, x.r.src, x.r.vtitle, x.r.ing, x.r.cat, x.r.serv, S.notes[x.r.id]].map(s => (s || '').toLowerCase()), nm = hay[0].replace(/\s+/g, '');
+      return words.every(w => hay.some(s => s.includes(w)) || near(nm, w));
+    });
+  }
   const byNo = (a, b) => (a.r.no || 1e9) - (b.r.no || 1e9);
   list = [...list];
   if (ui.sort === 'name') list.sort((a, b) => a.r.name.localeCompare(b.r.name, 'ko'));
