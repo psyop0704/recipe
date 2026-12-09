@@ -687,8 +687,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612091714"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"1.40","date":"2026-12-09"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612091721"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"1.41","date":"2026-12-09"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -1190,6 +1190,11 @@ if (typeof ResizeObserver === 'function') {
   const ro = new ResizeObserver(es => { for (const e of es) placePill(e.target, true); });
   ro.observe($('nav')); ro.observe(document.querySelector('.seg'));
 }
+// 글꼴이 늦게 들어오거나 창 크기·화면 전환으로 자리가 바뀌어도 다시 맞춤
+const replacePills = () => { placePill($('nav'), true); placePill(document.querySelector('.seg'), true); };
+addEventListener('resize', replacePills); addEventListener('load', replacePills); addEventListener('pageshow', replacePills);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) replacePills(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(replacePills);
 // 숫자: 바뀌면 이전 값에서 새 값까지 굴리듯 세고 살짝 튀김
 function countTo(el, n) {
   if (!el) return;
