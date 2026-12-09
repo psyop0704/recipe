@@ -214,6 +214,7 @@ dialog.narrow{width:min(440px,calc(100% - 32px))}
 .meta .rt{font-weight:700;white-space:nowrap}
 .meta .dn{color:var(--ok);font-weight:700;white-space:nowrap}
 .meta .ct{white-space:nowrap}
+.card h3 mark{background:color-mix(in srgb,var(--star) 30%,transparent);color:inherit;border-radius:4px;padding:0 1px}
 .fact b i{font-style:normal;font-weight:500;color:var(--sub);font-size:.88em}
 .done{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .done .dbtn{border:1.5px solid var(--line);background:transparent;color:var(--sub);border-radius:11px;padding:8px 13px;font-size:14px;font-weight:600;display:inline-flex;align-items:baseline;gap:6px}
@@ -687,8 +688,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612092231"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"1.45","date":"2026-12-09"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612092237"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"1.46","date":"2026-12-09"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -1090,6 +1091,16 @@ function baseList() {
   if (S.have.size && S.ui.onlyUsing) list = list.filter(x => x.m.uses > 0 || S.fav.has(x.r.id) && S.ui.tab === 'fav');
   return list;
 }
+// 요리 이름(띄어쓰기 뺀 것)에 검색어 글자가 차례로, 사이에 한두 글자만 끼어 들어 있으면 참(예: '감자볶음' → '감자채볶음')
+function nameNear(name, w) {
+  if (w.length < 3) return false;
+  for (let s = name.indexOf(w[0]); s >= 0; s = name.indexOf(w[0], s + 1)) {
+    let i = 1;
+    for (let k = s + 1; k < name.length && i < w.length && k - s < w.length + 2; k++) if (name[k] === w[i]) i++;
+    if (i === w.length) return true;
+  }
+  return false;
+}
 function visibleRecipes(base) {
   const ui = S.ui, q = ui.q.trim().toLowerCase();
   let list = base;
@@ -1102,11 +1113,9 @@ function visibleRecipes(base) {
   if (q) {
     // 띄어쓴 낱말은 모두 들어 있어야 함. 요리 이름은 사이에 한두 글자가 끼어도 찾음(예: '감자볶음' → '감자채볶음')
     const words = q.split(/\s+/).filter(Boolean);
-    const near = (name, w) => { if (w.length < 3) return false; let i = 0, start = -1; for (let k = 0; k < name.length && i < w.length; k++) if (name[k] === w[i]) { if (i === 0) start = k; i++; } return i === w.length && (name.lastIndexOf(w[w.length - 1]) >= 0) && spanOk(name, w); };
-    const spanOk = (name, w) => { for (let s = name.indexOf(w[0]); s >= 0; s = name.indexOf(w[0], s + 1)) { let i = 1, k = s + 1; for (; k < name.length && i < w.length && k - s < w.length + 2; k++) if (name[k] === w[i]) i++; if (i === w.length) return true; } return false; };
     list = list.filter(x => {
       const hay = [x.r.name, x.r.src, x.r.vtitle, x.r.ing, x.r.cat, x.r.serv, S.notes[x.r.id]].map(s => (s || '').toLowerCase()), nm = hay[0].replace(/\s+/g, '');
-      return words.every(w => hay.some(s => s.includes(w)) || near(nm, w));
+      return words.every(w => hay.some(s => s.includes(w)) || nameNear(nm, w));
     });
   }
   const byNo = (a, b) => (a.r.no || 1e9) - (b.r.no || 1e9);
@@ -1118,7 +1127,26 @@ function visibleRecipes(base) {
   else if (ui.sort === 'star') list.sort((a, b) => (S.stars[b.r.id] || 0) - (S.stars[a.r.id] || 0) || byNo(a, b));
   else if (ui.sort === 'match') list.sort((a, b) => a.m.missing.length - b.m.missing.length || b.m.uses - a.m.uses || byNo(a, b));
   else list.sort(byNo);
+  // 검색어가 있으면 요리 이름에 들어간 요리를 맨 앞에(그 안에서는 고른 정렬 순서 유지), 재료·채널·메모에만 들어간 요리는 뒤로
+  if (q) {
+    const words = q.split(/\s+/).filter(Boolean);
+    const rank = x => { const nm = x.r.name.toLowerCase(), flat = nm.replace(/\s+/g, ''); return words.every(w => nm.includes(w)) ? 0 : words.every(w => nm.includes(w) || nameNear(flat, w)) ? 1 : 2; };
+    const rk = new Map(list.map(x => [x.r.id, rank(x)]));
+    list.sort((a, b) => rk.get(a.r.id) - rk.get(b.r.id));
+    S.nameHits = list.filter(x => rk.get(x.r.id) < 2).length;
+  } else S.nameHits = 0;
   return list;
+}
+// 요리 이름에서 검색어 부분을 표시
+function markName(name) {
+  const words = S.ui.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return name;
+  const low = name.toLowerCase(), hit = new Array(name.length).fill(false);
+  for (const w of words) for (let i = low.indexOf(w); i >= 0; i = low.indexOf(w, i + 1)) for (let k = 0; k < w.length; k++) hit[i + k] = true;
+  if (!hit.some(Boolean)) return name;
+  const out = []; let i = 0;
+  while (i < name.length) { let j = i; while (j < name.length && hit[j] === hit[i]) j++; out.push(hit[i] ? h('mark', null, name.slice(i, j)) : name.slice(i, j)); i = j; }
+  return out;
 }
 function card({ r, m }) {
   const fav = S.fav.has(r.id);
@@ -1127,7 +1155,7 @@ function card({ r, m }) {
   return h('article', { class: 'card', 'data-id': r.id },
     h('button', { type: 'button', class: 'open', 'aria-label': r.name + ' 자세히 보기', onclick: () => openDetail(r.id) }),
     badge(r.cat),
-    h('div', { class: 'cbody' }, h('h3', null, r.name),
+    h('div', { class: 'cbody' }, h('h3', null, markName(r.name)),
       h('div', { class: 'meta' }, r.sg && r.sg !== '해당 없음' ? h('span', { class: 'serv' }, r.sg) : null, r.ct ? h('span', { class: 'ct', 'aria-label': '요리 시간 약 ' + fmtMin(r.ct) }, fmtMin(r.ct)) : null, S.stars[r.id] ? h('span', { class: 'rt', 'aria-label': '내 별점 ' + S.stars[r.id] + '점' }, h('i', null, '★'), S.stars[r.id]) : null, S.cooked[r.id] ? h('span', { class: 'dn' }, '해 봄') : null, S.notes[r.id] ? h('span', { class: 'mm' }, '메모') : null, r.src ? h('span', { class: 'src' }, r.src) : null),
       lack),
     h('div', { class: 'side' }, ring(m, r.id),
@@ -1153,7 +1181,8 @@ function renderList() {
   for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', b.dataset.tab === S.ui.tab);
   placePill($('nav'));
   for (const b of $('tabbar').querySelectorAll('[data-go]')) b.setAttribute('aria-pressed', b.dataset.go === (S.ui.tab === 'fav' ? 'fav' : 'list'));
-  $('summary').replaceChildren(h('b', { class: 'num' }, list.length), '개 표시 · 전체 ', h('b', { class: 'num' }, all.length), '개');
+  $('summary').replaceChildren(h('b', { class: 'num' }, list.length), '개 표시 · 전체 ', h('b', { class: 'num' }, all.length), '개',
+    S.ui.q.trim() && list.length ? ' · 이름에 들어간 요리 ' + S.nameHits + '개를 앞에 보여 줌' : '');
   const grid = $('grid');
   if (!S.loaded) { grid.replaceChildren(h('div', { class: 'empty' }, '레시피를 불러오는 중입니다.')); return; }
   if (!list.length) {
