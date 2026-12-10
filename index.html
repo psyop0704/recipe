@@ -125,10 +125,11 @@ svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;str
 .head h2{font-size:28px;font-weight:800;letter-spacing:-.035em;line-height:1.2}
 .head h2 .cnt{white-space:nowrap}
 .head p{margin:6px 0 0;color:var(--sub);font-size:14.5px;max-width:60ch}
-.nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .nav button{border:0;background:var(--surface);border-radius:var(--r);padding:13px 14px 12px;text-align:left;display:flex;flex-direction:column-reverse;gap:2px;color:var(--sub);font-size:13px;font-weight:600;min-width:0}
 .nav button b{font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
 .nav button[data-tab="ready"] b{color:var(--ok)}
+.nav button i{font-style:normal;font-weight:500;margin-left:4px;opacity:.8}
 .nav button[aria-pressed="true"]{color:color-mix(in srgb,var(--cta-ink) 72%,transparent)}
 .nav button[aria-pressed="true"] b{color:var(--cta-ink)}
 .nav button:active{transform:scale(.97)}
@@ -323,9 +324,10 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
 @media (max-width:640px){
   :root{--gut:16px;--r-lg:20px}
   .grid{grid-template-columns:minmax(0,1fr)}
-  .nav{gap:6px}
-  .nav button{padding:11px 11px 10px;font-size:12px;border-radius:14px}
-  .nav button b{font-size:21px}
+  .nav{gap:5px}
+  .nav button{padding:10px 8px 9px;font-size:11px;border-radius:13px;letter-spacing:-.02em}
+  .nav button b{font-size:19px}
+  .nav button i{display:block;margin-left:0}
   .card h3{font-size:15.5px}
   .tools select.field{flex:1 1 110px}
   .split{grid-template-columns:minmax(0,1fr)}
@@ -415,6 +417,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
         <button type="button" data-tab="ready" aria-pressed="false"><span>바로 가능</span><b id="cReady">0</b></button>
         <button type="button" data-tab="near" aria-pressed="false"><span>1~2개 부족</span><b id="cNear">0</b></button>
         <button type="button" data-tab="fav" aria-pressed="false"><span>즐겨찾기</span><b id="cFav">0</b></button>
+        <button type="button" data-tab="done" aria-pressed="false"><span>해 본 요리<i id="cDoneRate"></i></span><b id="cDone">0</b></button>
         <button type="button" data-tab="all" aria-pressed="true"><span>전체</span><b id="cAll">0</b></button>
       </nav>
       <div class="tools">
@@ -428,6 +431,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
           <option value="no">번호순</option>
           <option value="name">이름순</option>
           <option value="ct">요리 시간 짧은 순</option>
+          <option value="cooked">최근 해 본 순</option>
           <option value="star">별점 높은 순</option>
           <option value="added">최근 입력순</option>
           <option value="pub">영상 최신순</option>
@@ -551,7 +555,7 @@ const CAT_ORDER = [...Object.keys(TAG_CATS), '기타'];
 const SAUCE_CAT = '양념·소스';
 const LS_KEY = 'fridge-recipes.v1';
 const SG_ORDER = ['1인분', '1~2인분', '2인분', '2~3인분', '3~4인분', '5인분 이상/대용량', '반찬·안주(유동)', '해당 없음'];
-const TAB_TITLE = { all: '전체 요리', ready: '바로 만들 수 있는 요리', near: '재료 1~2개만 더 있으면 되는 요리', fav: '즐겨찾기' };
+const TAB_TITLE = { all: '전체 요리', ready: '바로 만들 수 있는 요리', near: '재료 1~2개만 더 있으면 되는 요리', fav: '즐겨찾기', done: '내가 해 본 요리' };
 
 const S = {
   seed: [], seedIds: new Set(), loaded: false,
@@ -688,8 +692,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612092237"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"1.46","date":"2026-12-09"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612100946"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"1.47","date":"2026-12-10"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -1105,6 +1109,7 @@ function visibleRecipes(base) {
   const ui = S.ui, q = ui.q.trim().toLowerCase();
   let list = base;
   if (ui.tab === 'fav') list = allRecipes().filter(r => S.fav.has(r.id)).map(r => ({ r, m: match(r) }));
+  if (ui.tab === 'done') list = allRecipes().filter(r => S.cooked[r.id]).map(r => ({ r, m: match(r) }));
   if (ui.tab === 'ready') list = list.filter(x => x.m.missing.length === 0);
   if (ui.tab === 'near') list = list.filter(x => x.m.missing.length >= 1 && x.m.missing.length <= 2);
   if (ui.cat) list = list.filter(x => x.r.cat === ui.cat);
@@ -1123,6 +1128,7 @@ function visibleRecipes(base) {
   if (ui.sort === 'name') list.sort((a, b) => a.r.name.localeCompare(b.r.name, 'ko'));
   else if (ui.sort === 'added') list.sort((a, b) => addedOf(b.r).localeCompare(addedOf(a.r)) || (b.r.no || 0) - (a.r.no || 0));
   else if (ui.sort === 'pub') list.sort((a, b) => (b.r.pub || '').localeCompare(a.r.pub || '') || byNo(a, b));
+  else if (ui.sort === 'cooked') list.sort((a, b) => (S.cooked[b.r.id] || '').localeCompare(S.cooked[a.r.id] || '') || byNo(a, b));
   else if (ui.sort === 'ct') list.sort((a, b) => (a.r.ct || 1e9) - (b.r.ct || 1e9) || byNo(a, b));
   else if (ui.sort === 'star') list.sort((a, b) => (S.stars[b.r.id] || 0) - (S.stars[a.r.id] || 0) || byNo(a, b));
   else if (ui.sort === 'match') list.sort((a, b) => a.m.missing.length - b.m.missing.length || b.m.uses - a.m.uses || byNo(a, b));
@@ -1169,13 +1175,19 @@ function renderList() {
   const nFav = all.filter(r => S.fav.has(r.id)).length;
   $('brandCount').textContent = '요리 ' + all.length + '개 · v' + APP.version;
   $('foot').replaceChildren('냉장고 레시피북 ', h('b', null, 'v' + APP.version), APP.date ? ' · ' + APP.date + ' 배포' : '', ' · 레시피 ' + all.length + '개');
-  const tabCount = { all: all.length, ready: nReady, near: nNear, fav: nFav }[S.ui.tab];
+  const doneDays = all.map(r => S.cooked[r.id]).filter(Boolean), nDoneAll = doneDays.length;
+  const ym = today().slice(0, 7), nDoneMonth = doneDays.filter(d => d.slice(0, 7) === ym).length;
+  const doneRate = all.length ? Math.round(nDoneAll / all.length * 100) : 0;
+  const tabCount = { all: all.length, ready: nReady, near: nNear, fav: nFav, done: nDoneAll }[S.ui.tab];
   const sameTab = headTab === S.ui.tab; headTab = S.ui.tab;
   const cntEl = h('b', { class: 'num' }); cntEl._n = sameTab ? headN : undefined; headN = tabCount;
   $('headTitle').replaceChildren(TAB_TITLE[S.ui.tab] + ' ', h('span', { class: 'cnt' }, cntEl, '개'));
   countTo(cntEl, tabCount);
-  countTo($('cAll'), all.length); countTo($('cReady'), nReady); countTo($('cNear'), nNear); countTo($('cFav'), nFav);
-  $('headSub').textContent = S.have.size
+  countTo($('cAll'), all.length); countTo($('cReady'), nReady); countTo($('cNear'), nNear); countTo($('cFav'), nFav); countTo($('cDone'), nDoneAll);
+  $('cDoneRate').textContent = nDoneAll ? doneRate + '%' : '';
+  $('headSub').textContent = S.ui.tab === 'done'
+    ? '전체 ' + all.length + '개 중 ' + nDoneAll + '개를 해 봤습니다(' + doneRate + '%). 이번 달 ' + nDoneMonth + '개.' + (nDoneAll ? '' : ' 요리 상세 화면에서 ‘해 본 요리로 표시’를 누르면 여기에 모입니다.')
+    : S.have.size
     ? '고른 재료 ' + S.have.size + '개와 기본 양념으로 ' + nReady + '개는 바로 만들 수 있고, ' + nNear + '개는 재료 1~2개만 더 있으면 됩니다.'
     : '냉장고에 있는 재료를 고르면 만들 수 있는 요리부터 보여 줍니다.';
   for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', b.dataset.tab === S.ui.tab);
@@ -1186,7 +1198,7 @@ function renderList() {
   const grid = $('grid');
   if (!S.loaded) { grid.replaceChildren(h('div', { class: 'empty' }, '레시피를 불러오는 중입니다.')); return; }
   if (!list.length) {
-    const why = S.ui.tab === 'fav' ? '아직 즐겨찾기한 요리가 없습니다. 카드의 별을 눌러 추가하세요.' : '조건에 맞는 요리가 없습니다. 재료를 더 고르거나 검색어·분류를 바꿔 보세요.';
+    const why = S.ui.tab === 'fav' ? '아직 즐겨찾기한 요리가 없습니다. 카드의 별을 눌러 추가하세요.' : S.ui.tab === 'done' ? '아직 해 본 요리가 없습니다. 요리를 열고 ‘해 본 요리로 표시’를 누르세요.' : '조건에 맞는 요리가 없습니다. 재료를 더 고르거나 검색어·분류를 바꿔 보세요.';
     grid.replaceChildren(h('div', { class: 'empty' }, why));
   } else { const before = measureCards(grid); grid.replaceChildren(...list.map(card)); playCards(grid, before); }
   const view = S.ui.tab + '|' + S.ui.cat + '|' + S.ui.sg + '|' + S.ui.done + '|' + S.ui.sort;
@@ -1202,7 +1214,7 @@ function renderList() {
   const nDone = all.filter(r => S.cooked[r.id]).length, dsel = $('done');
   dsel.replaceChildren(h('option', { value: '' }, '모든 요리'), h('option', { value: 'y' }, '해 본 요리 (' + nDone + ')'), h('option', { value: 'n' }, '안 해 본 요리 (' + (all.length - nDone) + ')'));
   dsel.value = S.ui.done;
-  $('onlyWrap').hidden = S.have.size === 0 || S.ui.tab === 'fav';
+  $('onlyWrap').hidden = S.have.size === 0 || S.ui.tab === 'fav' || S.ui.tab === 'done';
 }
 function render() { renderPantry(); renderList(); }
 
