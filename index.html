@@ -23,6 +23,7 @@
   --ink:#14181F; --sub:#4A5362; --muted:#7A8494; --line:#E1E6EC;
   --accent:#1F5EFF; --accent-ink:#FFFFFF; --accent-soft:#E6EDFF;
   --ok:#0B9B6B; --ok-soft:#DDF5EC;
+  --mod:#A14A00; --mod-soft:#FFF1DC; --mod-line:#F2C58A;
   --lack:#B4540A; --lack-soft:#FFF1DF;
   --star:#F5A300; --danger:#D43A2F;
   --cta:#14181F; --cta-ink:#FFFFFF;
@@ -35,7 +36,7 @@
     --bg:#0D1117; --surface:#161B23; --sunken:#11161D; --raise:#1E2530;
     --ink:#EEF1F5; --sub:#B4BCC8; --muted:#8792A2; --line:#262E3A;
     --accent:#6E9BFF; --accent-ink:#081127; --accent-soft:#1A2744;
-    --ok:#3DD6A0; --ok-soft:#12332A;
+    --ok:#3DD6A0; --ok-soft:#12332A; --mod:#FFB869; --mod-soft:#2E2210; --mod-line:#6B4A1C;
     --lack:#FFB357; --lack-soft:#3A2A14;
     --star:#FFC53D; --danger:#FF7B72;
     --cta:#EEF1F5; --cta-ink:#0D1117;
@@ -46,7 +47,7 @@
   --bg:#0D1117; --surface:#161B23; --sunken:#11161D; --raise:#1E2530;
   --ink:#EEF1F5; --sub:#B4BCC8; --muted:#8792A2; --line:#262E3A;
   --accent:#6E9BFF; --accent-ink:#081127; --accent-soft:#1A2744;
-  --ok:#3DD6A0; --ok-soft:#12332A;
+  --ok:#3DD6A0; --ok-soft:#12332A; --mod:#FFB869; --mod-soft:#2E2210; --mod-line:#6B4A1C;
   --lack:#FFB357; --lack-soft:#3A2A14;
   --star:#FFC53D; --danger:#FF7B72;
   --cta:#EEF1F5; --cta-ink:#0D1117;
@@ -195,6 +196,11 @@ dialog.narrow{width:min(440px,calc(100% - 32px))}
 .fact b{font-size:14.5px;font-weight:700;overflow-wrap:anywhere}
 .ing p{margin:0 0 7px}
 .ing strong{font-weight:700;color:var(--accent)}
+.mod{margin-top:14px;background:var(--mod-soft);border:1px solid var(--mod-line);border-left:4px solid var(--mod);border-radius:var(--r);padding:12px 14px}
+.mod .modh{font-size:12.5px;font-weight:800;color:var(--mod);margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.mod .modh small{font-weight:600;color:var(--sub);font-size:12px}
+.mod .ing strong{color:var(--mod)}
+.mod .steps li::before{background:var(--mod);color:var(--mod-soft)}
 .steps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:26px minmax(0,1fr);gap:11px}
 .steps li::before{content:counter(s);font-weight:800;font-size:12.5px;width:26px;height:26px;border-radius:9px;background:var(--cta);color:var(--cta-ink);display:grid;place-items:center;font-variant-numeric:tabular-nums}
@@ -692,8 +698,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612252205"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"1.70","date":"2026-12-25"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612252211"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"1.71","date":"2026-12-25"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -1338,11 +1344,32 @@ function askDelete(id) {
 function openSheet(on) { $('pantry').classList.toggle('open', on); $('scrim').classList.toggle('open', on); }
 
 /* ---------- 상세 ---------- */
-function ingBlock(text) {
-  return h('div', { class: 'ing' }, String(text || '').split('\n').filter(l => l.trim()).map(line => {
+// 원본과 추가 작성분 나누기: "[수정본·제목] 설명" 줄부터 다음 수정본 줄 전까지를 하나의 수정본으로 봄
+function splitMod(text) {
+  const out = { orig: [], mods: [] };
+  String(text || '').split('\n').forEach(line => {
+    if (!line.trim()) return;
+    const m = /^\s*\[\s*수정본\s*[·:：\-]?\s*([^\]]*)\]\s*(.*)$/.exec(line);
+    if (m) out.mods.push({ title: m[1].trim(), desc: m[2].trim(), lines: [] });
+    else (out.mods.length ? out.mods[out.mods.length - 1].lines : out.orig).push(line);
+  });
+  return out;
+}
+function modHead(md) { return h('div', { class: 'modh' }, '수정본' + (md.title ? ' · ' + md.title : ''), md.desc ? h('small', null, md.desc) : null); }
+function ingLines(lines) {
+  return h('div', { class: 'ing' }, lines.map(line => {
     const m = /^\s*\[([^\]]+)\]\s*(.*)$/.exec(line);
     return m ? h('p', null, h('strong', null, m[1]), ' ', m[2]) : h('p', null, line);
   }));
+}
+function ingBlock(text) {
+  const sp = splitMod(text);
+  return h('div', null, ingLines(sp.orig), sp.mods.map(md => h('div', { class: 'mod' }, modHead(md), ingLines(md.lines))));
+}
+const stepItems = lines => lines.map(s => s.trim()).filter(Boolean).map(s => s.replace(/^\d+[.)]\s*/, ''));
+function stepsBlock(text) {
+  const sp = splitMod(text), ol = lines => h('ol', { class: 'steps' }, stepItems(lines).map(s => h('li', null, h('span', null, s))));
+  return h('div', null, ol(sp.orig), sp.mods.map(md => h('div', { class: 'mod' }, modHead(md), ol(md.lines))));
 }
 // 내 메모. N = 상세 화면에서 메모를 쓰는 중일 때 {id, draft}. noteUndo = 방금 지운 메모 {id, text}
 // (상세 화면이 떠 있는 동안에는 화면 아래 알림이 가려지므로, 되돌리기를 메모 자리에 직접 보여 줌)
@@ -1408,7 +1435,6 @@ function openDetail(id, keepScroll) {
   const body0 = $('detail').querySelector('.dbody'), top0 = keepScroll && body0 ? body0.scrollTop : 0;
   const ta0 = $('noteTa'); if (N && N.id === id && ta0) N.draft = ta0.value; else if (N && N.id !== id) N = null;
   const m = match(r), fav = S.fav.has(id);
-  const steps = String(r.steps || '').split('\n').map(s => s.trim()).filter(Boolean).map(s => s.replace(/^\d+[.)]\s*/, ''));
   const safeUrl = /^https:\/\//.test(r.url || '') ? r.url : '';
   const isYT = /(^|\.)(youtube\.com|youtu\.be)\//.test(safeUrl.replace(/^https:\/\/(www\.|m\.)?/, ''));
   $('detail').replaceChildren(
@@ -1434,7 +1460,7 @@ function openDetail(id, keepScroll) {
           h('div', { class: 'sec' }, h('h4', null, '재료'), ingBlock(r.ing)),
           safeUrl ? h('div', { class: 'sec' }, h('h4', null, isYT ? '영상' : '원문'), h('a', { class: 'link', href: safeUrl, target: '_blank', rel: 'noopener' }, isYT ? '유튜브에서 영상 보기' : '원문 글 보기'), r.vtitle ? h('p', { class: 'hint', style: 'margin-top:4px' }, r.vtitle) : null) : null),
         h('div', null,
-          h('div', { class: 'sec' }, h('h4', null, '조리 순서'), h('ol', { class: 'steps' }, steps.map(s => h('li', null, h('span', null, s))))),
+          h('div', { class: 'sec' }, h('h4', null, '조리 순서'), stepsBlock(r.steps)),
           r.tip ? h('div', { class: 'sec' }, h('h4', null, '핵심 팁'), h('p', { class: 'tip' }, r.tip)) : null))),
     h('div', { class: 'dfoot' },
       h('button', { type: 'button', class: 'btn danger', onclick: () => askDelete(id) }, '삭제'),
@@ -1475,7 +1501,7 @@ function openEdit(id) {
         fld('eCw', '기다리는 시간 (재우기·불리기 등, 선택)', h('input', { class: 'field', id: 'eCw', value: v('cw'), autocomplete: 'off', placeholder: '예: 양념 숙성 30분' })),
         fld('ePub', '영상 업로드·글 작성 날짜 (선택)', h('input', { class: 'field', id: 'ePub', value: v('pub'), type: 'date' })),
         fld('eVt', '영상 제목', h('input', { class: 'field', id: 'eVt', value: v('vtitle'), autocomplete: 'off' }))),
-      fld('eIng', '재료 (분량 포함, 자유롭게)', h('textarea', { class: 'field', id: 'eIng', placeholder: '[주재료] 삼겹살 300g, 양파 1개\n[양념] 고추장 2T, 간장 1T' }, v('ing'))),
+      fld('eIng', '재료 (분량 포함, 자유롭게)', h('textarea', { class: 'field', id: 'eIng', placeholder: '[주재료] 삼겹살 300g, 양파 1개\n[양념] 고추장 2T, 간장 1T\n(원본 아래에 [수정본·제목] 줄을 쓰면 그 아래는 다른 색 상자로 보임)' }, v('ing'))),
       h('div', { class: 'f' },
         h('label', { for: 'eTag' }, '찾기용 재료 (재료 선택 화면에 쓰이는 이름)'),
         h('div', { class: 'edchips', id: 'eChips' }),
