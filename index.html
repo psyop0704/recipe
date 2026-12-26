@@ -286,6 +286,71 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
 .toast button{border:0;background:color-mix(in srgb,var(--cta-ink) 16%,transparent);color:inherit;font-weight:700;border-radius:9px;padding:6px 11px;white-space:nowrap}
 [hidden]{display:none!important}
 
+/* 식단: 요리 목록과 자리를 바꿔 보임 */
+.page[data-view="meal"] .cols{display:none}
+.meal{display:flex;flex-direction:column;gap:14px;width:100%;max-width:880px;margin:0 auto}
+.mtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mtop h2{font-size:24px;font-weight:800;letter-spacing:-.035em;flex:1;white-space:nowrap}
+.mtop .btn.icon{padding:8px 13px;font-size:17px;line-height:1.2}
+.meal .seg{background:var(--surface)}
+.meal .seg button[aria-pressed="true"]{background:var(--cta);color:var(--cta-ink)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days button{border:0;background:var(--surface);border-radius:14px;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:600;color:var(--muted);min-width:0}
+.days button b{font-size:18px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.25}
+.days button i{width:6px;height:6px;border-radius:50%;background:transparent}
+.days button.has i{background:var(--ok)}
+.days button.now{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.days button[aria-pressed="true"]{background:var(--cta);color:color-mix(in srgb,var(--cta-ink) 72%,transparent)}
+.days button[aria-pressed="true"] b{color:var(--cta-ink)}
+.mcard{background:var(--surface);border-radius:var(--r-lg);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.mcard .mh{display:flex;align-items:center;gap:8px;min-height:34px}
+.mcard h3{font-size:16.5px;font-weight:800;letter-spacing:-.02em}
+.mcard .st{font-size:12.5px;font-weight:700;color:var(--muted);flex:1}
+.mcard .st.on{color:var(--ok)}
+.mlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.mlist li{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);min-height:46px}
+.mlist li:first-child{border-top:0}
+.mlist .mi{border:0;background:transparent;padding:9px 0;text-align:left;flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:1px 8px;align-items:baseline}
+.mlist .mi b{font-weight:600;font-size:15.5px;overflow-wrap:anywhere}
+.mlist .mi small{font-size:12.5px;color:var(--muted)}
+.mlist .mi.rc b{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:1.5px}
+.mlist .kc{font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mlist.plan .mi b{color:var(--sub)}
+.kd{font-size:12px;font-weight:700;border-radius:7px;padding:2px 7px;background:var(--sunken);color:var(--sub)}
+.kd[data-k="kin"]{background:var(--accent-soft);color:var(--accent)} .kd[data-k="buy"]{background:var(--lack-soft);color:var(--lack)} .kd[data-k="out"]{background:color-mix(in srgb,#7A55E0 15%,var(--surface));color:color-mix(in srgb,#7A55E0 72%,var(--ink))}
+.mbtns{display:flex;gap:8px;flex-wrap:wrap}
+.mbtns .btn{flex:1 1 130px}
+.gauge{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.gauge div{min-width:0}
+.gauge small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.gauge b{font-size:20px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.gauge b i{font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted);margin-left:2px}
+.gauge span{display:block;height:6px;border-radius:3px;background:var(--sunken);overflow:hidden;margin:6px 0 4px}
+.gauge span u{display:block;height:100%;border-radius:3px;background:var(--ok)}
+.gauge span u.over{background:var(--star)}
+.grp{display:flex;flex-wrap:wrap;gap:6px}
+.grp span{font-size:12.5px;font-weight:700;border-radius:8px;padding:4px 9px;background:var(--sunken);color:var(--muted)}
+.grp span.y{background:var(--ok-soft);color:var(--ok)}
+.wk{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;border:0;background:transparent;text-align:left;width:100%;padding:11px 0;border-top:1px solid var(--line)}
+.wk:first-of-type{border-top:0}
+.wk .wd{font-weight:800;font-size:15px;line-height:1.3}
+.wk .wd small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.wk p{margin:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.wk p em{font-style:normal;font-weight:700;color:var(--muted);margin-right:6px;font-size:12.5px}
+.wk p.log{color:var(--ink)} .wk p.pl{color:var(--sub)}
+.prep{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.prep li{font-size:14.5px}
+.prep li small{display:block;color:var(--muted);font-size:12.5px}
+.sub2{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700;color:var(--sub);margin-top:4px}
+.sub2 span{color:var(--muted);font-weight:600;font-size:12.5px}
+.shop{display:flex;flex-wrap:wrap;gap:6px}
+.shop span{font-size:13.5px;background:var(--sunken);border-radius:9px;padding:5px 10px}
+.shop span.y{background:var(--ok-soft);color:var(--ok);font-weight:600}
+.pick{display:flex;flex-direction:column;gap:12px}
+.pick .chips .chip.in{background:var(--ok-soft);color:var(--ok);font-weight:700}
+.pick h4{margin:0 0 7px;font-size:13px;font-weight:700;color:var(--muted)}
+.pick .chip{text-align:left}
+
 /* 분류별 색(배지·재료 묶음 점) */
 [data-c="soup"]{--bc:#E0562A} [data-c="noodle"]{--bc:#D9950A} [data-c="main"]{--bc:#D43A52} [data-c="rice"]{--bc:#9A6B2F}
 [data-c="side"]{--bc:#2E9B57} [data-c="west"]{--bc:#7A55E0} [data-c="asia"]{--bc:#0E9AA7} [data-c="sea"]{--bc:#2B74E4}
@@ -317,7 +382,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
   .scrim{display:block;position:fixed;inset:0;background:rgba(8,12,20,.5);z-index:45;opacity:0;pointer-events:none;border:0;padding:0}
   .scrim.open{opacity:1;pointer-events:auto}
   .pclose{display:inline-flex}
-  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
   .tabbar button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 4px;font-size:11.5px;font-weight:600;color:var(--muted);border-radius:12px}
   .tabbar button svg.ic{width:23px;height:23px}
   .tabbar button[aria-pressed="true"]{color:var(--ink)}
@@ -342,6 +407,10 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
   dialog.narrow.sheet{width:100%;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:86%}
   .dhead,.dbody,.dfoot{padding-left:18px;padding-right:18px}
   .head h2{font-size:22px}
+  .mtop h2{font-size:21px}
+  .days{gap:4px}
+  .mcard{padding:14px 16px}
+  .gauge{gap:10px}
 }
 @media (pointer:coarse){
   .chip{padding:10px 14px;font-size:15px}
@@ -381,18 +450,21 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
   <div class="brand"><h1>냉장고 레시피북</h1><p id="brandCount"></p></div>
   <div class="acts">
     <button class="sync" id="sync" data-s="local" type="button"><i></i><span id="syncText" role="status">불러오는 중</span></button>
+    <button class="btn quiet hd" id="btnMeal" type="button" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg><span id="btnMealT">식단</span></button>
     <button class="btn quiet hd" id="btnXlsx" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/></svg>엑셀</button>
     <button class="btn quiet hd" id="btnSync" type="button" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>동기화</button>
     <button class="btn primary" id="btnAdd" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="hd">레시피 추가</span></button>
   </div>
 </div></header>
 
-<div class="page">
+<div class="page" id="page" data-view="list">
   <div class="notice" id="syncNote" hidden>
     <span>지금은 이 기기에만 저장됩니다. 동기화를 켜면 휴대폰·아이패드·PC가 같은 즐겨찾기와 레시피를 봅니다.</span>
     <button class="btn small primary" id="syncNoteBtn" type="button">동기화 켜기</button>
     <button class="btn small ghost" id="syncNoteX" type="button">닫기</button>
   </div>
+
+  <section class="meal" id="meal" aria-label="식단" hidden></section>
 
   <div class="cols">
     <aside class="pantry" id="pantry" aria-label="냉장고 재료">
@@ -455,6 +527,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
 <nav class="tabbar" id="tabbar" aria-label="메뉴">
   <button type="button" data-go="list" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7.5c0-1.6 1.5-1.6 1.5-3.2M13.5 7.5c0-1.6 1.5-1.6 1.5-3.2"/></svg>요리</button>
   <button type="button" data-go="pantry" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9.5 6.5v1.5M9.5 13v3"/></svg>냉장고</button>
+  <button type="button" data-go="meal" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg>식단</button>
   <button type="button" data-go="fav" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg>즐겨찾기</button>
   <button type="button" data-go="more" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>더보기</button>
 </nav>
@@ -463,6 +536,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
 <dialog id="dlgEdit"><form class="dlg" id="editForm" novalidate></form></dialog>
 <dialog id="dlgSync" class="narrow"><div class="dlg" id="syncBox"></div></dialog>
 <dialog id="dlgMore" class="narrow sheet"><div class="dlg" id="moreBox"></div></dialog>
+<dialog id="dlgMeal" class="narrow sheet"><div class="dlg" id="mealBox"></div></dialog>
 <dialog id="dlgXlsx"><div class="dlg" id="xlsxBox"></div></dialog>
 <input type="file" id="xlsxFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
 <dialog id="dlgConfirm" class="narrow"><div class="dlg" id="confirmBox"></div></dialog>
@@ -569,8 +643,9 @@ const S = {
   notes: {},                   // id → 내 메모(글)
   stars: {},                   // id → 내 별점(1~5)
   cooked: {},                  // id → 해 본 요리로 표시한 날(YYYY-MM-DD)
+  meals: {},                   // 날짜(YYYY-MM-DD) → 그날 먹은 것 {b:[],l:[],d:[],s:[]}
   fav: new Set(), del: new Set(), have: new Set(), pantry: new Set(DEFAULT_PANTRY),
-  ui: { q: '', cat: '', sg: '', done: '', tab: 'all', onlyUsing: true, sort: 'match', mode: 'have', pq: '' }
+  ui: { q: '', cat: '', sg: '', done: '', tab: 'all', onlyUsing: true, sort: 'match', mode: 'have', pq: '', view: 'list', day: '', mseg: 'day' }
 };
 
 /* ---------- 작은 도구 ---------- */
@@ -663,7 +738,7 @@ const reqLabel = q => q.any.join(' 또는 ');
 function snapshotMeta() { return { fav: [...S.fav], del: [...S.del], have: [...S.have], pantry: [...S.pantry], v: 2, fv: 1, pm: 1 }; }
 function saveLocal() {
   Cloud.tick++;
-  try { localStorage.setItem(LS_KEY, JSON.stringify({ ...snapshotMeta(), user: S.user, notes: S.notes, stars: S.stars, cooked: S.cooked })); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ ...snapshotMeta(), user: S.user, notes: S.notes, stars: S.stars, cooked: S.cooked, meals: S.meals })); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
 }
 function loadLocal() {
   try {
@@ -674,6 +749,7 @@ function loadLocal() {
     if (d.notes && typeof d.notes === 'object') S.notes = d.notes;
     if (d.stars && typeof d.stars === 'object') S.stars = d.stars;
     if (d.cooked && typeof d.cooked === 'object') S.cooked = d.cooked;
+    if (d.meals && typeof d.meals === 'object') S.meals = d.meals;
     if (old) saveLocal();                 // 새 형식으로 바로 다시 적어 둠
   } catch (e) { /* 없으면 기본값으로 시작 */ }
 }
@@ -698,15 +774,15 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612262228"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"1.83","date":"2026-12-26"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612270005"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"1.84","date":"2026-12-27"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
 // pendingMeta·pendingRec = 아직 서버에 올라가지 않은 변경. 기기에 적어 두고, 다음에 열었을 때 이 기기 내용을 우선함
-const Cloud = { be: null, kind: '', state: 'init', busy: 0, err: null, chains: {}, metaTimer: null, pendingMeta: false, pendingRec: new Set(), pendingNote: new Set(), pendingStar: new Set(), pendingCook: new Set(), pendingFav: new Set(), favSeq: {}, favBase: new Set(), metaBase: '', tick: 0, metaSeq: 0, recSeq: {}, noteSeq: {}, starSeq: {}, cookSeq: {} };
-function loadDirty() { try { const d = JSON.parse(localStorage.getItem(DIRTY_KEY) || 'null'); if (d) { Cloud.pendingMeta = !!d.meta; Cloud.pendingRec = new Set(d.rec || []); Cloud.pendingNote = new Set(d.note || []); Cloud.pendingStar = new Set(d.star || []); Cloud.pendingCook = new Set(d.cook || []); Cloud.pendingFav = new Set(d.fav || []); } } catch (e) { /* 없음 */ } }
-function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify({ meta: Cloud.pendingMeta, rec: [...Cloud.pendingRec], note: [...Cloud.pendingNote], star: [...Cloud.pendingStar], cook: [...Cloud.pendingCook], fav: [...Cloud.pendingFav] })); } catch (e) { /* 저장소를 못 쓰는 환경 */ } }
+const Cloud = { be: null, kind: '', state: 'init', busy: 0, err: null, chains: {}, metaTimer: null, pendingMeta: false, pendingRec: new Set(), pendingNote: new Set(), pendingStar: new Set(), pendingCook: new Set(), pendingMeal: new Set(), mealSeq: {}, pendingFav: new Set(), favSeq: {}, favBase: new Set(), metaBase: '', tick: 0, metaSeq: 0, recSeq: {}, noteSeq: {}, starSeq: {}, cookSeq: {} };
+function loadDirty() { try { const d = JSON.parse(localStorage.getItem(DIRTY_KEY) || 'null'); if (d) { Cloud.pendingMeta = !!d.meta; Cloud.pendingRec = new Set(d.rec || []); Cloud.pendingNote = new Set(d.note || []); Cloud.pendingStar = new Set(d.star || []); Cloud.pendingCook = new Set(d.cook || []); Cloud.pendingMeal = new Set(d.meal || []); Cloud.pendingFav = new Set(d.fav || []); } } catch (e) { /* 없음 */ } }
+function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify({ meta: Cloud.pendingMeta, rec: [...Cloud.pendingRec], note: [...Cloud.pendingNote], star: [...Cloud.pendingStar], cook: [...Cloud.pendingCook], meal: [...Cloud.pendingMeal], fav: [...Cloud.pendingFav] })); } catch (e) { /* 저장소를 못 쓰는 환경 */ } }
 function renderSync() {
   let s = 'local', text = IN_CLAUDE || !SB ? '이 기기에만 저장' : getCode() ? '서버 연결 안 됨 · 이 기기에 저장' : '이 기기에만 저장';
   if (Cloud.state === 'init' || Cloud.state === 'connecting') { s = 'busy'; text = '저장소 연결 중'; }
@@ -722,14 +798,15 @@ function renderSync() {
 function claudeBackend(db) {
   return {
     async load() {
-      const [m, rs, ns, ss, cs, fs] = await Promise.all([db.doc('book/meta').get(), db.collection('recipes').limit(1000).get(), db.collection('notes').limit(1000).get(), db.collection('stars').limit(1000).get(), db.collection('cooked').limit(1000).get().catch(() => ({ docs: [] })), db.collection('favs').limit(1000).get().catch(() => ({ docs: [] }))]);
-      const recipes = {}, notes = {}, stars = {}, cooked = {}, favs = {};
+      const [m, rs, ns, ss, cs, fs, ms] = await Promise.all([db.doc('book/meta').get(), db.collection('recipes').limit(1000).get(), db.collection('notes').limit(1000).get(), db.collection('stars').limit(1000).get(), db.collection('cooked').limit(1000).get().catch(() => ({ docs: [] })), db.collection('favs').limit(1000).get().catch(() => ({ docs: [] })), db.collection('meals').limit(1000).get().catch(() => ({ docs: [] }))]);
+      const recipes = {}, notes = {}, stars = {}, cooked = {}, favs = {}, meals = {};
       for (const d of rs.docs) { const r = d.data(); if (r && typeof r.name === 'string') recipes[d.id] = clone(r); }
       for (const d of ns.docs) { const n = d.data(); if (n && typeof n.t === 'string' && n.t) notes[d.id] = n.t; }
       for (const d of ss.docs) { const n = d.data(); if (n && n.n >= 1 && n.n <= 5) stars[d.id] = Math.round(n.n); }
       for (const d of cs.docs) { const n = d.data(); if (n && isDay(n.d)) cooked[d.id] = n.d; }
       for (const d of fs.docs) { const n = d.data(); if (n && n.on) favs[d.id] = true; }
-      return { meta: m.exists ? clone(m.data()) : null, recipes, notes, stars, cooked, favs };
+      for (const d of ms.docs) { const n = cleanMeal(clone(d.data())); if (n && isDay(d.id)) meals[d.id] = n; }
+      return { meta: m.exists ? clone(m.data()) : null, recipes, notes, stars, cooked, favs, meals };
     },
     set: (path, body) => db.doc(path).set(body),
     del: path => db.doc(path).delete()
@@ -739,7 +816,7 @@ function claudeBackend(db) {
 function supabaseBackend(code) {
   const uid = 'recipe:' + code, base = SB.url + '/rest/v1/wdays';
   const hdr = { apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Type': 'application/json' };
-  const ds = path => path === 'book/meta' ? 'rb_meta' : path.startsWith('notes/') ? 'rb_n_' + path.slice(6) : path.startsWith('stars/') ? 'rb_s_' + path.slice(6) : path.startsWith('cooked/') ? 'rb_c_' + path.slice(7) : path.startsWith('favs/') ? 'rb_f_' + path.slice(5) : 'rb_r_' + path.slice(8);
+  const ds = path => path === 'book/meta' ? 'rb_meta' : path.startsWith('notes/') ? 'rb_n_' + path.slice(6) : path.startsWith('stars/') ? 'rb_s_' + path.slice(6) : path.startsWith('cooked/') ? 'rb_c_' + path.slice(7) : path.startsWith('favs/') ? 'rb_f_' + path.slice(5) : path.startsWith('meals/') ? 'rb_d_' + path.slice(6) : 'rb_r_' + path.slice(8);
   const call = async (url, opt) => {
     let r; try { r = await fetch(url, opt); } catch (e) { throw { code: 'unavailable' }; }
     if (!r.ok) throw { code: r.status >= 500 ? 'unavailable' : 'error' };
@@ -749,8 +826,14 @@ function supabaseBackend(code) {
     body: JSON.stringify([{ uid, ds: ds(path), data, updated_at: new Date().toISOString() }]) });
   return {
     async load() {
-      const rows = await (await call(base + '?uid=eq.' + encodeURIComponent(uid) + '&select=ds,data', { headers: hdr })).json();
-      let meta = null; const recipes = {}, notes = {}, stars = {}, cooked = {}, favs = {};
+      // 서버는 한 번에 1,000줄까지만 주므로, 날마다 쌓이는 식단까지 빠짐없이 받도록 나눠 받음
+      const rows = [], seen = new Set();
+      for (let off = 0; off < 20000; off += 1000) {
+        const part = await (await call(base + '?uid=eq.' + encodeURIComponent(uid) + '&select=ds,data&order=ds&limit=1000&offset=' + off, { headers: hdr })).json();
+        let fresh = 0; for (const x of part) if (x && !seen.has(x.ds)) { seen.add(x.ds); rows.push(x); fresh++; }
+        if (part.length < 1000 || !fresh) break;
+      }
+      let meta = null; const recipes = {}, notes = {}, stars = {}, cooked = {}, favs = {}, meals = {};
       for (const row of rows) {
         if (!row || !row.data) continue;                       // data가 비어 있으면 지운 항목
         if (row.ds === 'rb_meta') meta = row.data;
@@ -759,8 +842,9 @@ function supabaseBackend(code) {
         else if (String(row.ds).startsWith('rb_s_') && row.data.n >= 1 && row.data.n <= 5) stars[row.ds.slice(5)] = Math.round(row.data.n);
         else if (String(row.ds).startsWith('rb_c_') && isDay(row.data.d)) cooked[row.ds.slice(5)] = row.data.d;
         else if (String(row.ds).startsWith('rb_f_') && row.data.on) favs[row.ds.slice(5)] = true;
+        else if (String(row.ds).startsWith('rb_d_') && isDay(row.ds.slice(5))) { const n = cleanMeal(row.data); if (n) meals[row.ds.slice(5)] = n; }
       }
-      return { meta, recipes, notes, stars, cooked, favs };
+      return { meta, recipes, notes, stars, cooked, favs, meals };
     },
     set: (path, body) => put(path, body),
     del: path => put(path, null)
@@ -827,6 +911,23 @@ function setCooked(id, day) {
   if (day) S.cooked[id] = day; else delete S.cooked[id];
   changedCook(id); return true;
 }
+// 먹은 기록: 날짜마다 따로 저장
+const MEAL_KEYS = ['b', 'l', 'd', 's'];
+function cleanMeal(x) {
+  if (!x || typeof x !== 'object') return null;
+  const o = {}; let n = 0;
+  for (const k of MEAL_KEYS) { o[k] = (Array.isArray(x[k]) ? x[k] : []).filter(i => i && typeof i.n === 'string' && i.n); n += o[k].length; }
+  return n ? o : null;
+}
+function pushMeal(day, chain) {
+  const d = S.meals[day] ? clone(S.meals[day]) : null, seq = Cloud.mealSeq[day] || 0, be = Cloud.be; if (!be) return;
+  enqueue(chain || 'meals/' + day, () => d ? be.set('meals/' + day, { ...d, at: new Date().toISOString() }) : be.del('meals/' + day),
+    () => { if (seq === (Cloud.mealSeq[day] || 0)) { Cloud.pendingMeal.delete(day); saveDirty(); } });
+}
+function changedMeal(day) {
+  S.meals[day] = cleanMeal(S.meals[day]); if (!S.meals[day]) delete S.meals[day];
+  saveLocal(); Cloud.mealSeq[day] = (Cloud.mealSeq[day] || 0) + 1; Cloud.pendingMeal.add(day); saveDirty(); if (Cloud.be) pushMeal(day);
+}
 // 내 별점: 메모와 같은 방식으로 요리마다 따로 저장(레시피 본문·즐겨찾기와 분리)
 function pushStar(id, chain) {
   const n = S.stars[id] || 0, seq = Cloud.starSeq[id] || 0, be = Cloud.be; if (!be) return;
@@ -872,9 +973,9 @@ function changedMeta() {
 function changedRecipe(id, chain) { saveLocal(); Cloud.recSeq[id] = (Cloud.recSeq[id] || 0) + 1; Cloud.pendingRec.add(id); saveDirty(); if (Cloud.be) pushRecipe(id, chain); }
 // 서버에서 받은 자료를 이 기기 자료와 합침. explicit = 사용자가 방금 코드를 넣어 연결한 경우(양쪽 자료를 합침)
 function mergeLoaded(loaded, explicit) {
-  const { meta, recipes } = loaded, notes = loaded.notes || {}, stars = loaded.stars || {}, cooked = loaded.cooked || {}, favDocs = loaded.favs || {};
+  const { meta, recipes } = loaded, notes = loaded.notes || {}, stars = loaded.stars || {}, cooked = loaded.cooked || {}, meals = loaded.meals || {}, favDocs = loaded.favs || {};
   const localFav = new Set(S.fav);
-  if (meta || Object.keys(recipes).length || Object.keys(notes).length || Object.keys(stars).length || Object.keys(cooked).length || Object.keys(favDocs).length) {
+  if (meta || Object.keys(recipes).length || Object.keys(notes).length || Object.keys(stars).length || Object.keys(cooked).length || Object.keys(meals).length || Object.keys(favDocs).length) {
     if (explicit && meta) {                                  // 삭제 목록은 합치고, 고른 재료·기본 양념은 서버 것을 따름
       const del = [...S.del];
       applyMeta(meta); del.forEach(x => S.del.add(x));
@@ -909,7 +1010,15 @@ function mergeLoaded(loaded, explicit) {
     if (explicit) for (const id in S.cooked) if (cooked[id] !== S.cooked[id]) Cloud.pendingCook.add(id);
     for (const id of Cloud.pendingCook) { if (S.cooked[id]) cooked[id] = S.cooked[id]; else delete cooked[id]; }
     S.cooked = cooked;
-  } else { Cloud.metaSeq++; Cloud.pendingMeta = true; for (const id in S.user) Cloud.pendingRec.add(id); for (const id in S.notes) Cloud.pendingNote.add(id); for (const id in S.stars) Cloud.pendingStar.add(id); for (const id in S.cooked) Cloud.pendingCook.add(id); for (const id of S.fav) Cloud.pendingFav.add(id); }
+    // 먹은 기록: 방금 코드를 넣어 연결했고 같은 날 기록이 양쪽에 있으면, 이 기기에만 있는 음식을 더함
+    if (explicit) for (const day in S.meals) {
+      const a = S.meals[day], b = meals[day];
+      if (b) for (const k of MEAL_KEYS) a[k] = [...(b[k] || []), ...(a[k] || []).filter(x => !(b[k] || []).some(y => y.n === x.n && y.r === x.r))];
+      if (JSON.stringify(a) !== JSON.stringify(b)) Cloud.pendingMeal.add(day);
+    }
+    for (const day of Cloud.pendingMeal) { if (S.meals[day]) meals[day] = S.meals[day]; else delete meals[day]; }
+    S.meals = meals;
+  } else { Cloud.metaSeq++; Cloud.pendingMeta = true; for (const id in S.user) Cloud.pendingRec.add(id); for (const id in S.notes) Cloud.pendingNote.add(id); for (const id in S.stars) Cloud.pendingStar.add(id); for (const id in S.cooked) Cloud.pendingCook.add(id); for (const day in S.meals) Cloud.pendingMeal.add(day); for (const id of S.fav) Cloud.pendingFav.add(id); }
   Cloud.favBase = new Set(S.fav); Cloud.metaBase = metaKey();
   try { localStorage.setItem(FAVV_KEY, '1'); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
 }
@@ -920,6 +1029,7 @@ function pushPending() {
   for (const id of [...Cloud.pendingNote]) pushNote(id, 'bulk');
   for (const id of [...Cloud.pendingStar]) pushStar(id, 'bulk');
   for (const id of [...Cloud.pendingCook]) pushCook(id, 'bulk');
+  for (const day of [...Cloud.pendingMeal]) pushMeal(day, 'bulk');
   for (const id of [...Cloud.pendingFav]) pushFav(id, 'bulk');
 }
 async function connect(be, kind, explicit) {
@@ -939,7 +1049,7 @@ async function connect(be, kind, explicit) {
 }
 // 다른 기기에서 바꾼 내용을 다시 받아 옴: 앱으로 돌아왔을 때와 켜 둔 동안 주기적으로.
 // 받는 사이에 이 기기에서 바꾼 것이 있거나 올리는 중이면 이번에는 건너뜀(다음 번에 다시 받음)
-const stateKey = () => JSON.stringify([snapshotMeta(), S.user, S.notes, S.stars, S.cooked]);
+const stateKey = () => JSON.stringify([snapshotMeta(), S.user, S.notes, S.stars, S.cooked, S.meals]);
 async function pull(force) {
   const be = Cloud.be;
   if (!be || Cloud.state !== 'cloud' || Cloud.pulling || Cloud.busy || document.hidden) return;
@@ -1054,7 +1164,7 @@ function renderPantry() {
   const counts = tagCounts(), mode = S.ui.mode, pq = low(S.ui.pq).trim(), pqv = variants(pq);
   $('modeHave').setAttribute('aria-pressed', mode === 'have');
   $('modePantry').setAttribute('aria-pressed', mode === 'pantry');
-  placePill(document.querySelector('.seg'));
+  placePill(document.querySelector('#pantry .seg'));
   const body = $('pbody'), keep = body.scrollTop; body.replaceChildren();
   body.append(h('p', { class: 'pnote' }, mode === 'have'
     ? '냉장고에 있는 재료를 누르면 요리 목록이 바로 바뀝니다. 숫자는 그 재료가 들어가는 요리 수입니다.'
@@ -1214,7 +1324,7 @@ function renderList() {
     : '냉장고에 있는 재료를 고르면 만들 수 있는 요리부터 보여 줍니다.';
   for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', b.dataset.tab === S.ui.tab);
   placePill($('nav'));
-  for (const b of $('tabbar').querySelectorAll('[data-go]')) b.setAttribute('aria-pressed', b.dataset.go === (S.ui.tab === 'fav' ? 'fav' : 'list'));
+  for (const b of $('tabbar').querySelectorAll('[data-go]')) b.setAttribute('aria-pressed', b.dataset.go === (S.ui.view === 'meal' ? 'meal' : S.ui.tab === 'fav' ? 'fav' : 'list'));
   const nHidden = S.ui.tab === 'all' && !S.ui.q.trim() && !S.ui.cat && !S.ui.sg && !S.ui.done ? all.length - base.length : 0;
   $('summary').replaceChildren(...[h('b', { class: 'num' }, list.length), '개 표시 · 전체 ', h('b', { class: 'num' }, all.length), '개',
     S.ui.q.trim() && list.length ? ' · 이름에 들어간 요리 ' + S.nameHits + '개를 앞에 보여 줌' : '',
@@ -1242,7 +1352,7 @@ function renderList() {
   dsel.value = S.ui.done;
   $('onlyWrap').hidden = S.have.size === 0 || S.ui.tab === 'fav' || S.ui.tab === 'done';
 }
-function render() { renderPantry(); renderList(); }
+function render() { renderPantry(); renderList(); if (S.ui.view === 'meal') renderMeal(); }
 
 /* ---------- 움직임(v1.40) ----------
    기기에서 '동작 줄이기'를 켜 두면 모두 건너뜀. 화면 상태는 움직임과 상관없이 바로 바뀌고, 움직임은 보이는 모양만 이어 줌 */
@@ -1265,10 +1375,10 @@ function placePill(box, instant) {
 }
 if (typeof ResizeObserver === 'function') {
   const ro = new ResizeObserver(es => { for (const e of es) placePill(e.target, true); });
-  ro.observe($('nav')); ro.observe(document.querySelector('.seg'));
+  ro.observe($('nav')); ro.observe(document.querySelector('#pantry .seg'));
 }
 // 글꼴이 늦게 들어오거나 창 크기·화면 전환으로 자리가 바뀌어도 다시 맞춤
-const replacePills = () => { placePill($('nav'), true); placePill(document.querySelector('.seg'), true); };
+const replacePills = () => { placePill($('nav'), true); placePill(document.querySelector('#pantry .seg'), true); };
 addEventListener('resize', replacePills); addEventListener('load', replacePills); addEventListener('pageshow', replacePills);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) replacePills(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(replacePills);
@@ -1362,6 +1472,201 @@ function askDelete(id) {
   $('dlgConfirm').showModal();
 }
 function openSheet(on) { $('pantry').classList.toggle('open', on); $('scrim').classList.toggle('open', on); }
+
+/* ---------- 식단: 짜 둔 한 주 식단 + 날마다 먹은 기록 ----------
+   PLAN.nut = 레시피 1인분, PLAN.food = 자주 먹는 음식의 [kcal, 단백질g, 탄수화물g, 지방g, 나트륨mg, 식이섬유g] 추정값 */
+const PLAN = /*PLAN*/{"food":[{"n":"잡곡밥","u":"1공기 200g","v":[300,6,65,1.5,5,3.5],"g":"곡"},{"n":"쌀밥","u":"1공기 200g","v":[296,6,65,0.8,6,1],"g":"곡"},{"n":"잡곡밥 2/3공기","u":"130g","v":[195,4,42,1,3,2.3],"g":"곡"},{"n":"배추김치","u":"1접시 40g","v":[12,0.8,2,0.2,240,1],"g":"채"},{"n":"깍두기","u":"1접시 40g","v":[14,0.7,3,0.1,230,1],"g":"채"},{"n":"총각김치","u":"1접시 40g","v":[15,1,3,0.1,230,1.2],"g":"채"},{"n":"열무김치","u":"1접시 50g","v":[15,1,3,0.1,280,1.2],"g":"채"},{"n":"파김치","u":"1접시 30g","v":[16,0.9,3,0.3,250,1],"g":"채"},{"n":"삶은 계란","u":"1개","v":[70,6.3,0.5,4.8,68,0],"g":"단"},{"n":"계란후라이","u":"1개","v":[95,6.3,0.5,7.5,130,0],"g":"단"},{"n":"고등어구이","u":"1토막 90g","v":[230,20,0,16,350,0],"g":"단"},{"n":"삼치구이","u":"1토막 100g","v":[190,21,0,11,300,0],"g":"단"},{"n":"연어구이","u":"1토막 100g","v":[210,21,0,13,250,0],"g":"단"},{"n":"생두부","u":"반 모 150g","v":[145,14,5.5,7,8,1.5],"g":"단"},{"n":"닭가슴살","u":"1팩 100g","v":[115,23,1,2,350,0],"g":"단"},{"n":"구운 김","u":"5장","v":[25,1.5,1.5,1.5,60,1],"g":"채"},{"n":"쌈채소","u":"1접시 80g","v":[16,1.2,3,0.3,15,2],"g":"채"},{"n":"채소 샐러드","u":"1접시 100g(드레싱 1큰술)","v":[70,1.3,6,4.5,130,2.2],"g":"채"},{"n":"데친 브로콜리","u":"1접시 80g","v":[25,2.5,4.5,0.2,15,2.5],"g":"채"},{"n":"그릭요거트","u":"무가당 150g","v":[130,11,8,6.5,60,0],"g":"유"},{"n":"우유","u":"1컵 200ml","v":[130,6.4,9.5,7.4,100,0],"g":"유"},{"n":"두유","u":"1팩 190ml","v":[110,7,8,5,130,1.5],"g":"단"},{"n":"슬라이스 치즈","u":"1장","v":[60,3.5,1,4.8,200,0],"g":"유"},{"n":"바나나","u":"1개","v":[90,1.1,23,0.2,1,2.2],"g":"과"},{"n":"귤","u":"2개","v":[80,1.3,20,0.2,2,3],"g":"과"},{"n":"사과","u":"반 개","v":[70,0.3,19,0.2,1,2.5],"g":"과"},{"n":"견과류","u":"한 줌 25g","v":[150,5,5,13,5,2.3],"g":""},{"n":"고구마","u":"1개 150g","v":[210,2.3,50,0.3,22,4],"g":"곡"},{"n":"통밀빵","u":"2장","v":[180,8,32,2.5,320,4.5],"g":"곡"},{"n":"식빵","u":"2장","v":[190,6,35,2.5,330,1.6],"g":"곡"},{"n":"라면","u":"1봉지","v":[500,10,79,16,1750,3],"g":"곡"},{"n":"치킨","u":"3조각 250g","v":[650,45,25,40,1300,1],"g":"단","k":"out"},{"n":"피자","u":"2조각","v":[560,24,62,23,1250,3.5],"g":"곡","k":"out"},{"n":"짜장면","u":"1그릇","v":[780,20,125,20,2300,6],"g":"곡","k":"out"},{"n":"짬뽕","u":"1그릇","v":[690,33,95,18,3900,8],"g":"곡","k":"out"},{"n":"김밥","u":"1줄","v":[480,12,75,14,1000,3.5],"g":"곡","k":"out"},{"n":"회사 점심","u":"한 끼","v":[750,32,100,24,1520,6],"g":"곡단채","k":"out"},{"n":"배달·외식 한 끼","u":"한 끼","v":[800,35,95,30,1520,6],"g":"곡단","k":"out"},{"n":"떡국","u":"1그릇(떡 180g·소고기 60g·계란 1개)","v":[626,26.7,96.6,13.5,1433,2.6],"g":"곡단","k":"home"},{"n":"남은 반찬 비빔밥","u":"1그릇(밥·나물·계란·고추장 1/2큰술)","v":[480,15,78,12,650,7],"g":"곡단채","k":"home"},{"n":"커피","u":"아메리카노","v":[10,0.5,1.5,0,10,0],"g":""},{"n":"맥주","u":"1캔 355ml","v":[150,1.5,12,0,15,0],"g":""},{"n":"소주","u":"반 병","v":[200,0,0,0,0,0],"g":""},{"n":"단백질 음료","u":"1회분","v":[130,24,5,2,150,0],"g":"단"}],"nut":{"7":[141,8.8,9.9,6.9,512,0.4],"13":[486,29.5,28.4,28.1,912,1.6],"78":[452,37.1,0.1,33.3,686,0],"172":[468,30.3,17.1,31.4,806,3.2],"181":[51,3.9,3.7,3.2,354,1.9],"191":[219,13.8,14.9,11.6,762,2.9],"192":[808,43.7,88.5,32.7,941,6.8],"212":[197,15.3,7,12.4,1056,2.2],"226":[47,3.6,7.9,0.8,1044,3.1],"235":[68,1.5,7.1,4.2,530,2.8],"238":[126,18.1,10.2,1.6,1040,2.7]},"weeks":[{"start":"2026-12-28","days":[{"b":[{"n":"잡곡밥"},{"r":"238","t":"어제 끓인 국 · 1끼째","h":1},{"n":"삶은 계란"},{"n":"귤"}],"l":[{"n":"회사 점심","h":1}],"d":[{"n":"잡곡밥"},{"n":"고등어구이"},{"r":"181"},{"n":"쌈채소"}],"s":[{"n":"그릭요거트"},{"n":"바나나"}],"w":"생선만 굽기 · 15분"},{"b":[{"n":"그릭요거트"},{"n":"바나나"},{"n":"통밀빵"},{"n":"삶은 계란","q":2}],"l":[{"n":"회사 점심","h":1}],"d":[{"n":"잡곡밥"},{"r":"172","t":"오늘 조리"},{"n":"쌈채소"},{"r":"181"}],"s":[{"n":"우유"},{"n":"귤"}],"w":"제육만 볶기 · 25분"},{"b":[{"n":"잡곡밥"},{"r":"238","t":"남은 국 · 2끼째","h":1},{"n":"계란후라이"}],"l":[{"n":"회사 점심","h":1}],"d":[{"n":"잡곡밥"},{"r":"191","t":"오늘 조리"},{"r":"235","t":"오늘 조리"},{"n":"쌈채소"}],"s":[{"n":"그릭요거트"},{"n":"사과"}],"w":"주중 조리일 · 약 1시간 10분(국은 내일 먹을 것)"},{"b":[{"n":"잡곡밥"},{"r":"226","t":"어제 끓인 국 · 1끼째","h":1},{"n":"삶은 계란","q":2}],"l":[{"n":"회사 점심","h":1}],"d":[{"n":"잡곡밥"},{"r":"78","t":"오늘 조리"},{"n":"채소 샐러드"},{"r":"235","t":"남은 반찬"}],"s":[{"n":"우유"},{"n":"귤"}],"w":"닭만 굽기 · 25분"},{"b":[{"n":"떡국","t":"새해 첫날","h":1},{"n":"귤"}],"l":[{"n":"고구마"},{"n":"우유"},{"n":"삶은 계란","q":2},{"n":"사과"}],"d":[{"n":"잡곡밥"},{"r":"13","t":"오늘 조리"},{"n":"쌈채소"},{"n":"배추김치"}],"s":[{"n":"그릭요거트"}],"w":"떡국 20분 · 목살 30분(재우기 별도)"},{"b":[{"n":"잡곡밥"},{"r":"226","t":"남은 국 · 2끼째","h":1},{"r":"191","t":"남은 반찬"}],"l":[{"n":"통밀빵"},{"n":"계란후라이"},{"n":"우유"},{"n":"바나나"}],"d":[{"n":"배달·외식 한 끼","t":"요리 쉬는 끼니","h":1},{"n":"쌈채소"}],"s":[{"n":"그릭요거트"},{"n":"견과류"}],"w":"따로 하는 요리 없음"},{"b":[{"n":"그릭요거트"},{"n":"사과"},{"n":"삶은 계란","q":2},{"n":"고구마"}],"l":[{"r":"192","t":"오늘 조리"},{"n":"귤"}],"d":[{"n":"잡곡밥"},{"r":"212","t":"오늘 조리","h":1},{"n":"삼치구이"},{"n":"데친 브로콜리"}],"s":[{"n":"우유"},{"n":"바나나"}],"w":"콩나물밥 20분 · 다음 주 국 끓이기 50분"}],"prep":[{"d":"12.27(일)","m":"약 1시간","i":[{"r":"238","t":"5~6인분 수정본으로. 월·수 아침에 먹음"},{"r":"181","t":"월·화 저녁 반찬"},{"t":"계란 삶기 · 1인 3개(월·화)"}]},{"d":"12.30(수)","m":"약 1시간 10분","i":[{"r":"226","t":"목·토 아침에 먹음"},{"r":"191","t":"수 저녁, 토 아침"},{"r":"235","t":"수·목 저녁"},{"t":"계란 삶기 · 1인 4개(목·금)"}]},{"d":"1.3(일)","m":"약 1시간 10분","i":[{"r":"192","t":"점심. 2인분 기준이라 식구 수에 맞춰 나눠 볶기"},{"r":"212","t":"저녁. 3~4인분이라 다음 주 아침까지 먹으려면 늘려 끓이고 간은 맛보며 맞추기"}]}],"shop":[{"d":"1차 · 12.27(일)","i":[["오징어 2마리","오징어"],["무 1/2개","무"],["다시마 2장","다시마"],["콩나물 1봉(360g)","콩나물"],["돼지 앞다리살 또는 목전지 600g","돼지고기(목살·앞다리 등)"],["고등어 1인 1토막"],["쌈채소 넉넉히(월·화·수)"],["대파 1단","대파"],["양파 1망","양파"],["청양고추 · 홍고추","청양고추"],["계란 30구","계란"],["그릭요거트 무가당(1인 하루 150g)"],["우유","우유"],["통밀빵"],["바나나 · 귤 · 사과"]]},{"d":"2차 · 12.30(수)","i":[["알배추 1통(600g)","배추·알배추"],["팽이버섯 1봉","팽이버섯"],["두부 1모(500g)","두부"],["염장 미역줄기 2팩(600g)","미역줄기"],["닭다리살 1인 200g"],["돼지 목살 600g","돼지고기(목살·앞다리 등)"],["떡국떡 1인 180g"],["소고기 국거리 230g + 떡국용 1인 60g","소고기"],["샐러드 채소 · 쌈채소"],["고구마"],["견과류"]]},{"d":"3차 · 1.2(토)~3(일)","i":[["삼치 1인 1토막"],["브로콜리 1송이"],["소고기 다짐육 300g","다진 고기"],["콩나물 1봉(300g)","콩나물"],["표고버섯 2개","표고버섯"],["쪽파","쪽파"],["건미역 20g"]]}]}],"goal":{"k":2500,"p":65,"na":2300}}/*END-PLAN*/;
+const FOOD = Object.fromEntries(PLAN.food.map(f => [f.n, f]));
+const MEAL_NAME = { b: '아침', l: '점심', d: '저녁', s: '간식' }, WD = ['일', '월', '화', '수', '목', '금', '토'];
+const KINDS = { home: '집에서 만듦', buy: '구입', kin: '친척집', out: '배달·외식' };
+const dayObj = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const dayStr = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const addDay = (s, n) => { const d = dayObj(s); d.setDate(d.getDate() + n); return dayStr(d); };
+const weekOf = s => addDay(s, -((dayObj(s).getDay() + 6) % 7));            // 그 주 월요일
+const shortDay = s => { const d = dayObj(s); return (d.getMonth() + 1) + '.' + d.getDate(); };
+const nowMeal = () => { const t = new Date().getHours(); return t >= 4 && t < 10 ? 'b' : t >= 10 && t < 15 ? 'l' : t >= 17 && t < 22 ? 'd' : 's'; };
+const planWeek = day => PLAN.weeks.find(w => w.start === weekOf(day)) || null;
+function planDay(day) { const w = planWeek(day); return w ? w.days[(dayObj(day).getDay() + 6) % 7] : null; }
+const shortName = n => String(n).replace(/\s*\([^)]*\)\s*$/, '');
+const itemName = it => { const r = it.r && getRecipe(it.r); return r ? shortName(r.name) : it.n; };
+const isSoup = it => { const r = it.r && getRecipe(it.r); return !!(r && /국|찌개/.test(r.cat || '')) || it.n === '떡국'; };
+function itemNut(it) {
+  const v = it.r ? PLAN.nut[it.r] : (FOOD[it.n] || {}).v; if (!v) return null;
+  const q = it.q || 1; return v.map((x, i) => x * q * (it.h && i === 4 ? .7 : 1));     // 국물을 반 남기면 나트륨을 30% 덜 먹는 것으로 봄
+}
+function sumDay(o) {
+  const t = [0, 0, 0, 0, 0, 0]; let n = 0, miss = 0; const g = new Set();
+  for (const k of MEAL_KEYS) for (const it of (o && o[k]) || []) {
+    n++; const v = itemNut(it); if (v) v.forEach((x, i) => { t[i] += x; }); else miss++;
+    for (const x of groupsOf(it)) g.add(x);
+  }
+  return { t, n, miss, g };
+}
+// 식품군: 자주 먹는 음식은 적어 둔 값, 레시피는 재료로 판단(향을 내는 파·마늘·고추는 채소로 치지 않음)
+const AROMA = new Set(['대파', '쪽파', '마늘', '생강', '청양고추', '홍고추', '풋고추', '고추(아무거나)', '레몬', '바질', '파슬리']), SEAWEED = new Set(['김', '감태', '미역', '미역줄기', '다시마', '디포리', '시오콘부']);
+function groupsOf(it) {
+  if (!it.r) return [...((FOOD[it.n] || {}).g || '')];
+  const r = getRecipe(it.r), out = new Set(); if (!r) return [];
+  for (const q of r.req || []) if (!q.opt) for (const t of q.any.slice(0, 1)) {
+    const c = TAG_CAT[t];
+    if (c === '육류' || (c === '해산물' && !SEAWEED.has(t)) || /^(계란|메추리알|두부)$/.test(t)) out.add('단');
+    else if ((c === '채소·과일' && !AROMA.has(t)) || /^미역/.test(t) || t === '김') out.add('채');
+    else if (c === '면·밥·빵') out.add('곡');
+    else if (/^우유$|요거트|치즈/.test(t)) out.add('유');
+  }
+  return [...out];
+}
+// 같은 요리를 며칠에 걸쳐 먹을 때 몇 끼째인지(앞선 6일부터 셈)
+function nthMeal(id, day, k) {
+  let n = 0;
+  for (let i = 6; i >= 0; i--) { const d = addDay(day, -i), o = S.meals[d]; if (!o) continue;
+    for (const m of ['b', 'l', 'd', 's']) { if ((o[m] || []).some(x => x.r === id)) n++; if (!i && m === k) return n; } }
+  return n;
+}
+function ateList(id) { return Object.keys(S.meals).filter(d => MEAL_KEYS.some(k => (S.meals[d][k] || []).some(x => x.r === id))).sort(); }
+function addMeal(day, k, items) {
+  const o = S.meals[day] || (S.meals[day] = { b: [], l: [], d: [], s: [] }); o[k] = o[k] || [];
+  for (const it of items) {
+    const x = { n: it.r ? itemName(it) : it.n }; if (it.r) x.r = it.r; if (it.q && it.q !== 1) x.q = it.q; if (it.h) x.h = 1;
+    const kd = it.k || (!it.r && FOOD[it.n] && FOOD[it.n].k); if (kd) x.k = kd;
+    if (x.r && !S.cooked[x.r]) { x.c = 1; setCooked(x.r, day); }          // 레시피로 차려 먹었으니 '해 본 요리'에도 표시
+    o[k].push(x);
+  }
+  changedMeal(day);
+}
+function removeMeal(day, k, i) {
+  const x = S.meals[day][k].splice(i, 1)[0]; changedMeal(day);
+  if (x && x.c && S.cooked[x.r] === day && !ateList(x.r).length) setCooked(x.r, '');     // 기록하면서 자동으로 붙은 표시만 되돌림
+  return x;
+}
+function setView(v) {
+  S.ui.view = v; const on = v === 'meal';
+  $('page').dataset.view = v; $('meal').hidden = !on;
+  $('btnMeal').setAttribute('aria-pressed', on); $('btnMealT').textContent = on ? '요리 목록' : '식단';
+  if (on) { S.ui.day = S.ui.day || today(); renderMeal(); }
+  renderList(); window.scrollTo({ top: 0 });
+}
+function goDay(d) { S.ui.day = d; renderMeal(); }
+function mealRow(it, day, k, i) {                        // i가 있으면 먹은 기록, 없으면 짜 둔 식단
+  const logged = i != null, v = itemNut(it), nth = logged && it.r ? nthMeal(it.r, day, k) : 0;
+  const sub = [it.t, !logged && !it.r ? (FOOD[it.n] || {}).u : '', it.q && it.q !== 1 ? (it.q === .5 ? '절반' : (it.r ? it.q + '인분' : '×' + it.q)) : '', nth > 1 ? nth + '끼째' : '', it.h ? '국물 절반' : ''].filter(Boolean).join(' · ');
+  return h('li', null,
+    h('button', { type: 'button', class: 'mi' + (it.r && !logged ? ' rc' : ''), onclick: () => logged ? editItem(day, k, i) : it.r ? openDetail(it.r) : null, disabled: !logged && !it.r },
+      h('b', null, itemName(it)), logged && it.k ? h('span', { class: 'kd', 'data-k': it.k }, KINDS[it.k]) : null, sub ? h('small', null, sub) : null),
+    v ? h('span', { class: 'kc' }, Math.round(v[0]) + 'kcal') : null);
+}
+function mealCard(day, k) {
+  const log = (S.meals[day] || {})[k] || [], pd = planDay(day), plan = (pd && pd[k]) || [], future = day > today();
+  const add = h('button', { type: 'button', class: 'btn small', onclick: () => pickFood(day, k) }, log.length ? '더 넣기' : future ? '미리 적기' : plan.length ? '다르게 먹음' : '먹은 것 넣기');
+  return h('section', { class: 'mcard', 'data-meal': k },
+    h('div', { class: 'mh' }, h('h3', null, MEAL_NAME[k]), h('span', { class: 'st' + (log.length ? ' on' : '') }, log.length ? '먹은 기록' : plan.length ? '식단' : ''), log.length ? add : null),
+    log.length ? h('ul', { class: 'mlist' }, log.map((it, i) => mealRow(it, day, k, i)))
+      : plan.length ? h('ul', { class: 'mlist plan' }, plan.map(it => mealRow(it, day, k))) : null,
+    log.length ? null : h('div', { class: 'mbtns' },
+      plan.length && !future ? h('button', { type: 'button', class: 'btn small primary', onclick: () => {
+        addMeal(day, k, plan); render(); toast(MEAL_NAME[k] + ' 기록함', () => { while (((S.meals[day] || {})[k] || []).length) removeMeal(day, k, 0); render(); });
+      } }, '이대로 먹음') : null, add));
+}
+function gauge(label, val, unit, goal, text, low) {
+  return h('div', null, h('small', null, label), h('b', null, Math.round(val).toLocaleString('ko-KR'), h('i', null, unit)),
+    h('span', { 'aria-hidden': 'true' }, h('u', { class: low && val > goal ? 'over' : null, style: 'width:' + Math.min(100, val / goal * 100) + '%' })), h('small', null, text));
+}
+function nutCard(title, x, note) {
+  const G = PLAN.goal, k = x.t[2] * 4 + x.t[1] * 4 + x.t[3] * 9 || 1, pc = i => Math.round(x.t[i] * (i === 3 ? 9 : 4) / k * 100);
+  return h('section', { class: 'mcard', id: 'nutCard' }, h('div', { class: 'mh' }, h('h3', null, title), h('span', { class: 'st' }, '추정')),
+    h('div', { class: 'gauge' }, gauge('열량', x.t[0], 'kcal', G.k, '기준 ' + G.k.toLocaleString('ko-KR')), gauge('단백질', x.t[1], 'g', G.p, '권장 ' + G.p + 'g 이상'), gauge('나트륨', x.t[4], 'mg', G.na, '목표 ' + G.na.toLocaleString('ko-KR') + ' 이하', true)),
+    h('div', { class: 'grp' }, x.g ? [['곡', '곡류'], ['단', '고기·생선·계란·콩'], ['채', '채소'], ['과', '과일'], ['유', '유제품']].map(([c, t]) => h('span', { class: x.g.has(c) ? 'y' : null }, (x.g.has(c) ? '✓ ' : '') + t)) : null),
+    h('p', { class: 'hint' }, '탄수화물 ' + pc(2) + '% · 단백질 ' + pc(1) + '% · 지방 ' + pc(3) + '% · 식이섬유 ' + Math.round(x.t[5]) + 'g' + (x.miss ? '. 영양값이 없는 음식 ' + x.miss + '개는 합계에서 빠짐' : '') + (note ? '. ' + note : '')));
+}
+function renderMeal() {
+  const day = S.ui.day || today(), mon = weekOf(day), now = today(), w = planWeek(day), box = $('meal');
+  const seg = (v, t) => h('button', { type: 'button', 'aria-pressed': S.ui.mseg === v ? 'true' : 'false', onclick: () => { S.ui.mseg = v; renderMeal(); } }, t);
+  const parts = [h('div', { class: 'mtop' }, h('h2', null, shortDay(mon) + ' ~ ' + shortDay(addDay(mon, 6))),
+      h('button', { type: 'button', class: 'btn icon', 'aria-label': '지난주', onclick: () => goDay(addDay(day, -7)) }, '‹'),
+      h('button', { type: 'button', class: 'btn small', onclick: () => goDay(now) }, '오늘'),
+      h('button', { type: 'button', class: 'btn icon', 'aria-label': '다음 주', onclick: () => goDay(addDay(day, 7)) }, '›')),
+    h('div', { class: 'seg', role: 'group', 'aria-label': '식단 보기' }, seg('day', '하루'), seg('week', '한 주'))];
+  if (S.ui.mseg === 'day') {
+    const o = S.meals[day], pd = planDay(day), x = sumDay(o && cleanMeal(o) ? o : pd);
+    parts.push(h('div', { class: 'days' }, [0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDay(mon, i);
+      return h('button', { type: 'button', class: (S.meals[d] ? 'has ' : '') + (d === now ? 'now' : ''), 'aria-pressed': d === day ? 'true' : 'false', 'aria-label': shortDay(d) + ' ' + WD[dayObj(d).getDay()] + '요일' + (S.meals[d] ? ', 기록 있음' : ''), onclick: () => goDay(d) }, WD[dayObj(d).getDay()], h('b', null, dayObj(d).getDate()), h('i')); })));
+    if (pd && !o) parts.push(h('p', { class: 'hint', style: 'padding:0 4px' }, '이날 할 일: ' + pd.w));
+    if (!w && !o) parts.push(h('p', { class: 'hint', style: 'padding:0 4px' }, '이 주는 짜 둔 식단이 없습니다. 먹은 것만 기록할 수 있습니다.',(PLAN.weeks.length ? '' : '')),
+      PLAN.weeks.length ? h('button', { type: 'button', class: 'btn small', onclick: () => goDay(PLAN.weeks[PLAN.weeks.length - 1].start) }, '짜 둔 식단 보기 (' + shortDay(PLAN.weeks[PLAN.weeks.length - 1].start) + ' ~)') : null);
+    parts.push(...MEAL_KEYS.map(k => mealCard(day, k)));
+    if (x.n) parts.push(nutCard(o ? '이날 먹은 양' : '이날 식단', x));
+  } else {
+    parts.push(h('section', { class: 'mcard', style: 'gap:0' }, [0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDay(mon, i), o = S.meals[d] || {}, pd = planDay(d) || {};
+      return h('button', { type: 'button', class: 'wk', onclick: () => { S.ui.mseg = 'day'; goDay(d); window.scrollTo({ top: 0 }); } }, h('div', { class: 'wd' }, WD[dayObj(d).getDay()], h('small', null, shortDay(d))),
+        h('div', null, MEAL_KEYS.map(k => { const lg = (o[k] || []).length, a = lg ? o[k] : pd[k] || [];
+          return a.length ? h('p', { class: lg ? 'log' : 'pl' }, h('em', null, (lg ? '✓ ' : '') + MEAL_NAME[k]), a.map(itemName).join(', ')) : null; }), MEAL_KEYS.some(k => (o[k] || pd[k] || []).length) ? null : h('p', { class: 'pl' }, '기록 없음'))); })));
+    if (w) {
+      const own = t => t && owned(t), sums = w.days.map(sumDay), avg = { t: [0, 1, 2, 3, 4, 5].map(i => sums.reduce((a, s) => a + s.t[i], 0) / 7), miss: 0 };
+      parts.push(nutCard('식단 하루 평균', avg, '성인 1인분으로 계산한 값'),
+        h('section', { class: 'mcard' }, h('h3', null, '몰아서 할 요리'), w.prep.map(p => [h('div', { class: 'sub2' }, p.d, h('span', null, p.m)), h('ul', { class: 'prep' }, p.i.map(x => h('li', null, x.r ? h('button', { type: 'button', class: 'link', style: 'border:0;background:none;padding:0;text-align:left', onclick: () => openDetail(x.r) }, itemName(x)) : h('b', null, x.t.split(' · ')[0]), h('small', null, x.r ? x.t : x.t.split(' · ').slice(1).join(' · ')))))])),
+        h('section', { class: 'mcard' }, h('h3', null, '장보기'), h('p', { class: 'hint' }, '냉장고에 있는 재료로 골라 둔 것은 초록색으로 표시함'), w.shop.map(p => [h('div', { class: 'sub2' }, p.d), h('div', { class: 'shop' }, p.i.map(([t, tag]) => h('span', { class: own(tag) ? 'y' : null }, (own(tag) ? '✓ ' : '') + t)))])),
+        h('section', { class: 'mcard' }, h('h3', null, '계산 기준'), h('p', { class: 'hint' }, '영양값은 재료별 일반 성분값으로 계산한 추정이며 제품·간·먹는 양에 따라 달라집니다. 열량 2,500kcal과 단백질 65g은 2025 한국인 영양소 섭취기준의 30~49세 남성 값, 나트륨 2,300mg은 성인의 만성질환 예방 목표입니다. 국은 국물을 절반 남기는 것으로 계산했습니다.')));
+    }
+  }
+  box.replaceChildren(...parts.flat().filter(Boolean));
+}
+// 먹은 음식 고르기: 레시피·자주 먹는 음식에서 찾거나, 이름을 그대로 넣음
+let pickState = null;
+function pickFood(day, k) { pickState = { day, k, q: '' }; drawPick(); if (!$('dlgMeal').open) $('dlgMeal').showModal(); }
+function recentItems() {
+  const m = new Map();
+  for (const d of Object.keys(S.meals).sort().reverse().slice(0, 60)) for (const k of MEAL_KEYS) for (const it of S.meals[d][k] || []) {
+    const key = it.r || it.n, e = m.get(key); if (e) e.c++; else m.set(key, { it: { n: it.n, r: it.r, k: it.k }, c: 1 });
+  }
+  return [...m.values()].sort((a, b) => b.c - a.c).slice(0, 14).map(x => x.it);
+}
+function drawPick() {
+  const { day, k } = pickState, list = h('div', { class: 'pick', id: 'pickList' });
+  const inp = h('input', { class: 'field', id: 'pickQ', type: 'search', placeholder: '음식·레시피 이름', autocomplete: 'off', 'aria-label': '먹은 음식 찾기' }); inp.value = pickState.q;
+  const inLog = it => ((S.meals[day] || {})[k] || []).some(x => it.r ? x.r === it.r : !x.r && x.n === it.n);
+  const chip = it => h('button', { type: 'button', class: 'chip' + (inLog(it) ? ' in' : ''), onclick: () => {
+    const cur = ((S.meals[day] || {})[k] || []), i = cur.findIndex(x => it.r ? x.r === it.r : !x.r && x.n === it.n);
+    if (i >= 0) removeMeal(day, k, i); else addMeal(day, k, [it]); fill(); } }, (inLog(it) ? '✓ ' : '') + (it.r ? itemName(it) : it.n));
+  const sec = (t, items) => items.length ? h('div', null, h('h4', null, t), h('div', { class: 'chips' }, items.map(chip))) : null;
+  function fill() {
+    const q = low(pickState.q).trim(), ws = q.split(/\s+/).filter(Boolean).map(variants), hit = name => ws.every(v => v.some(x => low(name).includes(x)));
+    const cur = (S.meals[day] || {})[k] || [], out = [];
+    if (cur.length) out.push(h('p', { class: 'hint', role: 'status' }, '넣은 음식 ' + cur.length + '개: ' + cur.map(itemName).join(', ')));
+    if (!q) {
+      const pd = planDay(day), rec = recentItems();
+      out.push(sec('이날 식단에 있는 음식', pd ? pd[k] : []), sec('자주 먹은 음식', rec), sec('기본 음식', PLAN.food.filter(f => !/회사 점심|배달·외식 한 끼/.test(f.n)).map(f => ({ n: f.n }))), sec('밖에서 먹음', [{ n: '회사 점심' }, { n: '배달·외식 한 끼' }]));
+    } else {
+      const t = pickState.q.trim().slice(0, 40), fs = PLAN.food.filter(f => hit(f.n)).map(f => ({ n: f.n })), rs = allRecipes().filter(r => hit(r.name)).slice(0, 14).map(r => ({ r: r.id, n: r.name }));
+      out.push(sec('음식', fs), sec('레시피', rs),
+        h('div', { id: 'pickNew' }, h('h4', null, '‘' + t + '’ 이름 그대로 넣기'), h('div', { class: 'chips' }, Object.keys(KINDS).map(kd => h('button', { type: 'button', class: 'chip', 'data-k': kd, onclick: () => { addMeal(day, k, [{ n: t, k: kd }]); pickState.q = ''; inp.value = ''; fill(); } }, KINDS[kd])))));
+    }
+    list.replaceChildren(...out.filter(Boolean));
+  }
+  inp.addEventListener('input', () => { pickState.q = inp.value; fill(); });
+  $('mealBox').replaceChildren(h('div', { class: 'dhead' }, h('h2', null, shortDay(day) + ' ' + MEAL_NAME[k]), h('button', { type: 'button', class: 'btn small primary', onclick: () => $('dlgMeal').close() }, '완료')),
+    h('div', { class: 'dbody' }, inp, list));
+  fill();
+}
+function editItem(day, k, i) {
+  const get = () => S.meals[day] && S.meals[day][k] && S.meals[day][k][i], it = get(); if (!it) return;
+  const set = (key, v) => { const x = get(); if (v) x[key] = v; else delete x[key]; changedMeal(day); editItem(day, k, i); };
+  const opt = (on, t, fn) => h('button', { type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', onclick: fn }, t), v = itemNut(it);
+  $('mealBox').replaceChildren(h('div', { class: 'dhead' }, h('h2', null, itemName(it)), h('button', { type: 'button', class: 'btn small primary', onclick: () => $('dlgMeal').close() }, '완료')),
+    h('div', { class: 'dbody' }, h('div', { class: 'pick' },
+      h('div', null, h('h4', null, '먹은 양'), h('div', { class: 'chips' }, [.5, 1, 1.5, 2].map(q => opt((it.q || 1) === q, q === .5 ? '절반' : q + (it.r ? '인분' : '배'), () => set('q', q === 1 ? 0 : q))), isSoup(it) || it.k === 'out' ? opt(it.h, '국물 절반 남김', () => set('h', it.h ? 0 : 1)) : null)),
+      it.r ? null : h('div', null, h('h4', null, '어디서 난 음식'), h('div', { class: 'chips' }, Object.keys(KINDS).map(x => opt(it.k === x, KINDS[x], () => set('k', it.k === x ? '' : x))))),
+      h('p', { class: 'hint' }, v ? '약 ' + Math.round(v[0]) + 'kcal · 단백질 ' + Math.round(v[1]) + 'g · 나트륨 ' + Math.round(v[4]).toLocaleString('ko-KR') + 'mg (추정)' : '이 음식은 영양값이 없어 합계에서 빠집니다.'))),
+    h('div', { class: 'dfoot' }, h('button', { type: 'button', class: 'btn danger', onclick: () => { removeMeal(day, k, i); $('dlgMeal').close(); render(); } }, '기록에서 빼기'), h('span', { class: 'grow' }),
+      it.r ? h('button', { type: 'button', class: 'btn', onclick: () => { $('dlgMeal').close(); openDetail(it.r); } }, '레시피 보기') : null));
+  if (!$('dlgMeal').open) $('dlgMeal').showModal();
+}
+// 레시피 상세: 바로 오늘 먹은 것에 넣기 + 지금까지 먹은 날
+function ateBlock(id) {
+  const days = ateList(id), d = today(), k = nowMeal(), cur = (S.meals[d] || {})[k] || [], i = cur.findIndex(x => x.r === id);
+  return h('div', { class: 'done ate' }, h('button', { type: 'button', class: 'dbtn', 'aria-pressed': i >= 0 ? 'true' : 'false', onclick: () => { if (i >= 0) removeMeal(d, k, i); else addMeal(d, k, [{ r: id }]); render(); openDetail(id, true); } },
+      h('b', { 'aria-hidden': 'true' }, i >= 0 ? '✓' : '+'), '오늘 ' + MEAL_NAME[k] + (i >= 0 ? '으로 기록함' : '으로 기록')),
+    days.length ? h('span', { class: 'dv' }, '먹은 날 ' + days.length + '일 · 최근 ' + dateText(days[days.length - 1])) : null);
+}
 
 /* ---------- 상세 ---------- */
 // 원본과 추가 작성분 나누기: "[수정본·제목] 설명" 줄부터 다음 수정본 줄 전까지를 하나의 수정본으로 봄
@@ -1471,6 +1776,7 @@ function openDetail(id, keepScroll) {
         addedOf(r) ? h('div', { class: 'fact' }, h('small', null, '입력'), h('b', { class: 'num' }, dateText(addedOf(r)))) : null,
         r.pub ? h('div', { class: 'fact' }, h('small', null, isYT ? '영상 업로드' : '글 작성'), h('b', { class: 'num' }, dateText(r.pub))) : null),
       doneBlock(id),
+      ateBlock(id),
       rateBlock(id),
       noteBlock(id),
       h('div', { class: 'split' },
@@ -1863,7 +2169,7 @@ function moreDialog() {
     h('div', { class: 'dhead' }, h('h2', null, '더보기'), h('button', { type: 'button', class: 'btn small ghost', onclick: () => $('dlgMore').close() }, '닫기')),
     h('div', { class: 'dbody' }, h('div', { class: 'menu' },
       item('레시피 추가', '새 요리를 직접 적어 넣기', () => openEdit(null)),
-      item('기본 양념 설정', '늘 집에 있는 양념 ' + S.pantry.size + '개', () => { S.ui.mode = 'pantry'; renderPantry(); openSheet(true); }),
+      item('기본 양념 설정', '늘 집에 있는 양념 ' + S.pantry.size + '개', () => { if (S.ui.view === 'meal') setView('list'); S.ui.mode = 'pantry'; renderPantry(); openSheet(true); }),
       item('엑셀로 내보내기·가져오기', '전체 요리를 파일로 저장하거나 엑셀에서 불러오기', () => { xlsxHome(); $('dlgXlsx').showModal(); }),
       CAN_SYNC ? item('기기 간 동기화', getCode() ? '켜져 있음 · 코드 보기' : '꺼져 있음 · 이 기기에만 저장 중', openSync) : null),
       h('p', { class: 'hint', style: 'text-align:center' }, '냉장고 레시피북 v' + APP.version + (APP.date ? ' · ' + APP.date + ' 배포' : ''))));
@@ -1892,6 +2198,8 @@ $('xlsxFile').addEventListener('change', async e => {
 
 /* ---------- 연결 ---------- */
 $('btnAdd').addEventListener('click', () => openEdit(null));
+$('btnMeal').addEventListener('click', () => setView(S.ui.view === 'meal' ? 'list' : 'meal'));
+$('dlgMeal').addEventListener('close', () => { if (S.ui.view === 'meal') renderMeal(); });
 $('modeHave').addEventListener('click', () => { S.ui.mode = 'have'; renderPantry(); });
 $('modePantry').addEventListener('click', () => { S.ui.mode = 'pantry'; renderPantry(); });
 $('pq').addEventListener('input', e => { S.ui.pq = e.target.value; renderPantry(); });
@@ -1910,9 +2218,12 @@ $('nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]
 $('tabbar').addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   const go = b.dataset.go;
-  if (go === 'pantry') { S.ui.mode = 'have'; renderPantry(); openSheet(true); return; }
+  if (go === 'pantry') { if (S.ui.view === 'meal') setView('list'); S.ui.mode = 'have'; renderPantry(); openSheet(true); return; }
   if (go === 'more') { moreDialog(); $('dlgMore').showModal(); return; }
-  openSheet(false); S.ui.tab = go === 'fav' ? 'fav' : 'all'; renderList(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  openSheet(false);
+  if (go === 'meal') { setView('meal'); return; }
+  if (S.ui.view === 'meal') setView('list');
+  S.ui.tab = go === 'fav' ? 'fav' : 'all'; renderList(); window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 $('toastUndo').addEventListener('click', () => { const f = undo; undo = null; hideToast(); if (f) f(); });
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
