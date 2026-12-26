@@ -698,8 +698,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612260303"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"1.75","date":"2026-12-26"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612261304"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"1.76","date":"2026-12-26"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -1113,7 +1113,8 @@ function nameNear(name, w) {
 }
 function visibleRecipes(base) {
   const ui = S.ui, q = ui.q.trim().toLowerCase();
-  let list = base;
+  // 검색 중에는 '고른 재료가 들어간 요리만'을 적용하지 않음(고르지 않은 재료의 요리도 이름으로 찾게)
+  let list = q ? allRecipes().map(r => ({ r, m: match(r) })) : base;
   if (ui.tab === 'fav') list = allRecipes().filter(r => S.fav.has(r.id)).map(r => ({ r, m: match(r) }));
   if (ui.tab === 'done') list = allRecipes().filter(r => S.cooked[r.id]).map(r => ({ r, m: match(r) }));
   if (ui.tab === 'ready') list = list.filter(x => x.m.missing.length === 0);
@@ -1148,6 +1149,11 @@ function visibleRecipes(base) {
     S.nameHits = list.filter(x => rk.get(x.r.id) < 2).length;
   } else S.nameHits = 0;
   return list;
+}
+// 다른 탭·분류라면 몇 개가 나오는지(화면 상태와 S.nameHits는 그대로 둠)
+function visibleFor(patch) {
+  const keep = S.ui, hits = S.nameHits; S.ui = { ...keep, ...patch };
+  try { return visibleRecipes(baseList()); } finally { S.ui = keep; S.nameHits = hits; }
 }
 // 요리 이름에서 검색어 부분을 표시
 function markName(name) {
@@ -1205,7 +1211,9 @@ function renderList() {
   if (!S.loaded) { grid.replaceChildren(h('div', { class: 'empty' }, '레시피를 불러오는 중입니다.')); return; }
   if (!list.length) {
     const why = S.ui.tab === 'fav' ? '아직 즐겨찾기한 요리가 없습니다. 카드의 별을 눌러 추가하세요.' : S.ui.tab === 'done' ? '아직 해 본 요리가 없습니다. 요리를 열고 ‘해 본 요리로 표시’를 누르세요.' : '조건에 맞는 요리가 없습니다. 재료를 더 고르거나 검색어·분류를 바꿔 보세요.';
-    grid.replaceChildren(h('div', { class: 'empty' }, why));
+    const u = S.ui, other = u.q.trim() && (u.tab !== 'all' || u.cat || u.sg || u.done) ? visibleFor({ tab: 'all', cat: '', sg: '', done: '' }).length : 0;
+    grid.replaceChildren(h('div', { class: 'empty' }, other ? '지금 고른 탭·분류에는 없지만, 전체 요리에는 ' + other + '개가 있습니다.' : why,
+      other ? h('div', { style: 'margin-top:14px' }, h('button', { type: 'button', class: 'btn', id: 'findAll', onclick: () => { Object.assign(S.ui, { tab: 'all', cat: '', sg: '', done: '' }); for (const id of ['cat', 'sg', 'done']) $(id).value = ''; renderList(); } }, '전체에서 보기')) : null));
   } else { const before = measureCards(grid); grid.replaceChildren(...list.map(card)); playCards(grid, before); }
   const view = S.ui.tab + '|' + S.ui.cat + '|' + S.ui.sg + '|' + S.ui.done + '|' + S.ui.sort;
   lastView = view;
