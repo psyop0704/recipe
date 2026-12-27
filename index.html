@@ -2,14 +2,40 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#EEF2F6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D1117" media="(prefers-color-scheme: dark)">
+<meta name="viewport" id="vp" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" id="tc" content="#070812">
+<script>
+// 화면 모양을 그리기 전에 정함: cp = 휴대폰·아이패드 세로, nr = 좁은 화면, lt = 작은 노트북 이하, ls = 눕힌 휴대폰
+// 휴대폰은 가로로 돌려 폭이 넓어져도 늘 휴대폰 화면을 씀(예전에는 폭 900px만 보고 PC 화면으로 넘어갔음)
+(function () {
+  var D = document.documentElement, coarse = matchMedia('(pointer:coarse)'), port = matchMedia('(orientation:portrait)'), dark = matchMedia('(prefers-color-scheme:dark)');
+  window.__fit = function () {
+    var a = Math.min(screen.width, screen.height), phone = a < 600 && (coarse.matches || navigator.maxTouchPoints > 0), w = window.innerWidth;
+    if (phone && port.matches && w > a + 1) w = a;                 // 세로로 되돌렸는데 폭이 아직 가로 값이면 기기의 세로 폭을 씀
+    var c = D.classList, cp = phone || w < 900;
+    c.toggle('cp', cp); c.toggle('lt', cp || w < 1200); c.toggle('nr', w <= 640); c.toggle('ls', phone && !port.matches);
+  };
+  window.__look = function () {
+    var t = 'dark'; try { t = localStorage.getItem('fridge-theme') || 'dark'; } catch (e) {}
+    if (t === 'auto') t = dark.matches ? 'dark' : 'light';
+    D.dataset.theme = t; document.getElementById('tc').content = t === 'dark' ? '#070812' : '#F4F3FB';
+  };
+  // 아이폰은 돌린 직후 폭을 늦게 알려 주므로 몇 번 더 확인하고, 화면이 확대된 채 남으면 원래 배율로 되돌림
+  function turned() {
+    window.__fit(); [120, 350, 800].forEach(function (ms) { setTimeout(window.__fit, ms); });
+    setTimeout(function () { var v = document.getElementById('vp'), z = window.visualViewport; if (z && z.scale > 1.01) { var o = v.content; v.content = o + ', maximum-scale=1'; setTimeout(function () { v.content = o; }, 300); } }, 400);
+  }
+  addEventListener('resize', window.__fit); addEventListener('orientationchange', turned); addEventListener('pageshow', window.__fit);
+  if (port.addEventListener) { port.addEventListener('change', turned); dark.addEventListener('change', window.__look); }
+  window.__fit(); window.__look();
+})();
+</script>
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="레시피북">
 <title>냉장고 레시피북</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -19,38 +45,27 @@
    글자는 Pretendard 한 가지. 요리마다 분류 한 글자 배지(국·면·밥…)와 재료 일치 고리가 그림 역할을 함.
    배치: 넓은 화면 = 왼쪽 냉장고(재료) 패널 + 오른쪽 요리 목록. 좁은 화면 = 위에 재료 선반, 아래 목록, 맨 아래 탭 막대. */
 :root{
-  --bg:#EEF2F6; --surface:#FFFFFF; --sunken:#F3F6F9; --raise:#FFFFFF;
-  --ink:#14181F; --sub:#4A5362; --muted:#7A8494; --line:#E1E6EC;
-  --accent:#1F5EFF; --accent-ink:#FFFFFF; --accent-soft:#E6EDFF;
+  --bg:#F4F3FB; --surface:#FFFFFF; --sunken:#F3F2FA; --raise:#FFFFFF; --rail:#FFFFFF; --edge:#E4E1F3; --track:#E9E6F6;
+  --ink:#17142B; --sub:#4C4868; --muted:#716D8E; --line:#E4E1F1;
+  --accent:#6440E0; --accent-ink:#FFFFFF; --accent-soft:#EEEAFE;
   --ok:#0B9B6B; --ok-soft:#DDF5EC;
   --mod:#A14A00; --mod-soft:#FFF1DC; --mod-line:#F2C58A;
   --lack:#B4540A; --lack-soft:#FFF1DF;
   --star:#F5A300; --danger:#D43A2F;
-  --cta:#14181F; --cta-ink:#FFFFFF;
+  --cta:#6C47EE; --cta-ink:#FFFFFF; --cta-soft:#ECE7FF; --grad:linear-gradient(135deg,#7F55F2,#5A48E4); --glow1:rgba(150,120,255,.20); --glow2:rgba(255,150,190,.12);
   --font:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
   --r-lg:22px; --r:16px; --r-sm:12px; --gut:28px;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0D1117; --surface:#161B23; --sunken:#11161D; --raise:#1E2530;
-    --ink:#EEF1F5; --sub:#B4BCC8; --muted:#8792A2; --line:#262E3A;
-    --accent:#6E9BFF; --accent-ink:#081127; --accent-soft:#1A2744;
-    --ok:#3DD6A0; --ok-soft:#12332A; --mod:#FFB869; --mod-soft:#2E2210; --mod-line:#6B4A1C;
-    --lack:#FFB357; --lack-soft:#3A2A14;
-    --star:#FFC53D; --danger:#FF7B72;
-    --cta:#EEF1F5; --cta-ink:#0D1117;
-    color-scheme:dark;
-  }
-}
 :root[data-theme="dark"]{
-  --bg:#0D1117; --surface:#161B23; --sunken:#11161D; --raise:#1E2530;
-  --ink:#EEF1F5; --sub:#B4BCC8; --muted:#8792A2; --line:#262E3A;
-  --accent:#6E9BFF; --accent-ink:#081127; --accent-soft:#1A2744;
-  --ok:#3DD6A0; --ok-soft:#12332A; --mod:#FFB869; --mod-soft:#2E2210; --mod-line:#6B4A1C;
-  --lack:#FFB357; --lack-soft:#3A2A14;
-  --star:#FFC53D; --danger:#FF7B72;
-  --cta:#EEF1F5; --cta-ink:#0D1117;
+  --bg:#070812; --surface:#111322; --sunken:#181B2E; --raise:#23273F; --rail:#0B0D1A;
+  --ink:#F1F1F8; --sub:#BEC0D6; --muted:#8C8FAB; --line:#272B45; --edge:#24273F; --track:#262A44;
+  --accent:#A78BFA; --accent-ink:#160B33; --accent-soft:#1D1938;
+  --ok:#34D399; --ok-soft:#0F2F2B; --mod:#FFB869; --mod-soft:#2A1F16; --mod-line:#6B4A1C;
+  --lack:#FFB357; --lack-soft:#2E2318;
+  --star:#FFC53D; --danger:#FF7B8A;
+  --cta:#7450F0; --cta-ink:#FFFFFF; --cta-soft:#221C48; --grad:linear-gradient(135deg,#8A5BF6,#5B4DEB);
+  --glow1:rgba(112,72,214,.30); --glow2:rgba(70,44,150,.26);
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -385,59 +400,53 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
 .group[data-g="면·밥·빵"]{--gc:#D9950A} .group[data-g="계란·두부·유제품"]{--gc:#E0A21A} .group[data-g="양념·소스"]{--gc:#9A6B2F}
 
 /* 노트북·아이패드 가로 */
-@media (max-width:1199px){
-  :root{--gut:20px}
-  .cols{grid-template-columns:316px minmax(0,1fr);gap:16px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-  .head h2{font-size:25px}
-  .sync span{display:none}
-  .sync{padding:10px}
-}
+html.lt{--gut:20px}
+html.lt .cols{grid-template-columns:316px minmax(0,1fr);gap:16px}
+html.lt .grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+html.lt .head h2{font-size:25px}
+html.lt .sync span{display:none}
+html.lt .sync{padding:10px}
 /* 아이패드 세로·휴대폰: 1단. 위에 재료 선반, 전체 재료는 아래에서 올라오는 시트, 맨 아래 탭 막대 */
-@media (max-width:899px){
-  body{padding-bottom:84px}
-  .cols{grid-template-columns:minmax(0,1fr)}
-  .hd{display:none}
-  .fridge{display:flex;flex-direction:column;gap:12px;background:var(--surface);border-radius:var(--r-lg);padding:18px 0 16px}
-  .fridge>.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 18px}
-  .fridge h2{font-size:20px;font-weight:800;letter-spacing:-.03em}
-  .fridge .sub{font-size:13px;color:var(--muted);padding:0 18px;margin:-6px 0 0}
-  .shelf{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px}
-  .pantry{position:fixed;left:0;right:0;bottom:0;top:8%;max-height:none;border-radius:26px 26px 0 0;z-index:50;transform:translateY(105%);visibility:hidden;box-shadow:0 -14px 50px rgba(5,12,28,.3)}
-  .pantry.open{transform:none;visibility:visible}
-  .scrim{display:block;position:fixed;inset:0;background:rgba(8,12,20,.5);z-index:45;opacity:0;pointer-events:none;border:0;padding:0}
-  .scrim.open{opacity:1;pointer-events:auto}
-  .pclose{display:inline-flex}
-  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
-  .tabbar button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 4px;font-size:11.5px;font-weight:600;color:var(--muted);border-radius:12px}
-  .tabbar button svg.ic{width:23px;height:23px}
-  .tabbar button[aria-pressed="true"]{color:var(--ink)}
-  .tabbar button:active{transform:scale(.94)}
-  .toast{bottom:92px}
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .head h2{font-size:24px}
-  .head p{display:none}
-}
-@media (max-width:640px){
-  :root{--gut:16px;--r-lg:20px}
-  .grid{grid-template-columns:minmax(0,1fr)}
-  .nav{gap:5px}
-  .nav button{padding:10px 8px 9px;font-size:11px;border-radius:13px;letter-spacing:-.02em}
-  .nav button b{font-size:19px}
-  .nav button i{display:block;margin-left:0}
-  .card h3{font-size:15.5px}
-  .tools select.field{flex:1 1 110px}
-  .split{grid-template-columns:minmax(0,1fr)}
-  form .two{grid-template-columns:1fr}
-  dialog:not(.narrow){width:100%;height:100%;max-height:none;border-radius:0;margin:0}
-  dialog.narrow.sheet{width:100%;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:86%}
-  .dhead,.dbody,.dfoot{padding-left:18px;padding-right:18px}
-  .head h2{font-size:22px}
-  .mtop h2{font-size:21px}
-  .days{gap:4px}
-  .mcard{padding:14px 16px}
-  .gauge{gap:10px}
-}
+html.cp body{padding-bottom:84px}
+html.cp .cols{grid-template-columns:minmax(0,1fr)}
+html.cp .hd{display:none}
+html.cp .fridge{display:flex;flex-direction:column;gap:12px;background:var(--surface);border-radius:var(--r-lg);padding:18px 0 16px}
+html.cp .fridge>.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 18px}
+html.cp .fridge h2{font-size:20px;font-weight:800;letter-spacing:-.03em}
+html.cp .fridge .sub{font-size:13px;color:var(--muted);padding:0 18px;margin:-6px 0 0}
+html.cp .shelf{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px}
+html.cp .pantry{position:fixed;left:0;right:0;bottom:0;top:8%;max-height:none;border-radius:26px 26px 0 0;z-index:50;transform:translateY(105%);visibility:hidden;box-shadow:0 -14px 50px rgba(5,12,28,.3)}
+html.cp .pantry.open{transform:none;visibility:visible}
+html.cp .scrim{display:block;position:fixed;inset:0;background:rgba(8,12,20,.5);z-index:45;opacity:0;pointer-events:none;border:0;padding:0}
+html.cp .scrim.open{opacity:1;pointer-events:auto}
+html.cp .pclose{display:inline-flex}
+html.cp .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+html.cp .tabbar button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px 4px;font-size:11.5px;font-weight:600;color:var(--muted);border-radius:12px}
+html.cp .tabbar button svg.ic{width:23px;height:23px}
+html.cp .tabbar button[aria-pressed="true"]{color:var(--ink)}
+html.cp .tabbar button:active{transform:scale(.94)}
+html.cp .toast{bottom:92px}
+html.cp .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.cp .head h2{font-size:24px}
+html.cp .head p{display:none}
+html.nr{--gut:16px;--r-lg:20px}
+html.nr .grid{grid-template-columns:minmax(0,1fr)}
+html.nr .nav{gap:5px}
+html.nr .nav button{padding:10px 8px 9px;font-size:11px;border-radius:13px;letter-spacing:-.02em}
+html.nr .nav button b{font-size:19px}
+html.nr .nav button i{display:block;margin-left:0}
+html.nr .card h3{font-size:15.5px}
+html.nr .tools select.field{flex:1 1 110px}
+html.nr .split{grid-template-columns:minmax(0,1fr)}
+html.nr form .two{grid-template-columns:1fr}
+html.nr dialog:not(.narrow){width:100%;height:100%;max-height:none;border-radius:0;margin:0}
+html.nr dialog.narrow.sheet{width:100%;margin:auto 0 0;border-radius:26px 26px 0 0;max-height:86%}
+html.nr .dhead,html.nr .dbody,html.nr .dfoot{padding-left:18px;padding-right:18px}
+html.nr .head h2{font-size:22px}
+html.nr .mtop h2{font-size:21px}
+html.nr .days{gap:4px}
+html.nr .mcard{padding:14px 16px}
+html.nr .gauge{gap:10px}
 @media (pointer:coarse){
   .chip{padding:10px 14px;font-size:15px}
   .tags{gap:8px;font-size:14px}
@@ -469,17 +478,140 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
   .pantry{transition:transform .32s cubic-bezier(.2,.9,.2,1),visibility .32s}
   .scrim{transition:opacity .2s ease}
 }
+
+/* ===== v3: 밤하늘 남색 바탕 + 보라 강조, 얇은 테두리 카드, 왼쪽 메뉴, 홈 대시보드 ===== */
+html{background:var(--bg);overflow-x:clip}
+body{position:relative;background:transparent;min-height:100vh;overflow-x:clip}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(58% 46% at 100% 34%,var(--glow1),transparent 70%),radial-gradient(52% 44% at 0% 100%,var(--glow2),transparent 72%),var(--bg)}
+.mcard,.card,.pantry,.empty,.nav button::before,.days button,.fridge,.scard{border:1px solid var(--edge)}
+.nav button::before{box-sizing:border-box}
+.card:hover{box-shadow:none;border-color:color-mix(in srgb,var(--accent) 55%,var(--edge))}
+.badge{color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--bc) 86%,#fff),color-mix(in srgb,var(--bc) 84%,#000))}
+.btn.primary{background:var(--grad);border-color:transparent;color:#fff}
+.nav .pill,.meal .seg button[aria-pressed="true"],.days button[aria-pressed="true"],.nav button[aria-pressed="true"]::before,.steps li::before{background:var(--grad)}
+.meal .seg{border:1px solid var(--edge)}
+.nav.pilled button[aria-pressed="true"]::before{background:var(--surface)}
+.chip[aria-pressed="true"]{background:var(--cta);color:#fff}
+.field,.tools select.field,.search .field{border-color:var(--edge)}
+.toast{background:var(--raise);color:var(--ink);border:1px solid var(--line)}
+.toast button{background:var(--grad);color:#fff}
+dialog{border:1px solid var(--edge)}
+.fact,.xbox{border:1px solid var(--edge)}
+.fridge h2{font-size:18px}
+.link:hover{text-decoration-thickness:2px}
+/* 왼쪽 메뉴(PC·아이패드 가로) */
+html:not(.cp) body{padding-left:226px}
+html:not(.cp) .top{position:fixed;inset:0 auto 0 0;width:226px;background:var(--rail);border-right:1px solid var(--edge);backdrop-filter:none;-webkit-backdrop-filter:none;overflow-y:auto}
+html:not(.cp) .top .in{flex-direction:column;align-items:stretch;min-height:100%;padding:26px 14px 16px;gap:22px;max-width:none}
+html:not(.cp) .brand{flex:none;flex-direction:column;gap:3px;padding:0 10px}
+html:not(.cp) .brand h1{font-size:20px}
+html:not(.cp) .acts{flex-direction:column;align-items:stretch;gap:4px;flex:1}
+html:not(.cp) .acts .btn{justify-content:flex-start;gap:12px;padding:11px 12px;font-size:14.5px;font-weight:600;color:var(--sub)}
+html:not(.cp) .acts .btn.quiet:hover{background:var(--sunken);color:var(--ink)}
+html:not(.cp) .acts .btn.on{background:var(--cta-soft);color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--cta) 45%,transparent)}
+html:not(.cp) .acts .btn.on svg{color:var(--accent)}
+html:not(.cp) #btnAdd{color:#fff;justify-content:center;margin:0 0 12px;order:-1}
+html:not(.cp) .acts .gap{flex:1;min-height:12px}
+html:not(.cp) .sync{padding:10px 12px;gap:12px}
+html:not(.cp) .sync i{margin:0 5px}
+html:not(.cp) .page{padding-top:26px}
+html:not(.cp) .pantry{top:22px;max-height:calc(100vh - 44px)}
+html.lt:not(.cp) body{padding-left:76px}
+html.lt:not(.cp) .top{width:76px}
+html.lt:not(.cp) .top .in{padding:20px 12px}
+html.lt:not(.cp) .brand,html.lt:not(.cp) .acts .btn span{display:none}
+html.lt:not(.cp) .acts .btn{justify-content:center;padding:14px 0}
+html.lt:not(.cp) .sync{justify-content:center;padding:14px 0}
+html.cp .acts .gap{display:none}
+/* 휴대폰 머리글·아래 메뉴 */
+html.cp .top{background:color-mix(in srgb,var(--bg) 80%,transparent);padding-top:env(safe-area-inset-top,0px)}
+html.cp .tabbar{background:color-mix(in srgb,var(--rail) 90%,transparent);border-top-color:var(--edge)}
+html.cp .tabbar button[aria-pressed="true"]{color:var(--accent)}
+html.cp .tabbar button[aria-pressed="true"] svg{color:#fff;background:var(--grad);border-radius:9px;padding:3px;width:27px;height:27px;margin:-2px 0}
+html.cp.nr dialog:not(.narrow) .dhead{padding-top:max(18px,env(safe-area-inset-top,0px))}
+/* 휴대폰을 가로로 눕혔을 때: 휴대폰 화면 그대로, 위아래 막대만 얇게 */
+html.cp.ls{--gut:max(18px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+html.cp.ls body{padding-bottom:58px}
+html.cp.ls .top{position:static}
+html.cp.ls .tabbar{padding:3px var(--gut) calc(3px + env(safe-area-inset-bottom,0px))}
+html.cp.ls .tabbar button{flex-direction:row;justify-content:center;gap:7px;padding:7px 4px;font-size:12.5px}
+html.cp.ls .toast{bottom:64px}
+html.cp.ls dialog{max-height:calc(100% - 12px)}
+html.cp.ls .dhead{padding-top:12px;padding-bottom:8px}html.cp.ls .dfoot{padding-top:8px;padding-bottom:8px}
+/* 식단·냉장고: 넓으면 카드를 두 줄로 */
+.page:not([data-view="list"]) .cols{display:none}
+.meal,.home{max-width:1180px}
+html:not(.nr) .meal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+html:not(.nr) .meal>*{grid-column:1/-1}
+html:not(.nr) .meal>[data-meal],html:not(.nr) .meal>.half{grid-column:auto}
+.mcard[data-meal]{position:relative;overflow:hidden}
+.mcard[data-meal]::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--mc)}
+[data-meal="b"]{--mc:#8B5CF6} [data-meal="l"]{--mc:#3B82F6} [data-meal="d"]{--mc:#F59E0B} [data-meal="s"]{--mc:#10B981}
+/* 홈 */
+.home{display:flex;flex-direction:column;gap:14px;width:100%;margin:0 auto}
+.hero{position:relative;border-radius:var(--r-lg);overflow:hidden;min-height:176px;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:22px 24px;border:1px solid var(--edge);background:#15102E;isolation:isolate}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero h2{font-size:28px;font-weight:800;letter-spacing:-.035em;line-height:1.2}
+.hero p{margin:5px 0 0;font-size:14.5px;color:#DAD5F2;text-wrap:pretty}
+.hero time{font-size:46px;font-weight:300;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.scard{background:var(--surface);border-radius:var(--r-lg);padding:15px 16px;text-align:left;display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 12px;align-items:center}
+.scard:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--edge))}
+.scard:active{transform:scale(.98)}
+.tile{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,color-mix(in srgb,var(--tc) 84%,#fff),color-mix(in srgb,var(--tc) 86%,#000))}
+.scard small{font-size:12.5px;font-weight:600;color:var(--sub);line-height:1.3}
+.scard b{display:block;font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.15;font-variant-numeric:tabular-nums}
+.scard b i{font-style:normal;font-size:13px;font-weight:600;color:var(--muted);margin-left:2px}
+.scard em{grid-column:1/-1;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:8px}
+.bar{display:block;grid-column:1/-1;height:6px;border-radius:3px;background:var(--track);overflow:hidden;margin-top:10px}
+.bar u{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--tc) 80%,#000),var(--tc))}
+.hgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:start}
+.hgrid>*{grid-column:span 6}
+.mcard .mh .btn{margin-left:auto}
+.sch{display:flex;flex-direction:column;gap:8px}
+.sch>div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--sunken);border-radius:12px;padding:10px 12px 10px 14px;position:relative;overflow:hidden}
+.sch>div::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--mc)}
+.sch em{font-style:normal;font-weight:700;font-size:13.5px;color:var(--sub)}
+.sch button.t{border:0;background:none;padding:0;text-align:left;font-size:14.5px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.sch small{display:block;font-size:12.5px;font-weight:600;color:var(--muted)} .sch small[data-a="same"]{color:var(--ok)} .sch small[data-a="part"],.sch small[data-a="diff"],.sch small[data-a="out"]{color:var(--lack)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.cal span{font-size:12px;font-weight:600;color:var(--muted);padding:4px 0}
+.cal button{border:0;background:none;border-radius:12px;min-height:42px;padding:5px 0 4px;font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;gap:3px;justify-content:center}
+.cal button:hover{background:var(--sunken)}
+.cal button.o{color:var(--muted);opacity:.55}
+.cal button.now{background:var(--grad);color:#fff}
+.cal button i{width:6px;height:6px;border-radius:50%;background:transparent}
+.cal button.pl i{box-shadow:inset 0 0 0 1.5px var(--muted)} .cal button.lg i{background:var(--ok)} .cal button.now.lg i{background:#fff} .cal button.now.pl i{box-shadow:inset 0 0 0 1.5px #fff}
+.lgd{display:flex;gap:14px;font-size:12.5px;color:var(--muted)} .lgd i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px} .lgd i.p{background:none;box-shadow:inset 0 0 0 1.5px var(--muted)}
+.rl2 li{gap:12px} .rl2 .badge{width:40px;height:40px;font-size:17px;border-radius:12px;flex:none}
+.lt .stats{gap:10px}
+.lt .hero h2{font-size:25px}
+.nr .hero{min-height:158px;padding:18px}
+.nr .hero h2{font-size:23px} .nr .hero time{font-size:34px} .nr .hero p{font-size:13.5px}
+.nr .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nr .scard{padding:13px 14px;grid-template-columns:36px minmax(0,1fr);gap:2px 10px} .nr .tile{width:36px;height:36px} .nr .scard b{font-size:21px}
+.nr .hgrid>*{grid-column:1/-1}
+html.cp.ls .hero{min-height:120px;padding:16px 18px}
+.tools .search{flex:1 1 100%}
+.tools select.field,html.nr .tools select.field{flex:1 1 130px;min-width:0}
+html.nr .nav button i{display:none}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
   <div class="brand"><h1>냉장고 레시피북</h1><p id="brandCount"></p></div>
   <div class="acts">
+    <button class="btn quiet hd" id="btnHome" type="button" title="홈"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2L12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg><span>홈</span></button>
+    <button class="btn quiet hd" id="btnList" type="button" title="요리"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7.5c0-1.6 1.5-1.6 1.5-3.2M13.5 7.5c0-1.6 1.5-1.6 1.5-3.2"/></svg><span>요리</span></button>
+    <button class="btn quiet hd" id="btnStock" type="button" title="냉장고"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9.5 6.5v1.5M9.5 13v3"/></svg><span>냉장고</span></button>
+    <button class="btn quiet hd" id="btnMeal" type="button" title="식단"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg><span>식단</span></button>
+    <button class="btn quiet hd" id="btnFav" type="button" title="즐겨찾기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg><span>즐겨찾기</span></button>
+    <button class="btn quiet hd" id="btnGuide" type="button" title="양념 공식"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6M10 3.5v3.2L7.5 10v8a2.5 2.5 0 0 0 2.5 2.5h4a2.5 2.5 0 0 0 2.5-2.5v-8L14 6.7V3.5M7.5 13h9"/></svg><span>양념 공식</span></button>
+    <button class="btn quiet hd" id="btnXlsx" type="button" title="엑셀"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/></svg><span>엑셀</span></button>
+    <button class="btn quiet hd" id="btnSync" type="button" hidden title="동기화"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg><span>동기화</span></button>
+    <span class="gap"></span>
+    <button class="btn quiet hd" id="btnTheme" type="button" title="화면 색"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z"/></svg><span>화면 색</span></button>
     <button class="sync" id="sync" data-s="local" type="button"><i></i><span id="syncText" role="status">불러오는 중</span></button>
-    <button class="btn quiet hd" id="btnMeal" type="button" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg><span id="btnMealT">식단</span></button>
-    <button class="btn quiet hd" id="btnGuide" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6M10 3.5v3.2L7.5 10v8a2.5 2.5 0 0 0 2.5 2.5h4a2.5 2.5 0 0 0 2.5-2.5v-8L14 6.7V3.5M7.5 13h9"/></svg>양념 공식</button>
-    <button class="btn quiet hd" id="btnXlsx" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/></svg>엑셀</button>
-    <button class="btn quiet hd" id="btnSync" type="button" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>동기화</button>
     <button class="btn primary" id="btnAdd" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="hd">레시피 추가</span></button>
   </div>
 </div></header>
@@ -491,13 +623,14 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
     <button class="btn small ghost" id="syncNoteX" type="button">닫기</button>
   </div>
 
+  <section class="home" id="home" aria-label="홈" hidden></section>
   <section class="meal" id="meal" aria-label="식단" hidden></section>
 
   <div class="cols">
     <aside class="pantry" id="pantry" aria-label="냉장고 재료">
       <div class="phead">
         <div class="row">
-          <h2>냉장고</h2>
+          <h2>재료로 찾기</h2>
           <button class="btn small primary pclose" id="pClose" type="button">완료</button>
         </div>
         <div class="seg" role="group" aria-label="재료 구분">
@@ -512,7 +645,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
 
     <main class="main">
       <section class="fridge" aria-label="냉장고에 있는 재료">
-        <div class="row"><h2>냉장고</h2><button class="btn small" id="dockBtn" type="button">재료 전체 보기</button></div>
+        <div class="row"><h2>재료로 찾기</h2><button class="btn small" id="dockBtn" type="button">재료 전체 보기</button></div>
         <p class="sub" id="fridgeSub"></p>
         <div class="shelf" id="shelf" aria-label="자주 쓰는 재료"></div>
       </section>
@@ -552,10 +685,10 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
 
 <button class="scrim" id="scrim" type="button" aria-label="냉장고 닫기" tabindex="-1"></button>
 <nav class="tabbar" id="tabbar" aria-label="메뉴">
-  <button type="button" data-go="list" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7.5c0-1.6 1.5-1.6 1.5-3.2M13.5 7.5c0-1.6 1.5-1.6 1.5-3.2"/></svg>요리</button>
-  <button type="button" data-go="pantry" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9.5 6.5v1.5M9.5 13v3"/></svg>냉장고</button>
+  <button type="button" data-go="home" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2L12 4.5l8 6.7V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg>홈</button>
+  <button type="button" data-go="list" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7.5c0-1.6 1.5-1.6 1.5-3.2M13.5 7.5c0-1.6 1.5-1.6 1.5-3.2"/></svg>요리</button>
+  <button type="button" data-go="stock" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9.5 6.5v1.5M9.5 13v3"/></svg>냉장고</button>
   <button type="button" data-go="meal" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg>식단</button>
-  <button type="button" data-go="fav" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.8l5.9-.8z"/></svg>즐겨찾기</button>
   <button type="button" data-go="more" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>더보기</button>
 </nav>
 
@@ -673,7 +806,7 @@ const S = {
   meals: {},                   // 날짜(YYYY-MM-DD) → 그날 먹은 것 {b:[],l:[],d:[],s:[]}
   stock: {},                   // 집에 있는 반찬·산 재료(자세한 모양은 '집에 있는 것' 부분)
   fav: new Set(), del: new Set(), have: new Set(), pantry: new Set(DEFAULT_PANTRY),
-  ui: { q: '', cat: '', sg: '', done: '', tab: 'all', onlyUsing: true, sort: 'match', mode: 'have', pq: '', view: 'list', day: '', mseg: 'day' }
+  ui: { q: '', cat: '', sg: '', done: '', tab: 'all', onlyUsing: true, sort: 'match', mode: 'have', pq: '', view: 'home', cal: '', day: '', mseg: 'day' }
 };
 
 /* ---------- 작은 도구 ---------- */
@@ -803,8 +936,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612280203"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"2.10","date":"2026-12-28"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612280230"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"3.00","date":"2026-12-28"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -1211,7 +1344,7 @@ function renderPantry() {
   placePill(document.querySelector('#pantry .seg'));
   const body = $('pbody'), keep = body.scrollTop; body.replaceChildren();
   body.append(h('p', { class: 'pnote' }, mode === 'have'
-    ? '냉장고에 있는 재료를 누르면 요리 목록이 바로 바뀝니다. 숫자는 그 재료가 들어가는 요리 수입니다.'
+    ? '집에 있는 재료를 누르면 요리 목록이 바로 바뀝니다. 숫자는 그 재료가 들어가는 요리 수입니다.'
     : '늘 집에 있는 양념을 켜 두면 부족한 재료 계산에서 빠집니다.'));
   const groups = {};
   for (const t of new Set([...Object.keys(TAG_CAT), ...Object.keys(counts)])) {
@@ -1365,10 +1498,10 @@ function renderList() {
     ? '전체 ' + all.length + '개 중 ' + nDoneAll + '개를 해 봤습니다(' + doneRate + '%). 이번 달 ' + nDoneMonth + '개.' + (nDoneAll ? '' : ' 요리 상세 화면에서 ‘해 본 요리로 표시’를 누르면 여기에 모입니다.')
     : S.have.size
     ? '고른 재료 ' + S.have.size + '개와 기본 양념으로 ' + nReady + '개는 바로 만들 수 있고, ' + nNear + '개는 재료 1~2개만 더 있으면 됩니다.'
-    : '냉장고에 있는 재료를 고르면 만들 수 있는 요리부터 보여 줍니다.';
+    : '집에 있는 재료를 고르면 만들 수 있는 요리부터 보여 줍니다.';
   for (const b of document.querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', b.dataset.tab === S.ui.tab);
   placePill($('nav'));
-  for (const b of $('tabbar').querySelectorAll('[data-go]')) b.setAttribute('aria-pressed', b.dataset.go === (S.ui.view === 'meal' ? 'meal' : S.ui.tab === 'fav' ? 'fav' : 'list'));
+  markNav();
   const nHidden = S.ui.tab === 'all' && !S.ui.q.trim() && !S.ui.cat && !S.ui.sg && !S.ui.done ? all.length - base.length : 0;
   $('summary').replaceChildren(...[h('b', { class: 'num' }, list.length), '개 표시 · 전체 ', h('b', { class: 'num' }, all.length), '개',
     S.ui.q.trim() && list.length ? ' · 이름에 들어간 요리 ' + S.nameHits + '개를 앞에 보여 줌' : '',
@@ -1396,7 +1529,7 @@ function renderList() {
   dsel.value = S.ui.done;
   $('onlyWrap').hidden = S.have.size === 0 || S.ui.tab === 'fav' || S.ui.tab === 'done';
 }
-function render() { renderPantry(); renderList(); if (S.ui.view === 'meal') renderMeal(); }
+function render() { renderPantry(); renderList(); if (S.ui.view === 'meal' || S.ui.view === 'stock') renderMeal(); else if (S.ui.view === 'home') renderDash(); }
 
 /* ---------- 움직임(v1.40) ----------
    기기에서 '동작 줄이기'를 켜 두면 모두 건너뜀. 화면 상태는 움직임과 상관없이 바로 바뀌고, 움직임은 보이는 모양만 이어 줌 */
@@ -1586,13 +1719,6 @@ function removeMeal(day, k, i) {
   if (x && x.c && S.cooked[x.r] === day && !ateList(x.r).length) setCooked(x.r, '');     // 기록하면서 자동으로 붙은 표시만 되돌림
   return x;
 }
-function setView(v) {
-  S.ui.view = v; const on = v === 'meal';
-  $('page').dataset.view = v; $('meal').hidden = !on;
-  $('btnMeal').setAttribute('aria-pressed', on); $('btnMealT').textContent = on ? '요리 목록' : '식단';
-  if (on) { S.ui.day = S.ui.day || today(); renderMeal(); }
-  renderList(); window.scrollTo({ top: 0 });
-}
 function goDay(d) { S.ui.day = d; renderMeal(); }
 function mealRow(it, day, k, i) {                        // i가 있으면 먹은 기록, 없으면 짜 둔 식단
   const logged = i != null, v = itemNut(it), nth = logged && it.r ? nthMeal(it.r, day, k) : 0;
@@ -1628,13 +1754,13 @@ function nutCard(title, x, note) {
     h('p', { class: 'hint' }, '탄수화물 ' + pc(2) + '% · 단백질 ' + pc(1) + '% · 지방 ' + pc(3) + '% · 식이섬유 ' + Math.round(x.t[5]) + 'g' + (x.miss ? '. 영양값이 없는 음식 ' + x.miss + '개는 합계에서 빠짐' : '') + (note ? '. ' + note : '')));
 }
 function renderMeal() {
-  const day = S.ui.day || today(), mon = weekOf(day), now = today(), home = S.ui.mseg === 'home', w = planWeek(day), box = $('meal');
+  const day = S.ui.day || today(), mon = weekOf(day), now = today(), home = S.ui.view === 'stock', w = planWeek(day), box = $('meal');
   const seg = (v, t) => h('button', { type: 'button', 'aria-pressed': S.ui.mseg === v ? 'true' : 'false', onclick: () => { S.ui.mseg = v; renderMeal(); } }, t);
-  const parts = [home ? h('div', { class: 'mtop' }, h('h2', null, '집에 있는 것')) : h('div', { class: 'mtop' }, h('h2', null, shortDay(mon) + ' ~ ' + shortDay(addDay(mon, 6))),
+  const parts = [home ? h('div', { class: 'mtop' }, h('h2', null, '냉장고'), h('button', { type: 'button', class: 'btn small', onclick: () => { S.ui.mode = 'have'; S.ui.tab = 'all'; setView('list'); if (document.documentElement.classList.contains('cp')) openSheet(true); } }, '재료로 요리 찾기')) : h('div', { class: 'mtop' }, h('h2', null, shortDay(mon) + ' ~ ' + shortDay(addDay(mon, 6))),
       h('button', { type: 'button', class: 'btn icon', 'aria-label': '지난주', onclick: () => goDay(addDay(day, -7)) }, '‹'),
       h('button', { type: 'button', class: 'btn small', onclick: () => goDay(now) }, '오늘'),
       h('button', { type: 'button', class: 'btn icon', 'aria-label': '다음 주', onclick: () => goDay(addDay(day, 7)) }, '›')),
-    h('div', { class: 'seg', role: 'group', 'aria-label': '식단 보기' }, seg('day', '하루'), seg('week', '한 주'), seg('home', '집에 있는 것'))];
+    home ? null : h('div', { class: 'seg', role: 'group', 'aria-label': '식단 보기' }, seg('day', '하루'), seg('week', '한 주'))];
   if (home) parts.push(...renderHome());
   else if (S.ui.mseg === 'day') {
     const o = hasLog(day) ? S.meals[day] : null, pd = planDay(day), x = sumDay(o || pd);
@@ -1938,10 +2064,10 @@ function renderHome() {
   dT.value = S.ui.dT || ''; iT.value = S.ui.iT || ''; dT.addEventListener('input', () => { S.ui.dT = dT.value; }); iT.addEventListener('input', () => { S.ui.iT = iT.value; });
   const cats = [...CAT_ORDER, ''], grp = new Map(); for (const x of ings) { const c = TAG_CAT[x.tag] || '기타'; if (!grp.has(c)) grp.set(c, []); grp.get(c).push(x); }
   return [
-    h('section', { class: 'mcard', id: 'dishCard' }, h('div', { class: 'mh' }, h('h3', null, '집에 있는 반찬'), h('span', { class: 'st' }, dishes.length ? dishes.length + '가지 · 오래된 것부터 · 누르면 고침' : '')),
+    h('section', { class: 'mcard half', id: 'dishCard' }, h('div', { class: 'mh' }, h('h3', null, '집에 있는 반찬'), h('span', { class: 'st' }, dishes.length ? dishes.length + '가지 · 오래된 것부터 · 누르면 고침' : '')),
       dishes.length ? h('ul', { class: 'mlist hm' }, dishes.map(x => h('li', null, h('button', { type: 'button', class: 'mi', onclick: () => editDish(x.id) }, h('b', null, itemName(x)), x.k && x.k !== 'home' ? h('span', { class: 'kd', 'data-k': x.k }, KINDS[x.k]) : null, h('small', null, [daysIn(x.day) + '일째', x.m].filter(Boolean).join(' · '))), levels(x.id, x)))) : h('p', { class: 'hint' }, '아직 적어 둔 반찬이 없음. 김치부터 적어 보기'),
       dT, h('div', { class: 'chips' }, [['', '집에서 만듦'], ['buy', '구입'], ['kin', '친척집']].map(([k, t]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': dishKind === k ? 'true' : 'false', onclick: () => { dishKind = k; renderMeal(); } }, t)), h('button', { type: 'button', class: 'btn small primary', id: 'dishAdd', onclick: () => { const v = dT.value; if (!v.trim()) { dT.focus(); return; } S.ui.dT = ''; addDishes(v, dishKind); render(); } }, '반찬 넣기'))),
-    h('section', { class: 'mcard', id: 'ingCard' }, h('div', { class: 'mh' }, h('h3', null, '산 재료'), h('span', { class: 'st' }, ings.length ? ings.length + '가지 · 누르면 고침' : '')),
+    h('section', { class: 'mcard half', id: 'ingCard' }, h('div', { class: 'mh' }, h('h3', null, '산 재료'), h('span', { class: 'st' }, ings.length ? ings.length + '가지 · 누르면 고침' : '')),
       ings.length ? cats.filter(c => grp.has(c)).map(c => [h('div', { class: 'sub2' }, c), h('ul', { class: 'mlist hm' }, grp.get(c).map(x => h('li', null, h('button', { type: 'button', class: 'mi', onclick: () => editIng(x.id) }, h('b', null, x.n), h('small', null, daysIn(x.day) + '일째' + (x.q != null && x.q < x.q0 ? ' · ' + qText(x.q0, x.u) + ' 중' : '') + (x.tag ? '' : ' · 레시피와 연결 안 됨'))), x.q != null ? h('span', { class: 'qt' }, qText(x.q, x.u)) : levels(x.id, x))))]) : h('p', { class: 'hint' }, '산 재료를 적으면 요리할 때마다 쓴 만큼 빠지고 남은 양이 보임'),
       iT, h('div', { class: 'chips' }, h('button', { type: 'button', class: 'btn small primary', id: 'ingAdd', onclick: () => { const v = iT.value; if (!v.trim()) { iT.focus(); return; } S.ui.iT = ''; addIngs(v); render(); } }, '재료 넣기'))),
     ide.length ? h('section', { class: 'mcard', id: 'ideaCard' }, h('h3', null, '이 재료로 만들 요리'), h('p', { class: 'hint' }, '고기·생선과 먼저 산 재료를 쓰고, 더 살 것이 적은 순서'), h('ul', { class: 'mlist' }, ide.map(({ r, use, miss }) => h('li', null, h('button', { type: 'button', class: 'mi rc', onclick: () => openDetail(r.id) }, h('b', null, shortName(r.name)), h('small', null, '쓰는 재료: ' + use.map(x => x.n).join(', ')), h('small', { class: miss.length ? 'buy' : 'ok' }, miss.length ? '더 살 것: ' + miss.map(reqLabel).join(', ') : '더 살 것 없음')), h('button', { type: 'button', class: 'btn small', onclick: () => openPlace(r.id) }, '식단에'))))) : null,
@@ -1967,9 +2093,13 @@ function adhere(day, k) {
   const n = plan.filter(p => log.some(x => sameFood(p, x))).length;
   return n === plan.length ? 'same' : n ? 'part' : log.some(x => x.k === 'out' || x.n === '회사 점심') ? 'out' : 'diff';
 }
-function adhereCard(mon) {
+function adhCount(mon) {
   const c = { same: 0, part: 0, diff: 0, out: 0, none: 0 }; let n = 0;
   for (let i = 0; i < 7; i++) { const d = addDay(mon, i); if (d > today()) break; for (const k of ['b', 'l', 'd']) { const a = adhere(d, k); if (!a || (a === 'none' && d === today())) continue; c[a]++; n++; } }
+  return { c, n };
+}
+function adhereCard(mon) {
+  const { c, n } = adhCount(mon);
   if (!n) return null;
   return h('section', { class: 'mcard', id: 'adhCard' }, h('div', { class: 'mh' }, h('h3', null, '식단대로 먹었는지'), h('span', { class: 'st' }, n + '끼 중 ' + c.same + '끼 식단대로')),
     h('div', { class: 'grp' }, [['same', '식단대로'], ['part', '일부만'], ['diff', '다르게'], ['out', '밖에서'], ['none', '기록 없음']].map(([a, t]) => h('span', { 'data-a': a, class: c[a] && a === 'same' ? 'y' : null }, t + ' ' + c[a]))),
@@ -2010,6 +2140,67 @@ function drawGuide() {
     h('div', { class: 'dbody gdb' }, h('div', { class: 'seg', role: 'group', 'aria-label': '양념 공식 보기' }, tab('mix', '비율'), tab('why', '넣는 이유'), tab('sub', '차이·대체')), h('div', { class: 'pick' }, body)));
   $('mealBox').querySelector('.gdb').scrollTop = top0;
 }
+
+/* ---------- 홈: 오늘 할 일과 집 상태를 한눈에 ---------- */
+const svgEl = (inner, cls, vb) => { const t = document.createElement('template'); t.innerHTML = '<svg class="' + (cls || 'ic') + '" viewBox="' + (vb || '0 0 24 24') + '" aria-hidden="true"' + (vb ? ' preserveAspectRatio="xMidYMax slice"' : '') + '>' + inner + '</svg>'; return t.content.firstChild; };
+const ICON = {
+  pot: '<path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M9 7.5c0-1.6 1.5-1.6 1.5-3.2M13.5 7.5c0-1.6 1.5-1.6 1.5-3.2"/>', fridge: '<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9.5 6.5v1.5M9.5 13v3"/>',
+  check: '<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.8-5.3"/>', flame: '<path d="M12 3.5c.6 3 4.8 4.9 4.8 9.7a4.8 4.8 0 0 1-9.6 0c0-1.9 1-3 1.9-3.9.2 1.4.9 2 1.6 2.2C10.300 8.500 11 6 12 3.500z"/>'
+};
+// 밤 산등성이: 직접 그린 배경(가로 1200 × 세로 300)
+const HERO = '<defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120D2B"/><stop offset=".55" stop-color="#3A2673"/><stop offset="1" stop-color="#B5679F"/></linearGradient><radialGradient id="hm"><stop offset="0" stop-color="#FFE9D6" stop-opacity=".55"/><stop offset="1" stop-color="#FFE9D6" stop-opacity="0"/></radialGradient></defs><rect width="1200" height="300" fill="url(#hs)"/><circle cx="850" cy="158" r="110" fill="url(#hm)"/><circle cx="850" cy="158" r="25" fill="#FFF1E2"/><g fill="#fff" opacity=".7"><circle cx="560" cy="142" r="1.6"/><circle cx="310" cy="78" r="1.2"/><circle cx="470" cy="60" r="1.7"/><circle cx="640" cy="66" r="1.200"/><circle cx="1010" cy="136" r="1.500"/><circle cx="1120" cy="92" r="1.200"/></g><path d="M0 214l120-54 90 38 150-84 120 66 130-52 140 74 120-62 130 58 200-70v172H0z" fill="#432C7E"/><path d="M0 246l160-46 120 34 170-62 150 58 170-50 160 52 270-60v128H0z" fill="#2A1B57"/><path d="M0 276l200-34 210 28 190-38 230 36 370-42v74H0z" fill="#130C2C"/>';
+const hello = () => { const t = new Date().getHours(); return t >= 4 && t < 11 ? '좋은 아침입니다' : t < 17 && t >= 11 ? '좋은 오후입니다' : t >= 17 && t < 22 ? '좋은 저녁입니다' : '늦은 밤입니다'; };
+const clock = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+function eatPlan(day, k) { addMeal(day, k, planList(day, k)); render(); toast(MEAL_NAME[k] + ' 기록함', () => { while (((S.meals[day] || {})[k] || []).length) removeMeal(day, k, 0); render(); }); }
+const goDate = d => { S.ui.day = d; S.ui.mseg = 'day'; setView('meal'); };
+function renderDash() {
+  const day = today(), d0 = dayObj(day), mon = weekOf(day), k0 = nowMeal(), dishes = stockList('dish'), ings = stockList('ing'), a = adhCount(mon), ate = hasLog(day), sum = sumDay(ate ? S.meals[day] : null), G = PLAN.goal;
+  const stat = (icon, tc, label, val, unit, sub, bar, fn) => h('button', { type: 'button', class: 'scard', style: '--tc:' + tc, onclick: fn }, h('span', { class: 'tile' }, svgEl(icon)), h('span', null, h('small', null, label), h('b', null, val, unit ? h('i', null, unit) : null)), bar != null ? h('span', { class: 'bar' }, h('u', { style: 'width:' + Math.min(100, Math.round(bar * 100)) + '%' })) : null, h('em', bar != null ? { style: 'margin-top:4px' } : null, sub));
+  const nextK = ['b', 'l', 'd'].find(k => (k === k0 || 'bld'.indexOf(k) > 'bld'.indexOf(k0)) && planList(day, k).length && !((S.meals[day] || {})[k] || []).length);
+  const slots = MEAL_KEYS.filter(k => planList(day, k).length || ((S.meals[day] || {})[k] || []).length || k !== 's');
+  const cal = S.ui.cal || day.slice(0, 7), first = cal + '-01', start = addDay(first, -dayObj(first).getDay()), move = n => { const d = dayObj(first); d.setMonth(d.getMonth() + n); S.ui.cal = dayStr(d).slice(0, 7); renderDash(); };
+  const weeks = Math.ceil((dayObj(first).getDay() + new Date(+cal.slice(0, 4), +cal.slice(5), 0).getDate()) / 7);
+  const ide = ideas().slice(0, 4), rec = ide.length ? [] : allRecipes().filter(r => r.added).sort((x, y) => x.added < y.added ? 1 : x.added > y.added ? -1 : (y.no || 0) - (x.no || 0)).slice(0, 4);
+  const more = (t, fn) => h('button', { type: 'button', class: 'btn small', onclick: fn }, t);
+  $('home').replaceChildren(
+    h('section', { class: 'hero' }, svgEl(HERO, 'hb', '0 0 1200 300'), h('div', null, h('h2', null, hello()), h('p', null, (d0.getMonth() + 1) + '월 ' + d0.getDate() + '일 ' + WD[d0.getDay()] + '요일'), nextK ? h('p', null, MEAL_NAME[nextK] + ' 식단: ' + planList(day, nextK).map(itemName).slice(0, 3).join(', ')) : null), h('time', { id: 'hClock' }, clock())),
+    h('div', { class: 'stats' },
+      stat(ICON.pot, '#8B5CF6', '바로 가능한 요리', $('cReady').textContent, '개', S.have.size ? '있는 재료 ' + S.have.size + '가지 기준' : '있는 재료를 고르면 계산함', null, () => { S.ui.tab = 'ready'; setView('list'); }),
+      stat(ICON.fridge, '#10B981', '집에 있는 반찬', dishes.length, '가지', dishes.length ? '조금 남은 것 ' + dishes.filter(x => x.lv === 1).length + '가지' : '눌러서 적어 두기', null, () => setView('stock')),
+      stat(ICON.check, '#3B82F6', '이번 주 식단대로', a.c.same, a.n ? '/ ' + a.n + '끼' : '끼', a.n ? '일부만 ' + a.c.part + ' · 다르게 ' + (a.c.diff + a.c.out) : '기록하면 계산함', a.n ? a.c.same / a.n : 0, () => { S.ui.mseg = 'week'; S.ui.day = day; setView('meal'); }),
+      stat(ICON.flame, '#F97316', '오늘 먹은 열량', Math.round(sum.t[0]).toLocaleString('ko-KR'), 'kcal', '기준 ' + G.k.toLocaleString('ko-KR') + 'kcal (추정)', sum.t[0] / G.k, () => goDate(day))),
+    h('div', { class: 'hgrid' },
+      h('section', { class: 'mcard', id: 'hToday' }, h('div', { class: 'mh' }, h('h3', null, '오늘 식단'), more('자세히', () => goDate(day))),
+        h('div', { class: 'sch' }, slots.map(k => { const log = (S.meals[day] || {})[k] || [], pl = planList(day, k), it = log.length ? log : pl, ad = adhere(day, k);
+          return h('div', { 'data-meal': k }, h('em', null, MEAL_NAME[k]), h('button', { type: 'button', class: 't', onclick: () => goDate(day) }, it.length ? it.map(itemName).join(', ') : '비어 있음', log.length ? h('small', { 'data-a': ad }, ADH[ad] || '기록함') : null),
+            log.length ? null : pl.length ? more(k === k0 ? '이대로 먹음' : '먹음', () => eatPlan(day, k)) : more('기록', () => pickFood(day, k))); }))),
+      h('section', { class: 'mcard', id: 'hCal' }, h('div', { class: 'mh' }, h('h3', null, +cal.slice(0, 4) + '년 ' + +cal.slice(5) + '월'), h('button', { type: 'button', class: 'btn small', 'aria-label': '지난달', onclick: () => move(-1) }, '‹'), h('button', { type: 'button', class: 'btn small', style: 'margin-left:0', 'aria-label': '다음 달', onclick: () => move(1) }, '›')),
+        h('div', { class: 'cal' }, WD.map(w => h('span', null, w)), Array.from({ length: weeks * 7 }, (_, i) => { const d = addDay(start, i), lg = hasLog(d), pl = !lg && MEAL_KEYS.some(k => planList(d, k).length); return h('button', { type: 'button', class: [d.slice(0, 7) !== cal ? 'o' : '', d === day ? 'now' : '', lg ? 'lg' : pl ? 'pl' : ''].filter(Boolean).join(' '), 'aria-label': shortDay(d) + (lg ? ', 먹은 기록 있음' : pl ? ', 식단 있음' : ''), onclick: () => goDate(d) }, dayObj(d).getDate(), h('i')); })),
+        h('div', { class: 'lgd' }, h('span', null, h('i'), '먹은 기록'), h('span', null, h('i', { class: 'p' }), '짜 둔 식단'))),
+      h('section', { class: 'mcard', id: 'hStock' }, h('div', { class: 'mh' }, h('h3', null, '먼저 먹을 것'), more('냉장고', () => setView('stock'))),
+        dishes.length || ings.length ? h('ul', { class: 'mlist hm' }, dishes.slice(0, 4).map(x => h('li', null, h('button', { type: 'button', class: 'mi', onclick: () => editDish(x.id) }, h('b', null, itemName(x)), h('small', null, daysIn(x.day) + '일째')), levels(x.id, x))), ings.slice(0, 4).map(x => h('li', null, h('button', { type: 'button', class: 'mi', onclick: () => editIng(x.id) }, h('b', null, x.n), h('small', null, '산 지 ' + daysIn(x.day) + '일째')), x.q != null ? h('span', { class: 'qt' }, qText(x.q, x.u)) : levels(x.id, x)))) : h('p', { class: 'hint' }, '집에 있는 반찬과 산 재료를 적으면 오래된 것부터 여기에 보임')),
+      h('section', { class: 'mcard', id: 'hIdea' }, h('div', { class: 'mh' }, h('h3', null, ide.length ? '이 재료로 만들 요리' : '최근 추가한 요리'), more('요리 목록', () => { S.ui.tab = 'all'; setView('list'); })),
+        h('ul', { class: 'mlist rl2' }, (ide.length ? ide : rec.map(r => ({ r }))).map(({ r, miss }) => h('li', null, badge(r.cat), h('button', { type: 'button', class: 'mi', onclick: () => openDetail(r.id) }, h('b', null, shortName(r.name)), h('small', { style: 'flex-basis:100%' }, miss ? miss.length ? '더 살 것: ' + miss.map(reqLabel).join(', ') : '더 살 것 없음' : [r.cat, r.ct ? '약 ' + fmtMin(r.ct) : ''].filter(Boolean).join(' · ')))))))));
+}
+setInterval(() => { const c = $('hClock'); if (c && c.textContent !== clock()) c.textContent = clock(); }, 10000);
+/* 화면 이동: 주소 뒤의 #이름으로 지금 화면을 기억해 새로 고쳐도 그대로임 */
+const VIEWS = ['home', 'list', 'stock', 'meal'];
+function markNav() {
+  const v = S.ui.view, cur = v === 'list' && S.ui.tab === 'fav' ? 'fav' : v;
+  for (const [id, n] of [['btnHome', 'home'], ['btnList', 'list'], ['btnStock', 'stock'], ['btnMeal', 'meal'], ['btnFav', 'fav']]) { $(id).classList.toggle('on', cur === n); $(id).setAttribute('aria-pressed', cur === n); }
+  for (const b of $('tabbar').querySelectorAll('[data-go]')) b.setAttribute('aria-pressed', b.dataset.go === (cur === 'fav' ? 'list' : cur));
+}
+function setView(v) {
+  S.ui.view = v; $('page').dataset.view = v; $('home').hidden = v !== 'home'; $('meal').hidden = v !== 'meal' && v !== 'stock';
+  $('meal').setAttribute('aria-label', v === 'stock' ? '냉장고' : '식단');
+  try { history.replaceState(null, '', v === 'home' ? location.pathname + location.search : '#' + v); } catch (e) { /* 주소를 못 바꾸는 환경 */ }
+  if (v === 'meal') S.ui.day = S.ui.day || today();
+  openSheet(false); render(); window.scrollTo({ top: 0 });
+}
+/* 화면 색: 기본은 어둡게. 기기마다 따로 기억함 */
+const THEMES = { dark: '어둡게', light: '밝게', auto: '기기 설정 따라가기' };
+const themeOf = () => { try { return localStorage.getItem('fridge-theme') || 'dark'; } catch (e) { return 'dark'; } };
+function setTheme(t) { try { localStorage.setItem('fridge-theme', t); } catch (e) { /* 저장 못 하는 환경 */ } window.__look(); }
 
 /* ---------- 상세 ---------- */
 // 원본과 추가 작성분 나누기: "[수정본·제목] 설명" 줄부터 다음 수정본 줄 전까지를 하나의 수정본으로 봄
@@ -2512,11 +2703,13 @@ function moreDialog() {
   $('moreBox').replaceChildren(
     h('div', { class: 'dhead' }, h('h2', null, '더보기'), h('button', { type: 'button', class: 'btn small ghost', onclick: () => $('dlgMore').close() }, '닫기')),
     h('div', { class: 'dbody' }, h('div', { class: 'menu' },
+      item('즐겨찾기', '별표 해 둔 요리 ' + S.fav.size + '개', () => { S.ui.tab = 'fav'; setView('list'); }),
       item('레시피 추가', '새 요리를 직접 적어 넣기', () => openEdit(null)),
       item('양념 공식', '요리별 양념 비율, 넣는 이유, 없을 때 대신 쓰는 것', openGuide),
-      item('기본 양념 설정', '늘 집에 있는 양념 ' + S.pantry.size + '개', () => { if (S.ui.view === 'meal') setView('list'); S.ui.mode = 'pantry'; renderPantry(); openSheet(true); }),
+      item('기본 양념 설정', '늘 집에 있는 양념 ' + S.pantry.size + '개', () => { if (S.ui.view !== 'list') setView('list'); S.ui.mode = 'pantry'; renderPantry(); openSheet(true); }),
       item('엑셀로 내보내기·가져오기', '전체 요리를 파일로 저장하거나 엑셀에서 불러오기', () => { xlsxHome(); $('dlgXlsx').showModal(); }),
-      CAN_SYNC ? item('기기 간 동기화', getCode() ? '켜져 있음 · 코드 보기' : '꺼져 있음 · 이 기기에만 저장 중', openSync) : null),
+      CAN_SYNC ? item('기기 간 동기화', getCode() ? '켜져 있음 · 코드 보기' : '꺼져 있음 · 이 기기에만 저장 중', openSync) : null,
+      item('화면 색', '지금: ' + THEMES[themeOf()] + ' · 누르면 바뀜', () => { const k = Object.keys(THEMES); setTheme(k[(k.indexOf(themeOf()) + 1) % 3]); moreDialog(); $('dlgMore').showModal(); })),
       h('p', { class: 'hint', style: 'text-align:center' }, '냉장고 레시피북 v' + APP.version + (APP.date ? ' · ' + APP.date + ' 배포' : ''))));
 }
 if (CAN_SYNC) {
@@ -2544,8 +2737,11 @@ $('xlsxFile').addEventListener('change', async e => {
 /* ---------- 연결 ---------- */
 $('btnAdd').addEventListener('click', () => openEdit(null));
 $('btnGuide').addEventListener('click', openGuide);
-$('btnMeal').addEventListener('click', () => setView(S.ui.view === 'meal' ? 'list' : 'meal'));
-$('dlgMeal').addEventListener('close', () => { if (S.ui.view === 'meal') renderMeal(); });
+for (const [id, v] of [['btnHome', 'home'], ['btnStock', 'stock'], ['btnMeal', 'meal']]) $(id).addEventListener('click', () => setView(v));
+$('btnList').addEventListener('click', () => { S.ui.tab = 'all'; setView('list'); }); $('btnFav').addEventListener('click', () => { S.ui.tab = 'fav'; setView('list'); });
+$('btnTheme').addEventListener('click', () => { setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
+addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIEWS.includes(v) && v !== S.ui.view) setView(v); });
+$('dlgMeal').addEventListener('close', () => { if (S.ui.view !== 'list') render(); });
 $('modeHave').addEventListener('click', () => { S.ui.mode = 'have'; renderPantry(); });
 $('modePantry').addEventListener('click', () => { S.ui.mode = 'pantry'; renderPantry(); });
 $('pq').addEventListener('input', e => { S.ui.pq = e.target.value; renderPantry(); });
@@ -2564,12 +2760,9 @@ $('nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]
 $('tabbar').addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   const go = b.dataset.go;
-  if (go === 'pantry') { if (S.ui.view === 'meal') setView('list'); S.ui.mode = 'have'; renderPantry(); openSheet(true); return; }
   if (go === 'more') { moreDialog(); $('dlgMore').showModal(); return; }
-  openSheet(false);
-  if (go === 'meal') { setView('meal'); return; }
-  if (S.ui.view === 'meal') setView('list');
-  S.ui.tab = go === 'fav' ? 'fav' : 'all'; renderList(); window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (go === 'list') S.ui.tab = 'all';
+  setView(go);
 });
 $('toastUndo').addEventListener('click', () => { const f = undo; undo = null; hideToast(); if (f) f(); });
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(); });
@@ -2577,7 +2770,7 @@ for (const d of document.querySelectorAll('dialog')) d.addEventListener('click',
 loadLocal(); loadDirty();
 Cloud.favBase = new Set(S.fav); Cloud.metaBase = metaKey();
 if (foldMerged()) { syncFavDiff(); saveLocal(); saveDirty(); }
-render(); renderSync();
+setView(VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home'); renderSync();
 fetch('recipes.json' + (BUILD ? '?v=' + BUILD : '')).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(list => {
   S.seed = list; S.seedIds = new Set(list.map(r => r.id)); S.loaded = true; render();
 }).catch(() => { $('grid').replaceChildren(h('div', { class: 'empty' }, '기본 레시피 파일(recipes.json)을 불러오지 못했습니다. 페이지를 새로 고쳐 보세요.')); });
