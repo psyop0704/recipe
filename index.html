@@ -347,6 +347,32 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
 .shop span{font-size:13.5px;background:var(--sunken);border-radius:9px;padding:5px 10px}
 .shop span.y{background:var(--ok-soft);color:var(--ok);font-weight:600}
 .pick{display:flex;flex-direction:column;gap:12px}
+/* 집에 있는 것 */
+.lvs{display:flex;background:var(--sunken);border-radius:10px;padding:2px;flex:none}
+.lvs button{border:0;background:transparent;border-radius:8px;padding:8px 9px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.lvs button[aria-pressed="true"]{background:var(--ok);color:var(--surface);font-weight:700}
+.lvs button[data-lv="1"][aria-pressed="true"]{background:var(--lack)}
+.mlist.hm li{min-height:54px}
+.mlist .qt{font-weight:800;font-size:15.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mlist .mi small.buy{color:var(--lack);flex-basis:100%} .mlist .mi small.ok{color:var(--ok);flex-basis:100%}
+#ideaCard .mi small{flex-basis:100%}
+.mcard textarea.field{resize:vertical;font:inherit;font-size:16px;line-height:1.45}
+.mcard .chips .btn{margin-left:auto}
+.left{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:7px}
+.left .lr{display:flex;align-items:center;gap:10px;font-size:14px}.left .lr>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.use{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:7px}
+.use small{color:var(--muted);font-size:12.5px;font-weight:500}
+.use small.lackq{color:var(--lack);font-weight:700}
+.usr{display:flex;align-items:center;gap:8px}.usr .field{width:104px;font-size:16px}
+.adv b{font-size:15px}.adv ul{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--sub);display:flex;flex-direction:column;gap:3px}
+.gtab{display:flex;flex-direction:column}.gtab>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 58px;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.gtab .gh{border-top:0;font-size:12.5px;font-weight:700;color:var(--muted);padding:0 0 6px}.gtab b{font-weight:500}.gtab .must b,.gtab .must span:nth-child(2){font-weight:800}
+.gtab small{display:block;font-size:12px;font-weight:500;color:var(--muted)}.gtab span:last-child{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.gl{margin:0}.gl dt{font-weight:800;font-size:15px;padding-top:9px;border-top:1px solid var(--line)}.gl dt:first-child{border-top:0;padding-top:0}.gl dd{margin:2px 0 9px;font-size:14.5px;line-height:1.5;color:var(--sub)}.gl dd b{color:var(--ink);font-weight:600}.gl dd small{display:block;color:var(--muted);font-size:13px}
+.gd{border-top:1px solid var(--line);padding-top:12px}.pick .gd h4{font-size:15px;color:var(--ink);font-weight:800}
+.gr{display:grid;grid-template-columns:62px minmax(0,1fr) minmax(0,1fr);gap:10px;padding:7px 0;font-size:14px;line-height:1.45;border-top:1px dashed var(--line)}.gr em{font-style:normal;font-weight:700;font-size:12.5px;color:var(--muted);padding-top:1px}.gr small{display:block;font-size:11.5px;color:var(--muted)}
+.mkb .btn{padding:10px 18px;font-size:15px}
+.mcard .st[data-a="same"]{color:var(--ok)}.mcard .st[data-a="part"],.mcard .st[data-a="diff"],.mcard .st[data-a="out"]{color:var(--lack)}
 .pick .chips .chip.in{background:var(--ok-soft);color:var(--ok);font-weight:700}
 .pick h4{margin:0 0 7px;font-size:13px;font-weight:700;color:var(--muted)}
 .pick .chip{text-align:left}
@@ -451,6 +477,7 @@ textarea.field{min-height:96px;resize:vertical;line-height:1.5}
   <div class="acts">
     <button class="sync" id="sync" data-s="local" type="button"><i></i><span id="syncText" role="status">불러오는 중</span></button>
     <button class="btn quiet hd" id="btnMeal" type="button" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg><span id="btnMealT">식단</span></button>
+    <button class="btn quiet hd" id="btnGuide" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6M10 3.5v3.2L7.5 10v8a2.5 2.5 0 0 0 2.5 2.5h4a2.5 2.5 0 0 0 2.5-2.5v-8L14 6.7V3.5M7.5 13h9"/></svg>양념 공식</button>
     <button class="btn quiet hd" id="btnXlsx" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 4.5v15"/></svg>엑셀</button>
     <button class="btn quiet hd" id="btnSync" type="button" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>동기화</button>
     <button class="btn primary" id="btnAdd" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="hd">레시피 추가</span></button>
@@ -644,6 +671,7 @@ const S = {
   stars: {},                   // id → 내 별점(1~5)
   cooked: {},                  // id → 해 본 요리로 표시한 날(YYYY-MM-DD)
   meals: {},                   // 날짜(YYYY-MM-DD) → 그날 먹은 것 {b:[],l:[],d:[],s:[]}
+  stock: {},                   // 집에 있는 반찬·산 재료(자세한 모양은 '집에 있는 것' 부분)
   fav: new Set(), del: new Set(), have: new Set(), pantry: new Set(DEFAULT_PANTRY),
   ui: { q: '', cat: '', sg: '', done: '', tab: 'all', onlyUsing: true, sort: 'match', mode: 'have', pq: '', view: 'list', day: '', mseg: 'day' }
 };
@@ -738,7 +766,7 @@ const reqLabel = q => q.any.join(' 또는 ');
 function snapshotMeta() { return { fav: [...S.fav], del: [...S.del], have: [...S.have], pantry: [...S.pantry], v: 2, fv: 1, pm: 1 }; }
 function saveLocal() {
   Cloud.tick++;
-  try { localStorage.setItem(LS_KEY, JSON.stringify({ ...snapshotMeta(), user: S.user, notes: S.notes, stars: S.stars, cooked: S.cooked, meals: S.meals })); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ ...snapshotMeta(), user: S.user, notes: S.notes, stars: S.stars, cooked: S.cooked, meals: S.meals, stock: S.stock })); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
 }
 function loadLocal() {
   try {
@@ -750,6 +778,7 @@ function loadLocal() {
     if (d.stars && typeof d.stars === 'object') S.stars = d.stars;
     if (d.cooked && typeof d.cooked === 'object') S.cooked = d.cooked;
     if (d.meals && typeof d.meals === 'object') S.meals = d.meals;
+    if (d.stock && typeof d.stock === 'object') S.stock = d.stock;
     if (old) saveLocal();                 // 새 형식으로 바로 다시 적어 둠
   } catch (e) { /* 없으면 기본값으로 시작 */ }
 }
@@ -774,15 +803,15 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202612280132"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"2.01","date":"2026-12-28"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202612280203"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"2.10","date":"2026-12-28"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
 // pendingMeta·pendingRec = 아직 서버에 올라가지 않은 변경. 기기에 적어 두고, 다음에 열었을 때 이 기기 내용을 우선함
-const Cloud = { be: null, kind: '', state: 'init', busy: 0, err: null, chains: {}, metaTimer: null, pendingMeta: false, pendingRec: new Set(), pendingNote: new Set(), pendingStar: new Set(), pendingCook: new Set(), pendingMeal: new Set(), mealSeq: {}, pendingFav: new Set(), favSeq: {}, favBase: new Set(), metaBase: '', tick: 0, metaSeq: 0, recSeq: {}, noteSeq: {}, starSeq: {}, cookSeq: {} };
-function loadDirty() { try { const d = JSON.parse(localStorage.getItem(DIRTY_KEY) || 'null'); if (d) { Cloud.pendingMeta = !!d.meta; Cloud.pendingRec = new Set(d.rec || []); Cloud.pendingNote = new Set(d.note || []); Cloud.pendingStar = new Set(d.star || []); Cloud.pendingCook = new Set(d.cook || []); Cloud.pendingMeal = new Set(d.meal || []); Cloud.pendingFav = new Set(d.fav || []); } } catch (e) { /* 없음 */ } }
-function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify({ meta: Cloud.pendingMeta, rec: [...Cloud.pendingRec], note: [...Cloud.pendingNote], star: [...Cloud.pendingStar], cook: [...Cloud.pendingCook], meal: [...Cloud.pendingMeal], fav: [...Cloud.pendingFav] })); } catch (e) { /* 저장소를 못 쓰는 환경 */ } }
+const Cloud = { be: null, kind: '', state: 'init', busy: 0, err: null, chains: {}, metaTimer: null, pendingMeta: false, pendingRec: new Set(), pendingNote: new Set(), pendingStar: new Set(), pendingCook: new Set(), pendingMeal: new Set(), mealSeq: {}, pendingStock: new Set(), stockSeq: {}, pendingFav: new Set(), favSeq: {}, favBase: new Set(), metaBase: '', tick: 0, metaSeq: 0, recSeq: {}, noteSeq: {}, starSeq: {}, cookSeq: {} };
+function loadDirty() { try { const d = JSON.parse(localStorage.getItem(DIRTY_KEY) || 'null'); if (d) { Cloud.pendingMeta = !!d.meta; Cloud.pendingRec = new Set(d.rec || []); Cloud.pendingNote = new Set(d.note || []); Cloud.pendingStar = new Set(d.star || []); Cloud.pendingCook = new Set(d.cook || []); Cloud.pendingMeal = new Set(d.meal || []); Cloud.pendingStock = new Set(d.stock || []); Cloud.pendingFav = new Set(d.fav || []); } } catch (e) { /* 없음 */ } }
+function saveDirty() { try { localStorage.setItem(DIRTY_KEY, JSON.stringify({ meta: Cloud.pendingMeta, rec: [...Cloud.pendingRec], note: [...Cloud.pendingNote], star: [...Cloud.pendingStar], cook: [...Cloud.pendingCook], meal: [...Cloud.pendingMeal], stock: [...Cloud.pendingStock], fav: [...Cloud.pendingFav] })); } catch (e) { /* 저장소를 못 쓰는 환경 */ } }
 function renderSync() {
   let s = 'local', text = IN_CLAUDE || !SB ? '이 기기에만 저장' : getCode() ? '서버 연결 안 됨 · 이 기기에 저장' : '이 기기에만 저장';
   if (Cloud.state === 'init' || Cloud.state === 'connecting') { s = 'busy'; text = '저장소 연결 중'; }
@@ -798,15 +827,16 @@ function renderSync() {
 function claudeBackend(db) {
   return {
     async load() {
-      const [m, rs, ns, ss, cs, fs, ms] = await Promise.all([db.doc('book/meta').get(), db.collection('recipes').limit(1000).get(), db.collection('notes').limit(1000).get(), db.collection('stars').limit(1000).get(), db.collection('cooked').limit(1000).get().catch(() => ({ docs: [] })), db.collection('favs').limit(1000).get().catch(() => ({ docs: [] })), db.collection('meals').limit(1000).get().catch(() => ({ docs: [] }))]);
-      const recipes = {}, notes = {}, stars = {}, cooked = {}, favs = {}, meals = {};
+      const [m, rs, ns, ss, cs, fs, ms, ks] = await Promise.all([db.doc('book/meta').get(), db.collection('recipes').limit(1000).get(), db.collection('notes').limit(1000).get(), db.collection('stars').limit(1000).get(), db.collection('cooked').limit(1000).get().catch(() => ({ docs: [] })), db.collection('favs').limit(1000).get().catch(() => ({ docs: [] })), db.collection('meals').limit(1000).get().catch(() => ({ docs: [] })), db.collection('stock').limit(1000).get().catch(() => ({ docs: [] }))]);
+      const recipes = {}, notes = {}, stars = {}, cooked = {}, favs = {}, meals = {}, stock = {};
       for (const d of rs.docs) { const r = d.data(); if (r && typeof r.name === 'string') recipes[d.id] = clone(r); }
       for (const d of ns.docs) { const n = d.data(); if (n && typeof n.t === 'string' && n.t) notes[d.id] = n.t; }
       for (const d of ss.docs) { const n = d.data(); if (n && n.n >= 1 && n.n <= 5) stars[d.id] = Math.round(n.n); }
       for (const d of cs.docs) { const n = d.data(); if (n && isDay(n.d)) cooked[d.id] = n.d; }
       for (const d of fs.docs) { const n = d.data(); if (n && n.on) favs[d.id] = true; }
       for (const d of ms.docs) { const n = cleanMeal(clone(d.data())); if (n && isDay(d.id)) meals[d.id] = n; }
-      return { meta: m.exists ? clone(m.data()) : null, recipes, notes, stars, cooked, favs, meals };
+      for (const d of ks.docs) { const n = cleanStock(clone(d.data())); if (n) stock[d.id] = n; }
+      return { meta: m.exists ? clone(m.data()) : null, recipes, notes, stars, cooked, favs, meals, stock };
     },
     set: (path, body) => db.doc(path).set(body),
     del: path => db.doc(path).delete()
@@ -816,7 +846,7 @@ function claudeBackend(db) {
 function supabaseBackend(code) {
   const uid = 'recipe:' + code, base = SB.url + '/rest/v1/wdays';
   const hdr = { apikey: SB.key, Authorization: 'Bearer ' + SB.key, 'Content-Type': 'application/json' };
-  const ds = path => path === 'book/meta' ? 'rb_meta' : path.startsWith('notes/') ? 'rb_n_' + path.slice(6) : path.startsWith('stars/') ? 'rb_s_' + path.slice(6) : path.startsWith('cooked/') ? 'rb_c_' + path.slice(7) : path.startsWith('favs/') ? 'rb_f_' + path.slice(5) : path.startsWith('meals/') ? 'rb_d_' + path.slice(6) : 'rb_r_' + path.slice(8);
+  const ds = path => path === 'book/meta' ? 'rb_meta' : path.startsWith('notes/') ? 'rb_n_' + path.slice(6) : path.startsWith('stars/') ? 'rb_s_' + path.slice(6) : path.startsWith('cooked/') ? 'rb_c_' + path.slice(7) : path.startsWith('favs/') ? 'rb_f_' + path.slice(5) : path.startsWith('meals/') ? 'rb_d_' + path.slice(6) : path.startsWith('stock/') ? 'rb_k_' + path.slice(6) : 'rb_r_' + path.slice(8);
   const call = async (url, opt) => {
     let r; try { r = await fetch(url, opt); } catch (e) { throw { code: 'unavailable' }; }
     if (!r.ok) throw { code: r.status >= 500 ? 'unavailable' : 'error' };
@@ -833,7 +863,7 @@ function supabaseBackend(code) {
         let fresh = 0; for (const x of part) if (x && !seen.has(x.ds)) { seen.add(x.ds); rows.push(x); fresh++; }
         if (part.length < 1000 || !fresh) break;
       }
-      let meta = null; const recipes = {}, notes = {}, stars = {}, cooked = {}, favs = {}, meals = {};
+      let meta = null; const recipes = {}, notes = {}, stars = {}, cooked = {}, favs = {}, meals = {}, stock = {};
       for (const row of rows) {
         if (!row || !row.data) continue;                       // data가 비어 있으면 지운 항목
         if (row.ds === 'rb_meta') meta = row.data;
@@ -843,8 +873,9 @@ function supabaseBackend(code) {
         else if (String(row.ds).startsWith('rb_c_') && isDay(row.data.d)) cooked[row.ds.slice(5)] = row.data.d;
         else if (String(row.ds).startsWith('rb_f_') && row.data.on) favs[row.ds.slice(5)] = true;
         else if (String(row.ds).startsWith('rb_d_') && isDay(row.ds.slice(5))) { const n = cleanMeal(row.data); if (n) meals[row.ds.slice(5)] = n; }
+        else if (String(row.ds).startsWith('rb_k_')) { const n = cleanStock(row.data); if (n) stock[row.ds.slice(5)] = n; }
       }
-      return { meta, recipes, notes, stars, cooked, favs, meals };
+      return { meta, recipes, notes, stars, cooked, favs, meals, stock };
     },
     set: (path, body) => put(path, body),
     del: path => put(path, null)
@@ -917,7 +948,15 @@ function cleanMeal(x) {
   if (!x || typeof x !== 'object') return null;
   const o = {}; let n = 0;
   for (const k of MEAL_KEYS) { o[k] = (Array.isArray(x[k]) ? x[k] : []).filter(i => i && typeof i.n === 'string' && i.n); n += o[k].length; }
+  // p = 내가 고친 식단(먹은 기록이 아님)
+  if (x.p && typeof x.p === 'object') { const p = {}; for (const k of MEAL_KEYS) if (Array.isArray(x.p[k])) p[k] = x.p[k].filter(i => i && typeof i.n === 'string' && i.n); if (Object.keys(p).length) { o.p = p; n++; } }
   return n ? o : null;
+}
+const cleanStock = x => x && typeof x === 'object' && (x.t === 'set' || ((x.t === 'dish' || x.t === 'ing') && typeof x.n === 'string' && x.n && isDay(x.day))) ? (delete x.at, x) : null;
+function pushStock(id, chain) {
+  const d = S.stock[id] ? clone(S.stock[id]) : null, seq = Cloud.stockSeq[id] || 0, be = Cloud.be; if (!be) return;
+  enqueue(chain || 'stock/' + id, () => d ? be.set('stock/' + id, { ...d, at: new Date().toISOString() }) : be.del('stock/' + id),
+    () => { if (seq === (Cloud.stockSeq[id] || 0)) { Cloud.pendingStock.delete(id); saveDirty(); } });
 }
 function pushMeal(day, chain) {
   const d = S.meals[day] ? clone(S.meals[day]) : null, seq = Cloud.mealSeq[day] || 0, be = Cloud.be; if (!be) return;
@@ -973,9 +1012,9 @@ function changedMeta() {
 function changedRecipe(id, chain) { saveLocal(); Cloud.recSeq[id] = (Cloud.recSeq[id] || 0) + 1; Cloud.pendingRec.add(id); saveDirty(); if (Cloud.be) pushRecipe(id, chain); }
 // 서버에서 받은 자료를 이 기기 자료와 합침. explicit = 사용자가 방금 코드를 넣어 연결한 경우(양쪽 자료를 합침)
 function mergeLoaded(loaded, explicit) {
-  const { meta, recipes } = loaded, notes = loaded.notes || {}, stars = loaded.stars || {}, cooked = loaded.cooked || {}, meals = loaded.meals || {}, favDocs = loaded.favs || {};
+  const { meta, recipes } = loaded, notes = loaded.notes || {}, stars = loaded.stars || {}, cooked = loaded.cooked || {}, meals = loaded.meals || {}, stock = loaded.stock || {}, favDocs = loaded.favs || {};
   const localFav = new Set(S.fav);
-  if (meta || Object.keys(recipes).length || Object.keys(notes).length || Object.keys(stars).length || Object.keys(cooked).length || Object.keys(meals).length || Object.keys(favDocs).length) {
+  if (meta || Object.keys(recipes).length || Object.keys(notes).length || Object.keys(stars).length || Object.keys(cooked).length || Object.keys(meals).length || Object.keys(stock).length || Object.keys(favDocs).length) {
     if (explicit && meta) {                                  // 삭제 목록은 합치고, 고른 재료·기본 양념은 서버 것을 따름
       const del = [...S.del];
       applyMeta(meta); del.forEach(x => S.del.add(x));
@@ -1014,11 +1053,15 @@ function mergeLoaded(loaded, explicit) {
     if (explicit) for (const day in S.meals) {
       const a = S.meals[day], b = meals[day];
       if (b) for (const k of MEAL_KEYS) a[k] = [...(b[k] || []), ...(a[k] || []).filter(x => !(b[k] || []).some(y => y.n === x.n && y.r === x.r))];
+      if (b && b.p) a.p = { ...b.p, ...a.p };
       if (JSON.stringify(a) !== JSON.stringify(b)) Cloud.pendingMeal.add(day);
     }
     for (const day of Cloud.pendingMeal) { if (S.meals[day]) meals[day] = S.meals[day]; else delete meals[day]; }
     S.meals = meals;
-  } else { Cloud.metaSeq++; Cloud.pendingMeta = true; for (const id in S.user) Cloud.pendingRec.add(id); for (const id in S.notes) Cloud.pendingNote.add(id); for (const id in S.stars) Cloud.pendingStar.add(id); for (const id in S.cooked) Cloud.pendingCook.add(id); for (const day in S.meals) Cloud.pendingMeal.add(day); for (const id of S.fav) Cloud.pendingFav.add(id); }
+    if (explicit) for (const id in S.stock) if (!stock[id]) Cloud.pendingStock.add(id);
+    for (const id of Cloud.pendingStock) { if (S.stock[id]) stock[id] = S.stock[id]; else delete stock[id]; }
+    S.stock = stock;
+  } else { Cloud.metaSeq++; Cloud.pendingMeta = true; for (const id in S.user) Cloud.pendingRec.add(id); for (const id in S.notes) Cloud.pendingNote.add(id); for (const id in S.stars) Cloud.pendingStar.add(id); for (const id in S.cooked) Cloud.pendingCook.add(id); for (const day in S.meals) Cloud.pendingMeal.add(day); for (const id in S.stock) Cloud.pendingStock.add(id); for (const id of S.fav) Cloud.pendingFav.add(id); }
   Cloud.favBase = new Set(S.fav); Cloud.metaBase = metaKey();
   try { localStorage.setItem(FAVV_KEY, '1'); } catch (e) { /* 저장소를 못 쓰는 환경 */ }
 }
@@ -1030,6 +1073,7 @@ function pushPending() {
   for (const id of [...Cloud.pendingStar]) pushStar(id, 'bulk');
   for (const id of [...Cloud.pendingCook]) pushCook(id, 'bulk');
   for (const day of [...Cloud.pendingMeal]) pushMeal(day, 'bulk');
+  for (const id of [...Cloud.pendingStock]) pushStock(id, 'bulk');
   for (const id of [...Cloud.pendingFav]) pushFav(id, 'bulk');
 }
 async function connect(be, kind, explicit) {
@@ -1049,7 +1093,7 @@ async function connect(be, kind, explicit) {
 }
 // 다른 기기에서 바꾼 내용을 다시 받아 옴: 앱으로 돌아왔을 때와 켜 둔 동안 주기적으로.
 // 받는 사이에 이 기기에서 바꾼 것이 있거나 올리는 중이면 이번에는 건너뜀(다음 번에 다시 받음)
-const stateKey = () => JSON.stringify([snapshotMeta(), S.user, S.notes, S.stars, S.cooked, S.meals]);
+const stateKey = () => JSON.stringify([snapshotMeta(), S.user, S.notes, S.stars, S.cooked, S.meals, S.stock]);
 async function pull(force) {
   const be = Cloud.be;
   if (!be || Cloud.state !== 'cloud' || Cloud.pulling || Cloud.busy || document.hidden) return;
@@ -1475,7 +1519,7 @@ function openSheet(on) { $('pantry').classList.toggle('open', on); $('scrim').cl
 
 /* ---------- 식단: 짜 둔 한 주 식단 + 날마다 먹은 기록 ----------
    PLAN.nut = 레시피 1인분, PLAN.food = 자주 먹는 음식의 [kcal, 단백질g, 탄수화물g, 지방g, 나트륨mg, 식이섬유g] 추정값 */
-const PLAN = /*PLAN*/{"food":[{"n":"잡곡밥","u":"1공기 200g","v":[300,6,65,1.5,5,3.5],"g":"곡"},{"n":"쌀밥","u":"1공기 200g","v":[296,6,65,0.8,6,1],"g":"곡"},{"n":"잡곡밥 2/3공기","u":"130g","v":[195,4,42,1,3,2.3],"g":"곡"},{"n":"배추김치","u":"1접시 40g","v":[12,0.8,2,0.2,240,1],"g":"채"},{"n":"깍두기","u":"1접시 40g","v":[14,0.7,3,0.1,230,1],"g":"채"},{"n":"총각김치","u":"1접시 40g","v":[15,1,3,0.1,230,1.2],"g":"채"},{"n":"열무김치","u":"1접시 50g","v":[15,1,3,0.1,280,1.2],"g":"채"},{"n":"파김치","u":"1접시 30g","v":[16,0.9,3,0.3,250,1],"g":"채"},{"n":"삶은 계란","u":"1개","v":[70,6.3,0.5,4.8,68,0],"g":"단"},{"n":"계란후라이","u":"1개","v":[95,6.3,0.5,7.5,130,0],"g":"단"},{"n":"고등어구이","u":"1토막 90g","v":[230,20,0,16,350,0],"g":"단"},{"n":"삼치구이","u":"1토막 100g","v":[190,21,0,11,300,0],"g":"단"},{"n":"연어구이","u":"1토막 100g","v":[210,21,0,13,250,0],"g":"단"},{"n":"생두부","u":"반 모 150g","v":[145,14,5.5,7,8,1.5],"g":"단"},{"n":"닭가슴살","u":"1팩 100g","v":[115,23,1,2,350,0],"g":"단"},{"n":"구운 김","u":"5장","v":[25,1.5,1.5,1.5,60,1],"g":"채"},{"n":"쌈채소","u":"1접시 80g","v":[16,1.2,3,0.3,15,2],"g":"채"},{"n":"채소 샐러드","u":"1접시 100g(드레싱 1큰술)","v":[70,1.3,6,4.5,130,2.2],"g":"채"},{"n":"데친 브로콜리","u":"1접시 80g","v":[25,2.5,4.5,0.2,15,2.5],"g":"채"},{"n":"그릭요거트","u":"무가당 150g","v":[130,11,8,6.5,60,0],"g":"유"},{"n":"우유","u":"1컵 200ml","v":[130,6.4,9.5,7.4,100,0],"g":"유"},{"n":"두유","u":"1팩 190ml","v":[110,7,8,5,130,1.5],"g":"단"},{"n":"슬라이스 치즈","u":"1장","v":[60,3.5,1,4.8,200,0],"g":"유"},{"n":"바나나","u":"1개","v":[90,1.1,23,0.2,1,2.2],"g":"과"},{"n":"귤","u":"2개","v":[80,1.3,20,0.2,2,3],"g":"과"},{"n":"사과","u":"반 개","v":[70,0.3,19,0.2,1,2.5],"g":"과"},{"n":"견과류","u":"한 줌 25g","v":[150,5,5,13,5,2.3],"g":""},{"n":"고구마","u":"1개 150g","v":[210,2.3,50,0.3,22,4],"g":"곡"},{"n":"통밀빵","u":"2장","v":[180,8,32,2.5,320,4.5],"g":"곡"},{"n":"식빵","u":"2장","v":[190,6,35,2.5,330,1.6],"g":"곡"},{"n":"라면","u":"1봉지","v":[500,10,79,16,1750,3],"g":"곡"},{"n":"치킨","u":"3조각 250g","v":[650,45,25,40,1300,1],"g":"단","k":"out"},{"n":"피자","u":"2조각","v":[560,24,62,23,1250,3.5],"g":"곡","k":"out"},{"n":"짜장면","u":"1그릇","v":[780,20,125,20,2300,6],"g":"곡","k":"out"},{"n":"짬뽕","u":"1그릇","v":[690,33,95,18,3900,8],"g":"곡","k":"out"},{"n":"김밥","u":"1줄","v":[480,12,75,14,1000,3.5],"g":"곡","k":"out"},{"n":"회사 점심","u":"한 끼","v":[750,32,100,24,1520,6],"g":"곡단채","k":"out"},{"n":"배달·외식 한 끼","u":"한 끼","v":[800,35,95,30,1520,6],"g":"곡단","k":"out"},{"n":"떡국","u":"1그릇(떡 180g·소고기 60g·계란 1개)","v":[626,26.7,96.6,13.5,1433,2.6],"g":"곡단","k":"home"},{"n":"남은 반찬 비빔밥","u":"1그릇(밥·나물·계란·고추장 1/2큰술)","v":[480,15,78,12,650,7],"g":"곡단채","k":"home"},{"n":"커피","u":"아메리카노","v":[10,0.5,1.5,0,10,0],"g":""},{"n":"맥주","u":"1캔 355ml","v":[150,1.5,12,0,15,0],"g":""},{"n":"소주","u":"반 병","v":[200,0,0,0,0,0],"g":""},{"n":"단백질 음료","u":"1회분","v":[130,24,5,2,150,0],"g":"단"}],"nut":{"7":[141,8.8,9.9,6.9,512,0.4],"13":[486,29.5,28.4,28.1,912,1.6],"46":[511,39.5,20.8,29.3,1319,1.6],"78":[452,37.1,0.1,33.3,686,0],"172":[468,30.3,17.1,31.4,806,3.2],"181":[51,3.9,3.7,3.2,354,1.9],"191":[219,13.8,14.9,11.6,762,2.9],"192":[808,43.7,88.5,32.7,941,6.8],"212":[197,15.3,7,12.4,1056,2.2],"226":[47,3.6,7.9,0.8,1044,3.1],"235":[68,1.5,7.1,4.2,530,2.8],"238":[126,18.1,10.2,1.6,1040,2.7],"241":[58,4.8,9.3,1.2,763,4.2],"242":[50,4.6,7.6,1,1027,3.2],"243":[234,8.7,21.9,12.3,953,1.4],"244":[54,5.9,7.1,0.9,754,3],"245":[510,34,22.4,31.7,1006,1.4],"246":[469,36.2,20.2,26.7,422,1.6],"247":[292,13.7,24.7,15.3,1037,1.9],"248":[464,38.1,31.5,19.6,1554,1.5],"249":[345,31.9,3.9,22.3,809,1.5],"250":[775,38.4,101.7,22.4,2487,2.8],"251":[615,23.7,92.5,15.4,1669,2.2],"252":[457,40.9,22.3,24,1473,5.6],"253":[126,8.5,6.4,6.9,379,0.3],"254":[118,6.4,8.4,6.4,434,0.2]},"weeks":[{"start":"2026-12-21","days":[null,null,null,null,null,null,{"b":[{"n":"잡곡밥"},{"n":"계란후라이","q":2},{"n":"구운 김"},{"n":"배추김치"}],"l":[{"n":"잡곡밥"},{"r":"46","t":"오늘 조리"},{"n":"쌈채소"},{"n":"귤"}],"d":[{"n":"잡곡밥"},{"r":"238","t":"오늘 조리","h":1},{"r":"181","t":"오늘 조리"},{"n":"생두부"}],"s":[{"n":"그릭요거트"},{"n":"바나나"}],"w":"아침은 집에 있는 것으로 → 장보기 → 점심 무조림 45분 → 저녁 국·콩나물무침 약 1시간"}],"prep":[{"d":"12.27(일)","m":"점심 45분 · 저녁 약 1시간","i":[{"r":"46","t":"점심. 2~3인분(닭다리살 500g)"},{"r":"238","t":"5~6인분 수정본으로. 오늘 저녁과 월·수 아침에 먹음"},{"r":"181","t":"일·월·화 저녁 반찬"},{"t":"계란 삶기 · 1인 3개(월·화)"}]}],"shop":[{"d":"1차 · 12.27(일)","i":[["오징어 2마리","오징어"],["무 1개(국 반 개, 무조림 300g)","무"],["닭다리살 500g","닭고기"],["생강 · 쪽파","생강"],["두부 1인 반 모(저녁)","두부"],["다시마 2장","다시마"],["콩나물 1봉(360g), 3명 이상이면 500g","콩나물"],["돼지 앞다리살 또는 목전지 600g","돼지고기(목살·앞다리 등)"],["고등어 1인 1토막"],["쌈채소 넉넉히(일·월·화·수)"],["대파 1단","대파"],["양파 1망","양파"],["청양고추 · 홍고추","청양고추"],["계란 30구","계란"],["그릭요거트 무가당(1인 하루 150g)"],["우유","우유"],["통밀빵"],["바나나 · 귤 · 사과"]]}]},{"start":"2026-12-28","days":[{"b":[{"n":"잡곡밥"},{"r":"238","t":"어제 끓인 국 · 2끼째","h":1},{"n":"삶은 계란"},{"n":"귤"}],"l":[{"n":"회사 점심","h":1}],"d":[{"n":"잡곡밥"},{"n":"고등어구이"},{"r":"181"},{"n":"쌈채소"}],"s":[{"n":"그릭요거트"},{"n":"바나나"}],"w":"생선만 굽기 · 15분"},{"b":[{"n":"그릭요거트"},{"n":"바나나"},{"n":"통밀빵"},{"n":"삶은 계란","q":2}],"l":[{"n":"회사 점심","h":1}],"d":[{"n":"잡곡밥"},{"r":"172","t":"오늘 조리"},{"n":"쌈채소"},{"r":"181"}],"s":[{"n":"우유"},{"n":"귤"}],"w":"제육만 볶기 · 25분"},{"b":[{"n":"잡곡밥"},{"r":"238","t":"남은 국 · 3끼째","h":1},{"n":"계란후라이"}],"l":[{"n":"회사 점심","h":1}],"d":[{"n":"잡곡밥"},{"r":"191","t":"오늘 조리"},{"r":"235","t":"오늘 조리"},{"n":"쌈채소"}],"s":[{"n":"그릭요거트"},{"n":"사과"}],"w":"주중 조리일 · 약 1시간 10분(국은 내일 먹을 것)"},{"b":[{"n":"잡곡밥"},{"r":"226","t":"어제 끓인 국 · 1끼째","h":1},{"n":"삶은 계란","q":2}],"l":[{"n":"회사 점심","h":1}],"d":[{"n":"잡곡밥"},{"r":"78","t":"오늘 조리"},{"n":"채소 샐러드"},{"r":"235","t":"남은 반찬"}],"s":[{"n":"우유"},{"n":"귤"}],"w":"닭만 굽기 · 25분"},{"b":[{"n":"떡국","t":"새해 첫날","h":1},{"n":"귤"}],"l":[{"n":"고구마"},{"n":"우유"},{"n":"삶은 계란","q":2},{"n":"사과"}],"d":[{"n":"잡곡밥"},{"r":"13","t":"오늘 조리"},{"n":"쌈채소"},{"n":"배추김치"}],"s":[{"n":"그릭요거트"}],"w":"떡국 20분 · 목살 30분(재우기 별도)"},{"b":[{"n":"잡곡밥"},{"r":"226","t":"남은 국 · 2끼째","h":1},{"r":"191","t":"남은 반찬"}],"l":[{"n":"통밀빵"},{"n":"계란후라이"},{"n":"우유"},{"n":"바나나"}],"d":[{"n":"배달·외식 한 끼","t":"요리 쉬는 끼니","h":1},{"n":"쌈채소"}],"s":[{"n":"그릭요거트"},{"n":"견과류"}],"w":"따로 하는 요리 없음"},{"b":[{"n":"그릭요거트"},{"n":"사과"},{"n":"삶은 계란","q":2},{"n":"고구마"}],"l":[{"r":"192","t":"오늘 조리"},{"n":"귤"}],"d":[{"n":"잡곡밥"},{"r":"212","t":"오늘 조리","h":1},{"n":"삼치구이"},{"n":"데친 브로콜리"}],"s":[{"n":"우유"},{"n":"바나나"}],"w":"콩나물밥 20분 · 다음 주 국 끓이기 50분"}],"prep":[{"d":"12.27(일)","m":"점심 45분 · 저녁 약 1시간","i":[{"r":"46","t":"점심. 2~3인분(닭다리살 500g)"},{"r":"238","t":"5~6인분 수정본으로. 오늘 저녁과 월·수 아침에 먹음"},{"r":"181","t":"일·월·화 저녁 반찬"},{"t":"계란 삶기 · 1인 3개(월·화)"}]},{"d":"12.30(수)","m":"약 1시간 10분","i":[{"r":"226","t":"목·토 아침에 먹음"},{"r":"191","t":"수 저녁, 토 아침"},{"r":"235","t":"수·목 저녁"},{"t":"계란 삶기 · 1인 4개(목·금)"}]},{"d":"1.3(일)","m":"약 1시간 10분","i":[{"r":"192","t":"점심. 2인분 기준이라 식구 수에 맞춰 나눠 볶기"},{"r":"212","t":"저녁. 3~4인분이라 다음 주 아침까지 먹으려면 늘려 끓이고 간은 맛보며 맞추기"}]}],"shop":[{"d":"1차 · 12.27(일)","i":[["오징어 2마리","오징어"],["무 1개(국 반 개, 무조림 300g)","무"],["닭다리살 500g","닭고기"],["생강 · 쪽파","생강"],["두부 1인 반 모(저녁)","두부"],["다시마 2장","다시마"],["콩나물 1봉(360g), 3명 이상이면 500g","콩나물"],["돼지 앞다리살 또는 목전지 600g","돼지고기(목살·앞다리 등)"],["고등어 1인 1토막"],["쌈채소 넉넉히(일·월·화·수)"],["대파 1단","대파"],["양파 1망","양파"],["청양고추 · 홍고추","청양고추"],["계란 30구","계란"],["그릭요거트 무가당(1인 하루 150g)"],["우유","우유"],["통밀빵"],["바나나 · 귤 · 사과"]]},{"d":"2차 · 12.30(수)","i":[["알배추 1통(600g)","배추·알배추"],["팽이버섯 1봉","팽이버섯"],["두부 1모(500g)","두부"],["염장 미역줄기 2팩(600g)","미역줄기"],["닭다리살 1인 200g"],["돼지 목살 600g","돼지고기(목살·앞다리 등)"],["떡국떡 1인 180g","떡국떡"],["소고기 국거리 230g + 떡국용 1인 60g","소고기"],["샐러드 채소 · 쌈채소"],["고구마"],["견과류"]]},{"d":"3차 · 1.2(토)~3(일)","i":[["삼치 1인 1토막"],["브로콜리 1송이"],["소고기 다짐육 300g","다진 고기"],["콩나물 1봉(300g)","콩나물"],["표고버섯 2개","표고버섯"],["쪽파","쪽파"],["건미역 20g"]]}]}],"goal":{"k":2500,"p":65,"na":2300}}/*END-PLAN*/;
+const PLAN = /*PLAN*/{"food":[{"n":"잡곡밥","u":"1공기 200g","v":[300,6,65,1.5,5,3.5],"g":"곡"},{"n":"쌀밥","u":"1공기 200g","v":[296,6,65,0.8,6,1],"g":"곡"},{"n":"잡곡밥 2/3공기","u":"130g","v":[195,4,42,1,3,2.3],"g":"곡"},{"n":"배추김치","u":"1접시 40g","v":[12,0.8,2,0.2,240,1],"g":"채"},{"n":"깍두기","u":"1접시 40g","v":[14,0.7,3,0.1,230,1],"g":"채"},{"n":"총각김치","u":"1접시 40g","v":[15,1,3,0.1,230,1.2],"g":"채"},{"n":"열무김치","u":"1접시 50g","v":[15,1,3,0.1,280,1.2],"g":"채"},{"n":"파김치","u":"1접시 30g","v":[16,0.9,3,0.3,250,1],"g":"채"},{"n":"삶은 계란","u":"1개","v":[70,6.3,0.5,4.8,68,0],"g":"단"},{"n":"계란후라이","u":"1개","v":[95,6.3,0.5,7.5,130,0],"g":"단"},{"n":"고등어구이","u":"1토막 90g","v":[230,20,0,16,350,0],"g":"단"},{"n":"삼치구이","u":"1토막 100g","v":[190,21,0,11,300,0],"g":"단"},{"n":"연어구이","u":"1토막 100g","v":[210,21,0,13,250,0],"g":"단"},{"n":"생두부","u":"반 모 150g","v":[145,14,5.5,7,8,1.5],"g":"단"},{"n":"닭가슴살","u":"1팩 100g","v":[115,23,1,2,350,0],"g":"단"},{"n":"구운 김","u":"5장","v":[25,1.5,1.5,1.5,60,1],"g":"채"},{"n":"쌈채소","u":"1접시 80g","v":[16,1.2,3,0.3,15,2],"g":"채"},{"n":"채소 샐러드","u":"1접시 100g(드레싱 1큰술)","v":[70,1.3,6,4.5,130,2.2],"g":"채"},{"n":"데친 브로콜리","u":"1접시 80g","v":[25,2.5,4.5,0.2,15,2.5],"g":"채"},{"n":"그릭요거트","u":"무가당 150g","v":[130,11,8,6.5,60,0],"g":"유"},{"n":"우유","u":"1컵 200ml","v":[130,6.4,9.5,7.4,100,0],"g":"유"},{"n":"두유","u":"1팩 190ml","v":[110,7,8,5,130,1.5],"g":"단"},{"n":"슬라이스 치즈","u":"1장","v":[60,3.5,1,4.8,200,0],"g":"유"},{"n":"바나나","u":"1개","v":[90,1.1,23,0.2,1,2.2],"g":"과"},{"n":"귤","u":"2개","v":[80,1.3,20,0.2,2,3],"g":"과"},{"n":"사과","u":"반 개","v":[70,0.3,19,0.2,1,2.5],"g":"과"},{"n":"견과류","u":"한 줌 25g","v":[150,5,5,13,5,2.3],"g":""},{"n":"고구마","u":"1개 150g","v":[210,2.3,50,0.3,22,4],"g":"곡"},{"n":"통밀빵","u":"2장","v":[180,8,32,2.5,320,4.5],"g":"곡"},{"n":"식빵","u":"2장","v":[190,6,35,2.5,330,1.6],"g":"곡"},{"n":"라면","u":"1봉지","v":[500,10,79,16,1750,3],"g":"곡"},{"n":"치킨","u":"3조각 250g","v":[650,45,25,40,1300,1],"g":"단","k":"out"},{"n":"피자","u":"2조각","v":[560,24,62,23,1250,3.5],"g":"곡","k":"out"},{"n":"짜장면","u":"1그릇","v":[780,20,125,20,2300,6],"g":"곡","k":"out"},{"n":"짬뽕","u":"1그릇","v":[690,33,95,18,3900,8],"g":"곡","k":"out"},{"n":"김밥","u":"1줄","v":[480,12,75,14,1000,3.5],"g":"곡","k":"out"},{"n":"회사 점심","u":"한 끼","v":[750,32,100,24,1520,6],"g":"곡단채","k":"out"},{"n":"배달·외식 한 끼","u":"한 끼","v":[800,35,95,30,1520,6],"g":"곡단","k":"out"},{"n":"떡국","u":"1그릇(떡 180g·소고기 60g·계란 1개)","v":[626,26.7,96.6,13.5,1433,2.6],"g":"곡단","k":"home"},{"n":"남은 반찬 비빔밥","u":"1그릇(밥·나물·계란·고추장 1/2큰술)","v":[480,15,78,12,650,7],"g":"곡단채","k":"home"},{"n":"커피","u":"아메리카노","v":[10,0.5,1.5,0,10,0],"g":""},{"n":"맥주","u":"1캔 355ml","v":[150,1.5,12,0,15,0],"g":""},{"n":"소주","u":"반 병","v":[200,0,0,0,0,0],"g":""},{"n":"단백질 음료","u":"1회분","v":[130,24,5,2,150,0],"g":"단"}],"nut":{"7":[141,8.8,9.9,6.9,562,0.4],"13":[486,29.5,28.4,28.1,912,1.6],"46":[511,39.5,20.8,29.3,1319,1.6],"78":[452,37.1,0.1,33.3,686,0],"172":[468,30.3,17.1,31.4,806,3.2],"181":[51,3.9,3.7,3.2,354,1.9],"191":[219,13.8,14.9,11.6,974,2.9],"192":[808,43.7,88.5,32.7,1091,6.8],"212":[197,15.3,7,12.4,1399,2.2],"226":[47,3.6,7.9,0.8,1044,3.1],"235":[68,1.5,7.1,4.2,605,2.8],"238":[126,18.1,10.2,1.6,1195,2.7],"241":[58,4.8,9.3,1.2,952,4.2],"242":[50,4.6,7.6,1,1027,3.2],"243":[234,8.7,21.9,12.3,1086,1.4],"244":[54,5.9,7.1,0.9,887,3],"245":[510,34,22.4,31.7,1006,1.4],"246":[469,36.2,20.2,26.7,422,1.6],"247":[292,13.7,24.7,15.3,1127,1.9],"248":[464,38.1,31.5,19.6,1554,1.5],"249":[345,31.9,3.9,22.3,809,1.5],"250":[775,38.4,101.7,22.4,2487,2.8],"251":[615,23.7,92.5,15.4,1669,2.2],"252":[457,40.9,22.3,24,1473,5.6],"253":[126,8.5,6.4,6.9,416,0.3],"254":[118,6.4,8.4,6.4,434,0.2]},"weeks":[{"start":"2026-12-21","days":[null,null,null,null,null,null,{"b":[{"n":"잡곡밥"},{"n":"계란후라이","q":2},{"n":"구운 김"},{"n":"배추김치"}],"l":[{"n":"잡곡밥"},{"r":"46","t":"오늘 조리"},{"n":"쌈채소"},{"n":"귤"}],"d":[{"n":"잡곡밥"},{"r":"238","t":"오늘 조리","h":1},{"r":"181","t":"오늘 조리"},{"n":"생두부"}],"s":[{"n":"그릭요거트"},{"n":"바나나"}],"w":"아침은 집에 있는 것으로 → 장보기 → 점심 무조림 45분 → 저녁 국·콩나물무침 약 1시간"}],"prep":[{"d":"12.27(일)","m":"점심 45분 · 저녁 약 1시간","i":[{"r":"46","t":"점심. 2~3인분(닭다리살 500g)"},{"r":"238","t":"5~6인분 수정본으로. 오늘 저녁과 월·수 아침에 먹음"},{"r":"181","t":"일·월·화 저녁 반찬"},{"t":"계란 삶기 · 1인 3개(월·화)"}]}],"shop":[{"d":"1차 · 12.27(일)","i":[["오징어 2마리","오징어"],["무 1개(국 반 개, 무조림 300g)","무"],["닭다리살 500g","닭고기"],["생강 · 쪽파","생강"],["두부 1인 반 모(저녁)","두부"],["다시마 2장","다시마"],["콩나물 1봉(360g), 3명 이상이면 500g","콩나물"],["돼지 앞다리살 또는 목전지 600g","돼지고기(목살·앞다리 등)"],["고등어 1인 1토막"],["쌈채소 넉넉히(일·월·화·수)"],["대파 1단","대파"],["양파 1망","양파"],["청양고추 · 홍고추","청양고추"],["계란 30구","계란"],["그릭요거트 무가당(1인 하루 150g)"],["우유","우유"],["통밀빵"],["바나나 · 귤 · 사과"]]}]},{"start":"2026-12-28","days":[{"b":[{"n":"잡곡밥"},{"r":"238","t":"어제 끓인 국 · 2끼째","h":1},{"n":"삶은 계란"},{"n":"귤"}],"l":[{"n":"회사 점심","h":1}],"d":[{"n":"잡곡밥"},{"n":"고등어구이"},{"r":"181"},{"n":"쌈채소"}],"s":[{"n":"그릭요거트"},{"n":"바나나"}],"w":"생선만 굽기 · 15분"},{"b":[{"n":"그릭요거트"},{"n":"바나나"},{"n":"통밀빵"},{"n":"삶은 계란","q":2}],"l":[{"n":"회사 점심","h":1}],"d":[{"n":"잡곡밥"},{"r":"172","t":"오늘 조리"},{"n":"쌈채소"},{"r":"181"}],"s":[{"n":"우유"},{"n":"귤"}],"w":"제육만 볶기 · 25분"},{"b":[{"n":"잡곡밥"},{"r":"238","t":"남은 국 · 3끼째","h":1},{"n":"계란후라이"}],"l":[{"n":"회사 점심","h":1}],"d":[{"n":"잡곡밥"},{"r":"191","t":"오늘 조리"},{"r":"235","t":"오늘 조리"},{"n":"쌈채소"}],"s":[{"n":"그릭요거트"},{"n":"사과"}],"w":"주중 조리일 · 약 1시간 10분(국은 내일 먹을 것)"},{"b":[{"n":"잡곡밥"},{"r":"226","t":"어제 끓인 국 · 1끼째","h":1},{"n":"삶은 계란","q":2}],"l":[{"n":"회사 점심","h":1}],"d":[{"n":"잡곡밥"},{"r":"78","t":"오늘 조리"},{"n":"채소 샐러드"},{"r":"235","t":"남은 반찬"}],"s":[{"n":"우유"},{"n":"귤"}],"w":"닭만 굽기 · 25분"},{"b":[{"n":"떡국","t":"새해 첫날","h":1},{"n":"귤"}],"l":[{"n":"고구마"},{"n":"우유"},{"n":"삶은 계란","q":2},{"n":"사과"}],"d":[{"n":"잡곡밥"},{"r":"13","t":"오늘 조리"},{"n":"쌈채소"},{"n":"배추김치"}],"s":[{"n":"그릭요거트"}],"w":"떡국 20분 · 목살 30분(재우기 별도)"},{"b":[{"n":"잡곡밥"},{"r":"226","t":"남은 국 · 2끼째","h":1},{"r":"191","t":"남은 반찬"}],"l":[{"n":"통밀빵"},{"n":"계란후라이"},{"n":"우유"},{"n":"바나나"}],"d":[{"n":"배달·외식 한 끼","t":"요리 쉬는 끼니","h":1},{"n":"쌈채소"}],"s":[{"n":"그릭요거트"},{"n":"견과류"}],"w":"따로 하는 요리 없음"},{"b":[{"n":"그릭요거트"},{"n":"사과"},{"n":"삶은 계란","q":2},{"n":"고구마"}],"l":[{"r":"192","t":"오늘 조리"},{"n":"귤"}],"d":[{"n":"잡곡밥"},{"r":"212","t":"오늘 조리","h":1},{"n":"삼치구이"},{"n":"데친 브로콜리"}],"s":[{"n":"우유"},{"n":"바나나"}],"w":"콩나물밥 20분 · 다음 주 국 끓이기 50분"}],"prep":[{"d":"12.27(일)","m":"점심 45분 · 저녁 약 1시간","i":[{"r":"46","t":"점심. 2~3인분(닭다리살 500g)"},{"r":"238","t":"5~6인분 수정본으로. 오늘 저녁과 월·수 아침에 먹음"},{"r":"181","t":"일·월·화 저녁 반찬"},{"t":"계란 삶기 · 1인 3개(월·화)"}]},{"d":"12.30(수)","m":"약 1시간 10분","i":[{"r":"226","t":"목·토 아침에 먹음"},{"r":"191","t":"수 저녁, 토 아침"},{"r":"235","t":"수·목 저녁"},{"t":"계란 삶기 · 1인 4개(목·금)"}]},{"d":"1.3(일)","m":"약 1시간 10분","i":[{"r":"192","t":"점심. 2인분 기준이라 식구 수에 맞춰 나눠 볶기"},{"r":"212","t":"저녁. 3~4인분이라 다음 주 아침까지 먹으려면 늘려 끓이고 간은 맛보며 맞추기"}]}],"shop":[{"d":"1차 · 12.27(일)","i":[["오징어 2마리","오징어"],["무 1개(국 반 개, 무조림 300g)","무"],["닭다리살 500g","닭고기"],["생강 · 쪽파","생강"],["두부 1인 반 모(저녁)","두부"],["다시마 2장","다시마"],["콩나물 1봉(360g), 3명 이상이면 500g","콩나물"],["돼지 앞다리살 또는 목전지 600g","돼지고기(목살·앞다리 등)"],["고등어 1인 1토막"],["쌈채소 넉넉히(일·월·화·수)"],["대파 1단","대파"],["양파 1망","양파"],["청양고추 · 홍고추","청양고추"],["계란 30구","계란"],["그릭요거트 무가당(1인 하루 150g)"],["우유","우유"],["통밀빵"],["바나나 · 귤 · 사과"]]},{"d":"2차 · 12.30(수)","i":[["알배추 1통(600g)","배추·알배추"],["팽이버섯 1봉","팽이버섯"],["두부 1모(500g)","두부"],["염장 미역줄기 2팩(600g)","미역줄기"],["닭다리살 1인 200g"],["돼지 목살 600g","돼지고기(목살·앞다리 등)"],["떡국떡 1인 180g","떡국떡"],["소고기 국거리 230g + 떡국용 1인 60g","소고기"],["샐러드 채소 · 쌈채소"],["고구마"],["견과류"]]},{"d":"3차 · 1.2(토)~3(일)","i":[["삼치 1인 1토막"],["브로콜리 1송이"],["소고기 다짐육 300g","다진 고기"],["콩나물 1봉(300g)","콩나물"],["표고버섯 2개","표고버섯"],["쪽파","쪽파"],["건미역 20g"]]}]}],"goal":{"k":2500,"p":65,"na":2300}}/*END-PLAN*/;
 const FOOD = Object.fromEntries(PLAN.food.map(f => [f.n, f]));
 const MEAL_NAME = { b: '아침', l: '점심', d: '저녁', s: '간식' }, WD = ['일', '월', '화', '수', '목', '금', '토'];
 const KINDS = { home: '집에서 만듦', buy: '구입', kin: '친척집', out: '배달·외식' };
@@ -1486,7 +1530,10 @@ const weekOf = s => addDay(s, -((dayObj(s).getDay() + 6) % 7));            // �
 const shortDay = s => { const d = dayObj(s); return (d.getMonth() + 1) + '.' + d.getDate(); };
 const nowMeal = () => { const t = new Date().getHours(); return t >= 4 && t < 10 ? 'b' : t >= 10 && t < 15 ? 'l' : t >= 17 && t < 22 ? 'd' : 's'; };
 const planWeek = day => PLAN.weeks.find(w => w.start === weekOf(day)) || null;
-function planDay(day) { const w = planWeek(day); return w ? w.days[(dayObj(day).getDay() + 6) % 7] : null; }
+function planDay(day) {                                // 짜 둔 식단 + 내가 바꾼 끼니
+  const w = planWeek(day), b = w ? w.days[(dayObj(day).getDay() + 6) % 7] : null, p = (S.meals[day] || {}).p;
+  return p ? { ...(b || {}), ...p } : b;
+}
 const shortName = n => String(n).replace(/\s*\([^)]*\)\s*$/, '');
 const itemName = it => { const r = it.r && getRecipe(it.r); return r ? shortName(r.name) : it.n; };
 const isSoup = it => { const r = it.r && getRecipe(it.r); return !!(r && /국|찌개/.test(r.cat || '')) || it.n === '떡국'; };
@@ -1549,23 +1596,25 @@ function setView(v) {
 function goDay(d) { S.ui.day = d; renderMeal(); }
 function mealRow(it, day, k, i) {                        // i가 있으면 먹은 기록, 없으면 짜 둔 식단
   const logged = i != null, v = itemNut(it), nth = logged && it.r ? nthMeal(it.r, day, k) : 0;
-  const sub = [it.t, !logged && !it.r ? (FOOD[it.n] || {}).u : '', it.q && it.q !== 1 ? (it.q === .5 ? '절반' : (it.r ? it.q + '인분' : '×' + it.q)) : '', nth > 1 ? nth + '끼째' : '', it.h ? '국물 절반' : ''].filter(Boolean).join(' · ');
+  const inStock = !logged && dishOf(it), r0 = !logged && !inStock && it.r && getRecipe(it.r), lack = r0 ? match(r0).missing.map(q => q.any[0]) : [];
+  const sub = [inStock ? '집에 있음' : lack.length ? '없는 재료: ' + lack.slice(0, 3).join(', ') + (lack.length > 3 ? ' 외 ' + (lack.length - 3) : '') : '', it.t, !logged && !it.r ? (FOOD[it.n] || {}).u : '', it.q && it.q !== 1 ? (it.q === .5 ? '절반' : (it.r ? it.q + '인분' : '×' + it.q)) : '', nth > 1 ? nth + '끼째' : '', it.h ? '국물 절반' : ''].filter(Boolean).join(' · ');
   return h('li', null,
     h('button', { type: 'button', class: 'mi' + (it.r && !logged ? ' rc' : ''), onclick: () => logged ? editItem(day, k, i) : it.r ? openDetail(it.r) : null, disabled: !logged && !it.r },
       h('b', null, itemName(it)), logged && it.k ? h('span', { class: 'kd', 'data-k': it.k }, KINDS[it.k]) : null, sub ? h('small', null, sub) : null),
     v ? h('span', { class: 'kc' }, Math.round(v[0]) + 'kcal') : null);
 }
 function mealCard(day, k) {
-  const log = (S.meals[day] || {})[k] || [], pd = planDay(day), plan = (pd && pd[k]) || [], future = day > today();
-  const add = h('button', { type: 'button', class: 'btn small', onclick: () => pickFood(day, k) }, log.length ? '더 넣기' : future ? '미리 적기' : plan.length ? '다르게 먹음' : '먹은 것 넣기');
+  const log = (S.meals[day] || {})[k] || [], pd = planDay(day), plan = (pd && pd[k]) || [], future = day > today(), a = adhere(day, k);
+  const add = h('button', { type: 'button', class: 'btn small', onclick: () => pickFood(day, k) }, log.length ? '더 넣기' : plan.length ? '다르게 먹음' : '먹은 것 넣기'), fix = h('button', { type: 'button', class: 'btn small', 'data-fix': k, onclick: () => pickFood(day, k, true) }, plan.length ? '식단 바꾸기' : '식단 짜기');
   return h('section', { class: 'mcard', 'data-meal': k },
-    h('div', { class: 'mh' }, h('h3', null, MEAL_NAME[k]), h('span', { class: 'st' + (log.length ? ' on' : '') }, log.length ? '먹은 기록' : plan.length ? '식단' : ''), log.length ? add : null),
+    h('div', { class: 'mh' }, h('h3', null, MEAL_NAME[k]), h('span', { class: 'st' + (log.length ? ' on' : ''), 'data-a': log.length ? a : null }, log.length ? ADH[a] || (log.some(x => x.k === 'out') ? ADH.out : '먹은 기록') : plan.length ? '식단' : ''), log.length ? add : day >= today() ? fix : null),
     log.length ? h('ul', { class: 'mlist' }, log.map((it, i) => mealRow(it, day, k, i)))
       : plan.length ? h('ul', { class: 'mlist plan' }, plan.map(it => mealRow(it, day, k))) : null,
-    log.length ? null : h('div', { class: 'mbtns' },
+    leftRows(day, k),
+    log.length || future ? null : h('div', { class: 'mbtns' },
       plan.length && !future ? h('button', { type: 'button', class: 'btn small primary', onclick: () => {
         addMeal(day, k, plan); render(); toast(MEAL_NAME[k] + ' 기록함', () => { while (((S.meals[day] || {})[k] || []).length) removeMeal(day, k, 0); render(); });
-      } }, '이대로 먹음') : null, add));
+      } }, '이대로 먹음') : null, add, h('button', { type: 'button', class: 'btn small', onclick: () => { addMeal(day, k, [{ n: '배달·외식 한 끼', k: 'out' }]); render(); toast(MEAL_NAME[k] + ' 밖에서 먹음', () => { while (((S.meals[day] || {})[k] || []).length) removeMeal(day, k, 0); render(); }); } }, '밖에서 먹음')));
 }
 function gauge(label, val, unit, goal, text, low) {
   return h('div', null, h('small', null, label), h('b', null, Math.round(val).toLocaleString('ko-KR'), h('i', null, unit)),
@@ -1579,24 +1628,26 @@ function nutCard(title, x, note) {
     h('p', { class: 'hint' }, '탄수화물 ' + pc(2) + '% · 단백질 ' + pc(1) + '% · 지방 ' + pc(3) + '% · 식이섬유 ' + Math.round(x.t[5]) + 'g' + (x.miss ? '. 영양값이 없는 음식 ' + x.miss + '개는 합계에서 빠짐' : '') + (note ? '. ' + note : '')));
 }
 function renderMeal() {
-  const day = S.ui.day || today(), mon = weekOf(day), now = today(), w = planWeek(day), box = $('meal');
+  const day = S.ui.day || today(), mon = weekOf(day), now = today(), home = S.ui.mseg === 'home', w = planWeek(day), box = $('meal');
   const seg = (v, t) => h('button', { type: 'button', 'aria-pressed': S.ui.mseg === v ? 'true' : 'false', onclick: () => { S.ui.mseg = v; renderMeal(); } }, t);
-  const parts = [h('div', { class: 'mtop' }, h('h2', null, shortDay(mon) + ' ~ ' + shortDay(addDay(mon, 6))),
+  const parts = [home ? h('div', { class: 'mtop' }, h('h2', null, '집에 있는 것')) : h('div', { class: 'mtop' }, h('h2', null, shortDay(mon) + ' ~ ' + shortDay(addDay(mon, 6))),
       h('button', { type: 'button', class: 'btn icon', 'aria-label': '지난주', onclick: () => goDay(addDay(day, -7)) }, '‹'),
       h('button', { type: 'button', class: 'btn small', onclick: () => goDay(now) }, '오늘'),
       h('button', { type: 'button', class: 'btn icon', 'aria-label': '다음 주', onclick: () => goDay(addDay(day, 7)) }, '›')),
-    h('div', { class: 'seg', role: 'group', 'aria-label': '식단 보기' }, seg('day', '하루'), seg('week', '한 주'))];
-  if (S.ui.mseg === 'day') {
-    const o = S.meals[day], pd = planDay(day), x = sumDay(o && cleanMeal(o) ? o : pd);
+    h('div', { class: 'seg', role: 'group', 'aria-label': '식단 보기' }, seg('day', '하루'), seg('week', '한 주'), seg('home', '집에 있는 것'))];
+  if (home) parts.push(...renderHome());
+  else if (S.ui.mseg === 'day') {
+    const o = hasLog(day) ? S.meals[day] : null, pd = planDay(day), x = sumDay(o || pd);
     parts.push(h('div', { class: 'days' }, [0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDay(mon, i);
-      return h('button', { type: 'button', class: (S.meals[d] ? 'has ' : '') + (d === now ? 'now' : ''), 'aria-pressed': d === day ? 'true' : 'false', 'aria-label': shortDay(d) + ' ' + WD[dayObj(d).getDay()] + '요일' + (S.meals[d] ? ', 기록 있음' : ''), onclick: () => goDay(d) }, WD[dayObj(d).getDay()], h('b', null, dayObj(d).getDate()), h('i')); })));
-    if (pd && !o) parts.push(h('p', { class: 'hint', style: 'padding:0 4px' }, '이날 할 일: ' + pd.w),
+      return h('button', { type: 'button', class: (hasLog(d) ? 'has ' : '') + (d === now ? 'now' : ''), 'aria-pressed': d === day ? 'true' : 'false', 'aria-label': shortDay(d) + ' ' + WD[dayObj(d).getDay()] + '요일' + (hasLog(d) ? ', 기록 있음' : ''), onclick: () => goDay(d) }, WD[dayObj(d).getDay()], h('b', null, dayObj(d).getDate()), h('i')); })));
+    if (pd && pd.w && !o) parts.push(h('p', { class: 'hint', style: 'padding:0 4px' }, '이날 할 일: ' + pd.w),
       h('button', { type: 'button', class: 'btn small', id: 'goShop', onclick: () => { S.ui.mseg = 'week'; renderMeal(); const c = $('shopCard'); if (c) c.scrollIntoView({ block: 'center' }); } }, '장보기 · 조리 목록'));
-    if (!w && !o) parts.push(h('p', { class: 'hint', style: 'padding:0 4px' }, '이 주는 짜 둔 식단이 없습니다. 먹은 것만 기록할 수 있습니다.'),
+    if (!w && !o && !pd) parts.push(h('p', { class: 'hint', style: 'padding:0 4px' }, '이 주는 짜 둔 식단이 없습니다. 먹은 것만 기록할 수 있습니다.'),
       PLAN.weeks.length ? h('button', { type: 'button', class: 'btn small', onclick: () => goDay(PLAN.weeks[PLAN.weeks.length - 1].start) }, '짜 둔 식단 보기 (' + shortDay(PLAN.weeks[PLAN.weeks.length - 1].start) + ' ~)') : null);
     parts.push(...MEAL_KEYS.map(k => mealCard(day, k)));
     if (x.n) parts.push(nutCard(o ? '이날 먹은 양' : '이날 식단', x));
   } else {
+    parts.push(adhereCard(mon));
     parts.push(h('section', { class: 'mcard', style: 'gap:0' }, [0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDay(mon, i), o = S.meals[d] || {}, pd = planDay(d) || {};
       return h('button', { type: 'button', class: 'wk', onclick: () => { S.ui.mseg = 'day'; goDay(d); window.scrollTo({ top: 0 }); } }, h('div', { class: 'wd' }, WD[dayObj(d).getDay()], h('small', null, shortDay(d))),
         h('div', null, MEAL_KEYS.map(k => { const lg = (o[k] || []).length, a = lg ? o[k] : pd[k] || [];
@@ -1613,7 +1664,7 @@ function renderMeal() {
 }
 // 먹은 음식 고르기: 레시피·자주 먹는 음식에서 찾거나, 이름을 그대로 넣음
 let pickState = null;
-function pickFood(day, k) { pickState = { day, k, q: '' }; drawPick(); if (!$('dlgMeal').open) $('dlgMeal').showModal(); }
+function pickFood(day, k, plan) { pickState = { day, k, q: '', plan: !!plan }; drawPick(); if (!$('dlgMeal').open) $('dlgMeal').showModal(); }
 function recentItems() {
   const m = new Map();
   for (const d of Object.keys(S.meals).sort().reverse().slice(0, 60)) for (const k of MEAL_KEYS) for (const it of S.meals[d][k] || []) {
@@ -1622,29 +1673,30 @@ function recentItems() {
   return [...m.values()].sort((a, b) => b.c - a.c).slice(0, 14).map(x => x.it);
 }
 function drawPick() {
-  const { day, k } = pickState, list = h('div', { class: 'pick', id: 'pickList' });
-  const inp = h('input', { class: 'field', id: 'pickQ', type: 'search', placeholder: '음식·레시피 이름', autocomplete: 'off', 'aria-label': '먹은 음식 찾기' }); inp.value = pickState.q;
-  const inLog = it => ((S.meals[day] || {})[k] || []).some(x => it.r ? x.r === it.r : !x.r && x.n === it.n);
+  const { day, k, plan } = pickState, curOf = () => plan ? planList(day, k) : (S.meals[day] || {})[k] || [];
+  const putIn = its => plan ? setPlan(day, k, [...curOf(), ...its]) : addMeal(day, k, its), takeOut = i => plan ? setPlan(day, k, curOf().filter((_, j) => j !== i)) : removeMeal(day, k, i), list = h('div', { class: 'pick', id: 'pickList' });
+  const inp = h('input', { class: 'field', id: 'pickQ', type: 'search', placeholder: '음식·레시피 이름', autocomplete: 'off', 'aria-label': '음식 찾기' }); inp.value = pickState.q;
+  const inLog = it => curOf().some(x => it.r ? x.r === it.r : !x.r && x.n === it.n);
   const chip = it => h('button', { type: 'button', class: 'chip' + (inLog(it) ? ' in' : ''), onclick: () => {
-    const cur = ((S.meals[day] || {})[k] || []), i = cur.findIndex(x => it.r ? x.r === it.r : !x.r && x.n === it.n);
-    if (i >= 0) removeMeal(day, k, i); else addMeal(day, k, [it]); fill(); } }, (inLog(it) ? '✓ ' : '') + (it.r ? itemName(it) : it.n));
+    const cur = curOf(), i = cur.findIndex(x => it.r ? x.r === it.r : !x.r && x.n === it.n);
+    if (i >= 0) takeOut(i); else putIn([it]); fill(); } }, (inLog(it) ? '✓ ' : '') + (it.r ? itemName(it) : it.n));
   const sec = (t, items) => items.length ? h('div', null, h('h4', null, t), h('div', { class: 'chips' }, items.map(chip))) : null;
   function fill() {
     const q = low(pickState.q).trim(), ws = q.split(/\s+/).filter(Boolean).map(variants), hit = name => ws.every(v => v.some(x => low(name).includes(x)));
-    const cur = (S.meals[day] || {})[k] || [], out = [];
-    if (cur.length) out.push(h('p', { class: 'hint', role: 'status' }, '넣은 음식 ' + cur.length + '개: ' + cur.map(itemName).join(', ')));
+    const cur = curOf(), out = [];
+    if (plan && cur.length) out.push(sec('지금 식단 (누르면 빠짐)', cur)); else if (cur.length) out.push(h('p', { class: 'hint', role: 'status' }, '넣은 음식 ' + cur.length + '개: ' + cur.map(itemName).join(', ')));
     if (!q) {
       const pd = planDay(day), rec = recentItems();
-      out.push(sec('이날 식단에 있는 음식', pd ? pd[k] : []), sec('자주 먹은 음식', rec), sec('기본 음식', PLAN.food.filter(f => !/회사 점심|배달·외식 한 끼/.test(f.n)).map(f => ({ n: f.n }))), sec('밖에서 먹음', [{ n: '회사 점심' }, { n: '배달·외식 한 끼' }]));
+      out.push(sec('집에 있는 반찬', stockList('dish').map(x => ({ n: x.n, r: x.r, k: x.k }))), sec('이날 식단에 있는 음식', !plan && pd ? pd[k] || [] : []), plan ? sec('산 재료로 만들 요리', ideas().map(x => ({ r: x.r.id, n: x.r.name }))) : null, sec('자주 먹은 음식', rec), sec('기본 음식', PLAN.food.filter(f => !/회사 점심|배달·외식 한 끼/.test(f.n)).map(f => ({ n: f.n }))), sec('밖에서 먹음', [{ n: '회사 점심' }, { n: '배달·외식 한 끼' }]));
     } else {
       const t = pickState.q.trim().slice(0, 40), fs = PLAN.food.filter(f => hit(f.n)).map(f => ({ n: f.n })), rs = allRecipes().filter(r => hit(r.name)).slice(0, 14).map(r => ({ r: r.id, n: r.name }));
       out.push(sec('음식', fs), sec('레시피', rs),
-        h('div', { id: 'pickNew' }, h('h4', null, '‘' + t + '’ 이름 그대로 넣기'), h('div', { class: 'chips' }, Object.keys(KINDS).map(kd => h('button', { type: 'button', class: 'chip', 'data-k': kd, onclick: () => { addMeal(day, k, [{ n: t, k: kd }]); pickState.q = ''; inp.value = ''; fill(); } }, KINDS[kd])))));
+        h('div', { id: 'pickNew' }, h('h4', null, '‘' + t + '’ 이름 그대로 넣기'), h('div', { class: 'chips' }, Object.keys(KINDS).map(kd => h('button', { type: 'button', class: 'chip', 'data-k': kd, onclick: () => { putIn([{ n: t, k: kd }]); pickState.q = ''; inp.value = ''; fill(); } }, KINDS[kd])))));
     }
     list.replaceChildren(...out.filter(Boolean));
   }
   inp.addEventListener('input', () => { pickState.q = inp.value; fill(); });
-  $('mealBox').replaceChildren(h('div', { class: 'dhead' }, h('h2', null, shortDay(day) + ' ' + MEAL_NAME[k]), h('button', { type: 'button', class: 'btn small primary', onclick: () => $('dlgMeal').close() }, '완료')),
+  $('mealBox').replaceChildren(h('div', { class: 'dhead' }, h('h2', null, shortDay(day) + ' ' + MEAL_NAME[k] + (plan ? ' 식단' : '')), h('button', { type: 'button', class: 'btn small primary', onclick: () => $('dlgMeal').close() }, '완료')),
     h('div', { class: 'dbody' }, inp, list));
   fill();
 }
@@ -1667,6 +1719,296 @@ function ateBlock(id) {
   return h('div', { class: 'done ate' }, h('button', { type: 'button', class: 'dbtn', 'aria-pressed': i >= 0 ? 'true' : 'false', onclick: () => { if (i >= 0) removeMeal(d, k, i); else addMeal(d, k, [{ r: id }]); render(); openDetail(id, true); } },
       h('b', { 'aria-hidden': 'true' }, i >= 0 ? '✓' : '+'), '오늘 ' + MEAL_NAME[k] + (i >= 0 ? '으로 기록함' : '으로 기록')),
     days.length ? h('span', { class: 'dv' }, '먹은 날 ' + days.length + '일 · 최근 ' + dateText(days[days.length - 1])) : null);
+}
+
+/* ---------- 집에 있는 것: 반찬(많음·조금)과 산 재료(남은 양) ----------
+   S.stock[id] = 반찬 {t:'dish', n, r?, k?, day, lv, m?} · 재료 {t:'ing', n, tag, day, q?, q0?, u?, lv?} · 설정 {t:'set', fam, last}
+   다 먹거나 다 쓴 것은 지우지 않고 end(끝난 날)·how('' 또는 'toss')를 적어 기록으로 남김. 재료의 use = [{d, r, q}] 요리에 쓴 내역, short = 모자랐던 양, p = 산 값(원) */
+const LV = { 2: '많음', 1: '조금', 0: '다 먹음' }, SIDE = /반찬/;
+let idSeq = 0;                                          // 한꺼번에 넣은 것도 적은 순서대로 보이게
+const newId = () => 's' + Date.now().toString(36) + String(idSeq++ % 100).padStart(2, '0') + Math.random().toString(36).slice(2, 5);
+const stockList = t => Object.entries(S.stock).filter(([, x]) => x.t === t && !x.end).map(([id, x]) => ({ id, ...x })).sort((a, b) => a.day < b.day ? -1 : a.day > b.day ? 1 : a.id < b.id ? -1 : 1);
+const pastList = t => Object.entries(S.stock).filter(([, x]) => x.t === t && x.end).map(([id, x]) => ({ id, ...x })).sort((a, b) => a.end < b.end ? 1 : a.end > b.end ? -1 : a.id < b.id ? 1 : -1);
+const ended = (x, how) => { const y = { ...x, end: today() }; if (how) y.how = how; if (y.t === 'ing' && y.q != null) { if (how) y.toss = y.q; y.q = 0; } return y; };
+const famSet = () => ({ t: 'set', fam: 6, last: {}, ...(S.stock._set || {}) });
+const spanDays = (a, b) => Math.round((dayObj(b) - dayObj(a)) / 864e5) + 1, daysIn = d => spanDays(d, today());
+const sameFood = (a, b) => a.r || b.r ? a.r === b.r : a.n === b.n;
+const dishOf = it => stockList('dish').find(x => sameFood(x, it));
+const num = x => String(Math.round(x * 10) / 10);
+const qText = (q, u) => q == null ? '' : u === 'g' && q >= 1000 ? num(q / 1000) + 'kg' : u === 'ml' && q >= 1000 ? num(q / 1000) + 'L' : num(q) + u;
+function putStock(id, x) {
+  if (x) S.stock[id] = x; else delete S.stock[id];
+  saveLocal(); Cloud.stockSeq[id] = (Cloud.stockSeq[id] || 0) + 1; Cloud.pendingStock.add(id); saveDirty(); if (Cloud.be) pushStock(id);
+}
+// 산 재료가 있으면 '지금 있는 재료'에도 켜고, 다 쓰면 끔(기본 양념은 건드리지 않음)
+function syncHave(tags) {
+  let ch = false; const on = new Set(stockList('ing').map(x => x.tag));
+  for (const t of new Set(tags)) { if (!t || S.pantry.has(t)) continue; if (on.has(t) !== S.have.has(t)) { on.has(t) ? S.have.add(t) : S.have.delete(t); ch = true; } }
+  if (ch) changedMeta();
+}
+// 여러 항목을 한꺼번에 바꾸고 되돌리기까지
+function editStock(changes, text) {
+  const back = Object.keys(changes).map(id => [id, S.stock[id] ? clone(S.stock[id]) : null]), tags = [];
+  const go = list => { for (const [id, x] of list) { tags.push((S.stock[id] || {}).tag, (x || {}).tag); putStock(id, x); } syncHave(tags); };
+  go(Object.entries(changes)); const undoIt = () => { go(back); render(); };
+  if (text) toast(text, undoIt); return undoIt;
+}
+const UNIT = '(kg|g|ml|l|리터|모|개|구|봉지|봉|팩|마리|단|통|포기|망|줌|장|캔|병|쪽|알|입|판|대|근)(?![a-z가-힣])', QTY = '(\\d+/\\d+|\\d+(?:\\.\\d+)?)\\s*(?:[~∼-]\\s*(\\d+(?:\\.\\d+)?)\\s*)?' + UNIT;
+const frac = s => s.includes('/') ? s.split('/')[0] / s.split('/')[1] : +s;
+function normQ(m) {
+  let q = frac(m[1]), u = m[3].toLowerCase(); if (m[2]) q = (q + +m[2]) / 2;
+  if (u === 'kg') { q *= 1000; u = 'g'; } else if (u === '근') { q *= 600; u = 'g'; } else if (u === 'l' || u === '리터') { q *= 1000; u = 'ml'; } else if (/^(구|알|입)$/.test(u)) u = '개'; else if (u === '봉지') u = '봉'; else if (u === '판') { q *= 30; u = '개'; }
+  return { q, u };
+}
+// 쇼핑몰 상품 이름에 흔한 부위·크기 이름은 레시피 재료 이름으로 바꿔 줌
+const ALIAS = [[/삼겹|목살|앞다리|뒷다리|목전지|전지|후지|제육|한돈/, n => /삼겹/.test(n) ? '삼겹살' : /등뼈/.test(n) ? '돼지 등뼈' : /갈비/.test(n) ? '돼지갈비' : '돼지고기(목살·앞다리 등)'], [/차돌/, '차돌박이'], [/우삼겹/, '우삼겹'], [/한우|국거리|양지|사태|척아이롤|부채살|불고기감|소목심/, '소고기'], [/대란|특란|왕란|유정란|달걀|계란/, '계란'], [/닭|영계/, '닭고기']];
+function tagOf(name) { const t = Tagger.tagText(String(name).replace(/[()[\]]/g, ' '))[0]; if (t) return t.any[0]; const a = ALIAS.find(([re]) => re.test(name)); return a ? typeof a[1] === 'function' ? a[1](name) : a[1] : ''; }
+// "돼지고기 1kg, 두부 2모" / 줄마다 하나씩. 쿠팡 상품 이름의 "500g, 2개"는 500g짜리 2개로 봄
+function parseStock(text) {
+  const out = [], won = /(\d{3,8})\s*원/, only = new RegExp('^\\s*[x×*]?\\s*' + QTY + '\\s*$', 'i');
+  for (const line of String(text || '').replace(/(\d),(\d{3})(?!\d)/g, '$1$2').split(/[\n;]/)) {
+    let cur = null;
+    for (let seg of line.split(',').map(s => s.trim()).filter(Boolean)) {
+      const w = won.exec(seg); if (w) { seg = seg.replace(won, ' ').trim(); if (!seg || only.test(seg)) { if (cur) cur.p = +w[1]; if (!seg) continue; } }
+      const m = only.exec(seg);
+      if (m && cur) { const a = normQ(m); if (cur.q == null) Object.assign(cur, a); else if (/^(개|봉|팩|통|병|캔)$/.test(a.u)) cur.q *= a.q; continue; }
+      const all = [...seg.matchAll(new RegExp(QTY, 'gi'))], n = seg.replace(new RegExp('[x×*]?\\s*' + QTY, 'gi'), ' ').replace(/[()[\]]/g, ' ').replace(/[x×*]\s*\d+/gi, ' ').replace(/\s+/g, ' ').trim();
+      if (!n) continue;
+      cur = { n: n.slice(0, 40) }; if (w) cur.p = +w[1];
+      if (all.length) { Object.assign(cur, normQ(all[0])); if (all[1]) { const b = normQ(all[1]); if (b.u !== cur.u && /^(개|봉|팩|통|병|캔)$/.test(b.u)) cur.q *= b.q; } }
+      const x = /[x×*]\s*(\d+)(?!\s*[\d.]*\s*(?:kg|g|ml|l)\b)/i.exec(seg); if (x && cur.q != null) cur.q *= +x[1];
+      out.push(cur);
+    }
+  }
+  return out.map(x => ({ ...x, tag: tagOf(x.n) }));
+}
+function addIngs(text) {
+  const ch = {}, list = parseStock(text);
+  for (const x of list) ch[newId()] = { t: 'ing', n: x.n, tag: x.tag, day: today(), ...(x.p ? { p: x.p } : {}), ...(x.q != null ? { q: x.q, q0: x.q, u: x.u } : { lv: 2 }) };
+  if (list.length) editStock(ch, '재료 ' + list.length + '가지 넣음'); return list.length;
+}
+function addDishes(text, k) {
+  const ch = {}, ns = String(text || '').split(/[\n,;]/).map(s => s.trim().slice(0, 40)).filter(Boolean);
+  for (const n of ns) { const old = dishOf({ n }); if (old) ch[old.id] = ended(S.stock[old.id]); ch[newId()] = { t: 'dish', n, day: today(), lv: 2, ...(k ? { k } : {}) }; }
+  if (ns.length) editStock(ch, '반찬 ' + ns.length + '가지 넣음'); return ns.length;
+}
+function setLevel(id, lv) { const x = S.stock[id]; if (!x) return; if (lv) editStock({ [id]: { ...x, lv } }); else editStock({ [id]: ended(x) }, (x.r ? itemName(x) : x.n) + (x.t === 'dish' ? ' ' + spanDays(x.day, today()) + '일 만에 다 먹음' : ' 다 씀')); render(); }
+const levels = (id, x) => h('div', { class: 'lvs', role: 'group', 'aria-label': (x.r ? itemName(x) : x.n) + ' 남은 양' }, [2, 1, 0].map(v => h('button', { type: 'button', 'data-lv': v, 'aria-pressed': x.lv === v ? 'true' : 'false', onclick: () => setLevel(id, v) }, v || x.t === 'dish' ? LV[v] : '다 씀')));
+/* 인분: "2~3인분"은 가운데 값, 인분이 없는 반찬은 레시피의 몇 배로 할지 고름 */
+function baseServ(r) { const m = /(\d+(?:\.\d+)?)\s*(?:[~∼-]\s*(\d+(?:\.\d+)?)\s*)?인분/.exec(r.serv || '') || /(\d+)(?:~(\d+))?인분/.exec(r.sg || ''); return m ? (m[2] ? (+m[1] + +m[2]) / 2 : +m[1]) : null; }
+function useQty(r, tag, u) {                           // 레시피 원본에서 그 재료가 들어가는 양
+  const same = new Set([tag, ...(r.req || []).filter(q => q.any.includes(tag)).flatMap(q => q.any)]);
+  for (const line of splitMod(r.ing).orig) for (const tok of line.replace(/^\s*\[[^\]]*\]\s*/, '').split(/,(?![^(]*\))/)) {
+    if (!Tagger.tagText(tok).some(q => q.any.some(t => same.has(t)))) continue;
+    for (const m of tok.matchAll(new RegExp(QTY, 'gi'))) { const a = normQ(m); if (a.u === u) return a.q; }
+  }
+  return null;
+}
+const usesTag = (r, tag) => (r.req || []).some(q => q.any.some(t => t === tag || (TAG_GENERIC[t] || []).includes(tag)));
+let mk = null;
+function openMake(id) {
+  const r = getRecipe(id); if (!r) return; const base = baseServ(r), set = famSet(), last = set.last[id];
+  mk = { id, base, p: last || (base && !SIDE.test(r.cat || '') ? set.fam : base ? base : 1), eat: true, use: {} };
+  drawMake(); if (!$('dlgMeal').open) $('dlgMeal').showModal();
+}
+function drawMake() {
+  const r = getRecipe(mk.id), x = mk.base ? mk.p / mk.base : mk.p, fam = famSet().fam, k = nowMeal(), ings = stockList('ing').filter(s => s.tag && usesTag(r, s.tag));
+  const opt = (on, t, fn, a) => h('button', { type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', ...a, onclick: fn }, t);
+  const ps = mk.base ? [...new Set([2, 3, 4, 6, 8, mk.base, fam, mk.p])].sort((a, b) => a - b) : [...new Set([.5, 1, 1.5, 2, 3, mk.p])].sort((a, b) => a - b);
+  const left = {};                                     // 같은 재료를 두 번 샀으면 먼저 산 것부터 씀
+  const total = {}; for (const s of ings) if (s.q != null) total[s.tag + s.u] = (total[s.tag + s.u] || 0) + s.q;
+  const rows = ings.map(s => {
+    if (s.q == null) { const v = mk.use[s.id] != null ? mk.use[s.id] : s.lv; return h('div', { class: 'use' }, h('b', null, s.n), h('div', { class: 'chips' }, [2, 1, 0].map(l => opt(v === l, ['다 씀', '조금 남음', '많이 남음'][l], () => { mk.use[s.id] = l; drawMake(); })))); }
+    const key = s.tag + s.u; if (left[key] === undefined) { const q = useQty(r, s.tag, s.u); left[key] = q == null ? null : q * x; }
+    const need = left[key], short = need != null && total[key] && need > total[key] * 1.02 ? need : 0; if (short) total[key] = 0;
+    const sug = left[key] == null ? 0 : Math.min(s.q, s.u === 'g' || s.u === 'ml' ? Math.round(left[key] / 10) * 10 : Math.ceil(left[key] * 2) / 2);
+    if (left[key] != null) left[key] = Math.max(0, left[key] - sug);
+    const v = mk.use[s.id] != null ? mk.use[s.id] : sug; mk.cur = mk.cur || {}; mk.cur[s.id] = v; mk.short = mk.short || {}; mk.short[s.id] = short;
+    const rest = h('small', null, '쓰고 나면 ' + (s.q - v > 0 ? qText(s.q - v, s.u) + ' 남음' : '다 씀'));
+    const inp = h('input', { class: 'field', type: 'number', inputmode: 'decimal', min: 0, step: 'any', 'data-use': s.id, 'aria-label': s.n + ' 쓴 양' }); inp.value = num(v);
+    inp.addEventListener('input', () => { const n = Math.max(0, Math.min(s.q, +inp.value || 0)); mk.use[s.id] = mk.cur[s.id] = n; rest.textContent = '쓰고 나면 ' + (s.q - n > 0 ? qText(s.q - n, s.u) + ' 남음' : '다 씀'); });
+    return h('div', { class: 'use' }, h('b', null, s.n, h('small', null, ' ' + qText(s.q, s.u) + ' 있음')), h('div', { class: 'usr' }, inp, h('span', null, s.u), opt(v === 0, '안 씀', () => { mk.use[s.id] = 0; drawMake(); }), opt(v === s.q, '다 씀', () => { mk.use[s.id] = s.q; drawMake(); })), rest, short ? h('small', { class: 'lackq' }, '레시피대로면 약 ' + qText(s.u === 'g' || s.u === 'ml' ? Math.round(short / 10) * 10 : short, s.u) + ' 필요함') : null);
+  });
+  $('mealBox').replaceChildren(h('div', { class: 'dhead' }, h('h2', null, shortName(r.name)), h('button', { type: 'button', class: 'btn small ghost', onclick: () => $('dlgMeal').close() }, '취소')),
+    h('div', { class: 'dbody' }, h('div', { class: 'pick' },
+      h('div', { id: 'mkP' }, h('h4', null, mk.base ? '몇 인분 만들었나' : '얼마나 만들었나'), h('div', { class: 'chips' }, ps.map(p => opt(mk.p === p, mk.base ? num(p) + '인분' : p === 1 ? '레시피대로' : p === .5 ? '절반' : num(p) + '배', () => { mk.p = p; mk.use = {}; drawMake(); }))),
+        h('p', { class: 'hint', style: 'margin-top:7px' }, (mk.base ? '레시피는 ' + (r.serv || r.sg) + ' 기준. ' : '레시피 분량: ' + (r.serv || r.sg || '') + '. ') + (Math.abs(x - 1) < .05 ? '분량 그대로임' : '고기·채소는 약 ' + num(x) + '배' + (x > 1 ? ', 양념은 약 ' + num(1 + (x - 1) * .75) + '배부터 넣고 간을 보며 더하기 (추정)' : '로 줄이기')))),
+      h('div', null, h('h4', null, '쓴 재료'), rows.length ? rows : h('p', { class: 'hint' }, '이 요리에 들어가는 재료 중 산 것으로 적어 둔 재료가 없음. 반찬 목록에만 올라감')),
+      h('div', null, h('h4', null, '먹은 기록'), h('div', { class: 'chips' }, opt(mk.eat, (mk.eat ? '✓ ' : '') + '오늘 ' + MEAL_NAME[k] + '에도 기록', () => { mk.eat = !mk.eat; drawMake(); }))))),
+    h('div', { class: 'dfoot' }, h('button', { type: 'button', class: 'btn primary', id: 'mkSave', onclick: () => saveMake(k) }, '만들었음')));
+}
+function saveMake(k) {
+  const id = mk.id, r = getRecipe(id), ch = {}, old = dishOf({ r: id }), set = famSet(), d = today();
+  for (const s of stockList('ing').filter(s => s.tag && usesTag(r, s.tag))) {
+    const x = clone(S.stock[s.id]);
+    if (s.q == null) { if (mk.use[s.id] == null) continue; const y = { ...x, use: [...(x.use || []), { d, r: id }] }; ch[s.id] = mk.use[s.id] ? { ...y, lv: mk.use[s.id] } : ended(y); }
+    else { const u = (mk.cur || {})[s.id] || 0; if (!u) continue; const q = Math.round((s.q - u) * 100) / 100; const y = { ...x, use: [...(x.use || []), { d, r: id, q: u }] }; if ((mk.short || {})[s.id] && u === s.q) y.short = Math.round(mk.short[s.id]); ch[s.id] = q > 0 ? { ...y, q } : ended(y); }
+  }
+  if (old) ch[old.id] = ended(S.stock[old.id]);
+  ch[newId()] = { t: 'dish', n: shortName(r.name), r: id, day: d, lv: 2, m: mk.base ? num(mk.p) + '인분' : mk.p === 1 ? '' : mk.p === .5 ? '절반' : num(mk.p) + '배' };
+  ch._set = { ...set, last: { ...set.last, [id]: mk.p } };
+  const wasCooked = S.cooked[id] || '', undoStock = editStock(ch), eat = mk.eat && !((S.meals[d] || {})[k] || []).some(x => x.r === id); setCooked(id, d); if (eat) addMeal(d, k, [{ r: id }]);
+  $('dlgMeal').close(); if ($('dlgDetail').open) $('dlgDetail').close(); render();     // 알림의 '되돌리기'가 상세 창에 가리지 않게 닫음
+  toast('집 반찬에 넣고 재료를 뺌', () => { undoStock(); if (eat) { const i = ((S.meals[d] || {})[k] || []).findIndex(x => x.r === id); if (i >= 0) removeMeal(d, k, i); } setCooked(id, wasCooked); render(); });
+}
+function makeBlock(id) {
+  const x = dishOf({ r: id }), past = pastList('dish').filter(y => y.r === id);
+  return h('div', { class: 'done mkb' }, h('button', { type: 'button', class: 'btn primary', id: 'btnMake', onclick: () => openMake(id) }, '만들었음'), h('span', { class: 'dv' }, x ? '집에 있음 · ' + LV[x.lv] + ' · ' + daysIn(x.day) + '일째' : past.length ? '지금까지 ' + past.length + '번 · 최근 ' + spanText(past[0]) + (past[0].m ? ' · ' + past[0].m : '') : '인분을 고르면 재료가 빠지고 집 반찬에 올라감'));
+}
+function editIng(id) {
+  const x = S.stock[id]; if (!x) return; const inp = h('input', { class: 'field', type: 'number', inputmode: 'decimal', min: 0, step: 'any', id: 'ingQ', 'aria-label': '남은 양' }), nm = h('input', { class: 'field', id: 'ingN', 'aria-label': '재료 이름' }); const pr = h('input', { class: 'field', type: 'number', inputmode: 'numeric', min: 0, id: 'ingP', 'aria-label': '산 값(원)' }); if (x.p) pr.value = x.p; nm.value = x.n; if (x.q != null) inp.value = num(x.q);
+  const save = q => { const n = nm.value.trim().slice(0, 40) || x.n, y = { ...x, n, tag: n === x.n ? x.tag : tagOf(n) }; if (x.q != null) y.q = q == null ? Math.max(0, +inp.value || 0) : q; const w = Math.round(+pr.value || 0); if (w > 0) y.p = w; else delete y.p; $('dlgMeal').close(); editStock({ [id]: x.q != null && !y.q ? ended(y) : y }, x.q != null && !y.q ? n + ' 다 씀' : ''); render(); };
+  $('mealBox').replaceChildren(h('div', { class: 'dhead' }, h('h2', null, '재료 고치기'), h('button', { type: 'button', class: 'btn small ghost', onclick: () => $('dlgMeal').close() }, '취소')),
+    h('div', { class: 'dbody' }, h('div', { class: 'pick' }, h('div', null, h('h4', null, '이름'), nm),
+      x.q != null ? h('div', null, h('h4', null, '남은 양' + (x.q0 ? ' (산 양 ' + qText(x.q0, x.u) + ')' : '')), h('div', { class: 'usr' }, inp, h('span', null, x.u), h('button', { type: 'button', class: 'chip', onclick: () => { inp.value = num(x.q / 2); } }, '절반'))) : h('div', null, h('h4', null, '남은 양'), levels(id, x)),
+      h('div', null, h('h4', null, '산 값 (선택)'), h('div', { class: 'usr' }, pr, h('span', null, '원'))),
+      (x.use || []).length ? h('div', null, h('h4', null, '쓴 내역'), h('ul', { class: 'prep' }, x.use.map(u => h('li', null, shortDay(u.d) + ' ' + itemName({ r: u.r, n: '요리' }) + (u.q ? ' · ' + qText(u.q, x.u) : ''))))) : null,
+      h('p', { class: 'hint' }, x.tag ? '레시피 재료 이름: ' + x.tag : '레시피 재료와 이어지지 않은 이름임. 흔한 재료 이름으로 바꾸면 이어짐'))),
+    h('div', { class: 'dfoot' }, h('button', { type: 'button', class: 'btn danger', onclick: () => { $('dlgMeal').close(); editStock({ [id]: null }, x.n + ' 뺌'); render(); } }, '잘못 넣음'), h('button', { type: 'button', class: 'btn', id: 'ingToss', onclick: () => { $('dlgMeal').close(); editStock({ [id]: ended(x, 'toss') }, x.n + ' 버림으로 기록'); render(); } }, '남은 것 버림'), h('span', { class: 'grow' }), h('button', { type: 'button', class: 'btn primary', id: 'ingSave', onclick: () => save() }, '저장')));
+  if (!$('dlgMeal').open) $('dlgMeal').showModal();
+}
+const eatenMeals = x => { let n = 0; for (const d of Object.keys(S.meals)) if (d >= x.day && d <= (x.end || today())) for (const k of MEAL_KEYS) if ((S.meals[d][k] || []).some(i => sameFood(i, x))) n++; return n; };
+const spanText = x => shortDay(x.day) + (x.end && x.end !== x.day ? ' ~ ' + shortDay(x.end) : '') + ' · ' + spanDays(x.day, x.end || today()) + '일' + (x.end ? '간' : '째');
+function editDish(id) {
+  const x = S.stock[id]; if (!x) return; const dt = h('input', { class: 'field', type: 'date', id: 'dishDay', max: x.end || today(), 'aria-label': '만든 날' }), en = x.end ? h('input', { class: 'field', type: 'date', id: 'dishEnd', max: today(), 'aria-label': '다 먹은 날' }) : null; dt.value = x.day; if (en) en.value = x.end;
+  const past = pastList('dish').filter(y => y.id !== id && sameFood(y, x)), close = (y, t) => { $('dlgMeal').close(); editStock({ [id]: y }, t); render(); };
+  $('mealBox').replaceChildren(h('div', { class: 'dhead' }, h('h2', null, itemName(x)), h('button', { type: 'button', class: 'btn small ghost', onclick: () => $('dlgMeal').close() }, '취소')),
+    h('div', { class: 'dbody' }, h('div', { class: 'pick' }, h('div', null, h('h4', null, '만든 날(가져온 날)'), dt), en ? h('div', null, h('h4', null, x.how ? '버린 날' : '다 먹은 날'), en) : null,
+      h('p', { style: 'margin:0' }, [spanText(x), x.m, '기록된 끼니 ' + eatenMeals(x) + '끼'].filter(Boolean).join(' · ')),
+      past.length ? h('div', null, h('h4', null, '예전에 만든 기록'), h('ul', { class: 'prep' }, past.slice(0, 8).map(y => h('li', null, spanText(y) + (y.m ? ' · ' + y.m : '') + (y.how ? ' · 남아서 버림' : ''))))) : null,
+      x.r ? h('button', { type: 'button', class: 'btn small', onclick: () => { $('dlgMeal').close(); openDetail(x.r); } }, '레시피 보기') : null)),
+    h('div', { class: 'dfoot' }, h('button', { type: 'button', class: 'btn danger', onclick: () => close(null, itemName(x) + ' 기록 지움') }, '잘못 넣음'), x.end ? null : h('button', { type: 'button', class: 'btn', id: 'dishToss', onclick: () => close(ended(x, 'toss'), itemName(x) + ' 버림으로 기록') }, '남은 것 버림'), h('span', { class: 'grow' }),
+      h('button', { type: 'button', class: 'btn primary', id: 'dishSave', onclick: () => { const y = { ...x, day: isDay(dt.value) ? dt.value : x.day }; if (en && isDay(en.value)) y.end = en.value; if (y.end && y.end < y.day) y.end = y.day; close(y, ''); } }, '저장')));
+  if (!$('dlgMeal').open) $('dlgMeal').showModal();
+}
+/* 구매 조언: 같은 재료를 두 번 이상 산 기록으로 판단. 모자람·버림·한 주 사용량·100g당 값 */
+function advice() {
+  const g = new Map(); for (const [id, x] of Object.entries(S.stock)) if (x.t === 'ing' && x.tag && x.q0) { const k = x.tag + '|' + x.u; if (!g.has(k)) g.set(k, []); g.get(k).push({ id, ...x }); }
+  const out = [];
+  for (const [k, xs] of g) {
+    const [tag, u] = k.split('|'); xs.sort((a, b) => a.day < b.day ? -1 : 1); const days = [...new Set(xs.map(x => x.day))], t = [];
+    const avg = xs.reduce((a, x) => a + x.q0, 0) / days.length, toss = xs.filter(x => x.how === 'toss'), short = xs.filter(x => x.short), ea = u === 'g' ? 100 : u === 'ml' ? 100 : 1, rnd = q => u === 'g' || u === 'ml' ? Math.ceil(q / 100) * 100 : Math.ceil(q);
+    if (short.length) t.push('요리할 때 모자란 적 ' + short.length + '번. 다음에는 ' + qText(rnd(Math.max(...short.map(x => x.short))), u) + ' 사기');
+    if (toss.length) t.push('남아서 버린 적 ' + toss.length + '번(' + qText(toss.reduce((a, x) => a + (x.toss || 0), 0), u) + '). 한 번에 사는 양을 줄이거나 나눠 얼리기');
+    if (days.length >= 2) {
+      const span = Math.max(7, spanDays(days[0], today())), used = xs.reduce((a, x) => a + x.q0 - (x.toss || 0) - (x.end ? 0 : x.q), 0), wk = used / span * 7, gap = spanDays(days[0], days[days.length - 1]) / (days.length - 1);
+      if (used > 0) t.push('한 주에 약 ' + qText(rnd(wk), u) + ' 씀');
+      if (gap <= 5 && !toss.length) t.push('평균 ' + num(gap - 1 / (days.length - 1)) + '일마다 다시 삼. ' + qText(avg, u) + ' 대신 ' + qText(rnd(Math.max(wk, avg * 1.5)), u) + '씩 사면 장보는 횟수가 줄어듦');
+    }
+    const ps = xs.filter(x => x.p).map(x => ({ n: qText(x.q0, u), c: x.p / x.q0 * ea })).sort((a, b) => a.c - b.c);
+    if (ps.length >= 2 && ps[ps.length - 1].c > ps[0].c * 1.05) t.push((ea === 100 ? '100' + u : '1' + u) + '당 ' + ps[0].n + '짜리 ' + Math.round(ps[0].c).toLocaleString('ko-KR') + '원, ' + ps[ps.length - 1].n + '짜리 ' + Math.round(ps[ps.length - 1].c).toLocaleString('ko-KR') + '원');
+    if (t.length) out.push({ tag, t, w: short.length * 2 + toss.length * 2 + days.length });
+  }
+  return out.sort((a, b) => b.w - a.w);
+}
+function historyCard() {
+  const ds = pastList('dish'), is = pastList('ing'), more = S.ui.histAll; if (!ds.length && !is.length) return null;
+  const cut = a => more ? a.slice(0, 200) : a.slice(0, 6), row = (x, sub, fn) => h('li', null, h('button', { type: 'button', class: 'mi', onclick: fn, disabled: !fn }, h('b', null, x.r ? itemName(x) : x.n), x.how ? h('span', { class: 'kd', 'data-k': 'buy' }, '버림') : null, h('small', { style: 'flex-basis:100%' }, sub)));
+  return h('section', { class: 'mcard', id: 'histCard' }, h('h3', null, '지난 기록'),
+    ds.length ? [h('div', { class: 'sub2' }, '반찬·요리', h('span', null, ds.length + '번')), h('ul', { class: 'mlist' }, cut(ds).map(x => { const e = eatenMeals(x); return row(x, [spanText(x), x.m, e ? e + '끼 먹음' : ''].filter(Boolean).join(' · '), () => editDish(x.id)); }))] : null,
+    is.length ? [h('div', { class: 'sub2' }, '산 재료', h('span', null, is.length + '번')), h('ul', { class: 'mlist' }, cut(is).map(x => row(x, [x.q0 ? qText(x.q0, x.u) : '', spanText(x), x.p ? x.p.toLocaleString('ko-KR') + '원' : '', x.short ? qText(x.short, x.u) + ' 필요했음' : '', (x.use || []).map(u => itemName({ r: u.r, n: '요리' })).join(', ')].filter(Boolean).join(' · '))))] : null,
+    ds.length > 6 || is.length > 6 ? h('button', { type: 'button', class: 'btn small', onclick: () => { S.ui.histAll = !more; renderMeal(); } }, more ? '최근 것만 보기' : '모두 보기') : null);
+}
+/* 산 재료를 먼저 쓰는 요리: 고기·생선, 오래된 재료를 앞세우고 더 살 것이 많으면 뒤로 */
+function ideas() {
+  const ings = stockList('ing').filter(x => x.tag); if (!ings.length) return [];
+  const same = {}, by = new Map(); for (const x of ings) if (!by.has(x.tag)) by.set(x.tag, x);
+  return allRecipes().filter(r => !/정보|가이드/.test(r.cat || '') && !dishOf({ r: r.id })).map(r => {
+    const use = [...by.values()].filter(x => usesTag(r, x.tag)), miss = match(r).missing;
+    return { r, use, miss, s: use.reduce((a, x) => a + (/육류|해산물/.test(TAG_CAT[x.tag] || '') ? 3 : AROMA.has(x.tag) ? .3 : 1.2) + Math.min(1.5, daysIn(x.day) * .15), 0) - miss.length * 1.6 + (S.fav.has(r.id) ? .4 : 0) + (S.stars[r.id] || 0) * .1 };
+  }).filter(x => x.use.some(u => !AROMA.has(u.tag)) && x.miss.length <= 3 && x.s > 0).sort((a, b) => b.s - a.s).filter(x => {   // 제육만 줄줄이 나오지 않게, 주재료 구성이 같은 요리는 둘까지
+    const k = x.use.filter(u => !AROMA.has(u.tag) && u.tag !== '양파').map(u => u.tag).sort().join(); same[k] = (same[k] || 0) + 1; return same[k] <= 2; }).slice(0, 8);
+}
+function openPlace(id) {                              // 식단에 넣을 날과 끼니 고르기
+  const r = getRecipe(id), now = today(); let day = now, k = nowMeal() === 's' ? 'd' : nowMeal();
+  const draw = () => $('mealBox').replaceChildren(h('div', { class: 'dhead' }, h('h2', null, '식단에 넣기'), h('button', { type: 'button', class: 'btn small ghost', onclick: () => $('dlgMeal').close() }, '취소')),
+    h('div', { class: 'dbody' }, h('div', { class: 'pick' }, h('p', { style: 'margin:0;font-weight:700' }, shortName(r.name)),
+      h('div', null, h('h4', null, '날짜'), h('div', { class: 'chips' }, [0, 1, 2, 3, 4, 5, 6].map(i => addDay(now, i)).map(d => h('button', { type: 'button', class: 'chip', 'data-d': d, 'aria-pressed': d === day ? 'true' : 'false', onclick: () => { day = d; draw(); } }, d === now ? '오늘' : shortDay(d) + ' ' + WD[dayObj(d).getDay()])))),
+      h('div', null, h('h4', null, '끼니'), h('div', { class: 'chips' }, ['b', 'l', 'd'].map(x => h('button', { type: 'button', class: 'chip', 'data-k': x, 'aria-pressed': x === k ? 'true' : 'false', onclick: () => { k = x; draw(); } }, MEAL_NAME[x])))),
+      h('p', { class: 'hint' }, '지금 식단: ' + (planList(day, k).map(itemName).join(', ') || '없음')))),
+    h('div', { class: 'dfoot' }, h('button', { type: 'button', class: 'btn', id: 'plSwap', onclick: () => put(true) }, '이것으로 바꾸기'), h('button', { type: 'button', class: 'btn primary', id: 'plAdd', onclick: () => put(false) }, '더하기')));
+  const put = swap => { const had = hasPlanEdit(day, k), old = planList(day, k); setPlan(day, k, [...(swap ? [] : old.filter(x => x.r !== id)), { r: id, n: shortName(r.name) }]); $('dlgMeal').close(); render(); toast(shortDay(day) + ' ' + MEAL_NAME[k] + ' 식단에 넣음', () => { setPlan(day, k, had ? old : null); render(); }); };
+  draw(); if (!$('dlgMeal').open) $('dlgMeal').showModal();
+}
+let dishKind = '';
+function renderHome() {
+  const adv = advice(), dishes = stockList('dish'), ings = stockList('ing'), ide = ideas(), set = famSet();
+  const box = (id, ph, rows) => { const t = h('textarea', { class: 'field', id, rows: rows || 1, placeholder: ph, 'aria-label': ph }); return t; };
+  const dT = box('dishIn', '예: 배추김치, 깻잎장아찌, 콩나물무침', 2), iT = box('ingIn', '예: 돼지고기 앞다리 1kg 12900원, 두부 2모', 2);
+  dT.value = S.ui.dT || ''; iT.value = S.ui.iT || ''; dT.addEventListener('input', () => { S.ui.dT = dT.value; }); iT.addEventListener('input', () => { S.ui.iT = iT.value; });
+  const cats = [...CAT_ORDER, ''], grp = new Map(); for (const x of ings) { const c = TAG_CAT[x.tag] || '기타'; if (!grp.has(c)) grp.set(c, []); grp.get(c).push(x); }
+  return [
+    h('section', { class: 'mcard', id: 'dishCard' }, h('div', { class: 'mh' }, h('h3', null, '집에 있는 반찬'), h('span', { class: 'st' }, dishes.length ? dishes.length + '가지 · 오래된 것부터 · 누르면 고침' : '')),
+      dishes.length ? h('ul', { class: 'mlist hm' }, dishes.map(x => h('li', null, h('button', { type: 'button', class: 'mi', onclick: () => editDish(x.id) }, h('b', null, itemName(x)), x.k && x.k !== 'home' ? h('span', { class: 'kd', 'data-k': x.k }, KINDS[x.k]) : null, h('small', null, [daysIn(x.day) + '일째', x.m].filter(Boolean).join(' · '))), levels(x.id, x)))) : h('p', { class: 'hint' }, '아직 적어 둔 반찬이 없음. 김치부터 적어 보기'),
+      dT, h('div', { class: 'chips' }, [['', '집에서 만듦'], ['buy', '구입'], ['kin', '친척집']].map(([k, t]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': dishKind === k ? 'true' : 'false', onclick: () => { dishKind = k; renderMeal(); } }, t)), h('button', { type: 'button', class: 'btn small primary', id: 'dishAdd', onclick: () => { const v = dT.value; if (!v.trim()) { dT.focus(); return; } S.ui.dT = ''; addDishes(v, dishKind); render(); } }, '반찬 넣기'))),
+    h('section', { class: 'mcard', id: 'ingCard' }, h('div', { class: 'mh' }, h('h3', null, '산 재료'), h('span', { class: 'st' }, ings.length ? ings.length + '가지 · 누르면 고침' : '')),
+      ings.length ? cats.filter(c => grp.has(c)).map(c => [h('div', { class: 'sub2' }, c), h('ul', { class: 'mlist hm' }, grp.get(c).map(x => h('li', null, h('button', { type: 'button', class: 'mi', onclick: () => editIng(x.id) }, h('b', null, x.n), h('small', null, daysIn(x.day) + '일째' + (x.q != null && x.q < x.q0 ? ' · ' + qText(x.q0, x.u) + ' 중' : '') + (x.tag ? '' : ' · 레시피와 연결 안 됨'))), x.q != null ? h('span', { class: 'qt' }, qText(x.q, x.u)) : levels(x.id, x))))]) : h('p', { class: 'hint' }, '산 재료를 적으면 요리할 때마다 쓴 만큼 빠지고 남은 양이 보임'),
+      iT, h('div', { class: 'chips' }, h('button', { type: 'button', class: 'btn small primary', id: 'ingAdd', onclick: () => { const v = iT.value; if (!v.trim()) { iT.focus(); return; } S.ui.iT = ''; addIngs(v); render(); } }, '재료 넣기'))),
+    ide.length ? h('section', { class: 'mcard', id: 'ideaCard' }, h('h3', null, '이 재료로 만들 요리'), h('p', { class: 'hint' }, '고기·생선과 먼저 산 재료를 쓰고, 더 살 것이 적은 순서'), h('ul', { class: 'mlist' }, ide.map(({ r, use, miss }) => h('li', null, h('button', { type: 'button', class: 'mi rc', onclick: () => openDetail(r.id) }, h('b', null, shortName(r.name)), h('small', null, '쓰는 재료: ' + use.map(x => x.n).join(', ')), h('small', { class: miss.length ? 'buy' : 'ok' }, miss.length ? '더 살 것: ' + miss.map(reqLabel).join(', ') : '더 살 것 없음')), h('button', { type: 'button', class: 'btn small', onclick: () => openPlace(r.id) }, '식단에'))))) : null,
+    adv.length ? h('section', { class: 'mcard', id: 'advCard' }, h('h3', null, '구매 조언'), h('p', { class: 'hint' }, '적어 둔 구매와 요리 기록으로 계산함. 기록이 쌓일수록 정확해짐'), adv.slice(0, 8).map(a => h('div', { class: 'adv' }, h('b', null, a.tag), h('ul', null, a.t.map(x => h('li', null, x)))))) : null,
+    historyCard(),
+    h('section', { class: 'mcard' }, h('h3', null, '우리 집 기준 인분'), h('div', { class: 'chips', id: 'famBox' }, [2, 3, 4, 5, 6, 7, 8].map(n => h('button', { type: 'button', class: 'chip', 'aria-pressed': set.fam === n ? 'true' : 'false', onclick: () => { putStock('_set', { ...famSet(), fam: n }); renderMeal(); } }, n + '인분'))), h('p', { class: 'hint' }, '국·메인 요리를 만들 때 처음 골라져 있는 양. 요리마다 바꿀 수 있고, 한 번 바꾸면 그 요리는 다음에도 그 양으로 시작함'))];
+}
+/* 식단 고치기: 짜 둔 식단 위에 내가 바꾼 끼니만 덮어씀(S.meals[날짜].p). 먹은 기록과는 따로 셈 */
+const hasLog = day => MEAL_KEYS.some(k => ((S.meals[day] || {})[k] || []).length);
+const hasPlanEdit = (day, k) => !!((S.meals[day] || {}).p || {})[k];
+const planList = (day, k) => (planDay(day) || {})[k] || [];
+function setPlan(day, k, items) {
+  const o = S.meals[day] || (S.meals[day] = { b: [], l: [], d: [], s: [] }); o.p = o.p || {};
+  if (items) o.p[k] = items.map(x => { const y = { n: x.r ? itemName(x) : x.n }; for (const f of ['r', 'q', 'h', 'k']) if (x[f]) y[f] = x[f]; return y; }); else delete o.p[k];
+  changedMeal(day);
+}
+// 식단대로 먹었는지: 식단에 있던 음식이 기록에 얼마나 들어 있는지로 판단
+const ADH = { same: '식단대로 먹음', part: '일부만 식단대로', diff: '다르게 먹음', out: '밖에서 먹음' };
+function adhere(day, k) {
+  const plan = planList(day, k), log = (S.meals[day] || {})[k] || [];
+  if (!plan.length || plan.every(x => x.n === '회사 점심')) return '';
+  if (!log.length) return 'none';
+  const n = plan.filter(p => log.some(x => sameFood(p, x))).length;
+  return n === plan.length ? 'same' : n ? 'part' : log.some(x => x.k === 'out' || x.n === '회사 점심') ? 'out' : 'diff';
+}
+function adhereCard(mon) {
+  const c = { same: 0, part: 0, diff: 0, out: 0, none: 0 }; let n = 0;
+  for (let i = 0; i < 7; i++) { const d = addDay(mon, i); if (d > today()) break; for (const k of ['b', 'l', 'd']) { const a = adhere(d, k); if (!a || (a === 'none' && d === today())) continue; c[a]++; n++; } }
+  if (!n) return null;
+  return h('section', { class: 'mcard', id: 'adhCard' }, h('div', { class: 'mh' }, h('h3', null, '식단대로 먹었는지'), h('span', { class: 'st' }, n + '끼 중 ' + c.same + '끼 식단대로')),
+    h('div', { class: 'grp' }, [['same', '식단대로'], ['part', '일부만'], ['diff', '다르게'], ['out', '밖에서'], ['none', '기록 없음']].map(([a, t]) => h('span', { 'data-a': a, class: c[a] && a === 'same' ? 'y' : null }, t + ' ' + c[a]))),
+    h('p', { class: 'hint' }, '회사 점심으로 잡아 둔 끼니와 아직 지나지 않은 끼니는 세지 않음'));
+}
+function leftRows(day, k) {                            // 방금 먹은 집 반찬이 얼마나 남았는지 바로 고침
+  if (day !== today()) return null; const xs = ((S.meals[day] || {})[k] || []).map(dishOf).filter(Boolean);
+  return xs.length ? h('div', { class: 'left' }, h('div', { class: 'sub2' }, '집에 남은 양'), xs.map(x => h('div', { class: 'lr' }, h('span', null, itemName(x)), levels(x.id, x)))) : null;
+}
+
+/* ---------- 양념 공식: 등록된 레시피의 양념 분량을 종류별로 모아 계산한 가운데 값(guide.json) ---------- */
+const GUIDE = /*GUIDE*/{"types":[{"id":"jeyuk","n":"매콤 제육볶음","g":"볶음","c":14,"base":"g","i":[["간장",2.81,14,2,4,14],["고춧가루",2.4,13,1,4.5,12],["고추장",2,13,0.7,3.4,13],["미림·맛술",2,9,0.8,3.6,9],["설탕",1.6,11,1,3,11],["마늘",1.71,13,0.5,2.4,12],["물엿류",1.5,8,0.8,3.2,7],["참기름",0.96,7,0.8,2,5]],"note":"간장과 고춧가루가 거의 같은 양이고, 고추장은 그보다 조금 적게 들어감. 고추장을 줄이고 고춧가루를 늘리면 텁텁하지 않음","r":["18","20","34","37","158","168","172","193","201","214","215","252","186","217"]},{"id":"bulgogi","n":"간장 불고기·돼지불백","g":"볶음","c":6,"base":"g","i":[["간장",3.9,6,1,7,6],["설탕",2.75,6,1.6,4,6],["미림·맛술",2,3,0.8,3,3],["마늘",1,5,1,2,5],["참기름",1,6,0.5,1.6,5],["물엿류",1,3,1,3,3]],"note":"설탕이 간장의 약 3분의 2. 간장을 가장 적게 쓴 요리와 많이 쓴 요리의 차이가 커서 적은 쪽부터 시작하기","r":["2","141","216","245","246","248"]},{"id":"galbi","n":"간장 찜(갈비찜·찜닭)","g":"찜","c":4,"base":"g","i":[["간장",5.13,4,1.8,11.4,4],["설탕",2.25,3,1,2.6,3],["마늘",0.86,3,0.5,1.5,3],["미림·맛술",1.62,2,1.4,1.8,2],["굴소스",1.42,2,1.1,1.7,2]],"note":"물을 넣고 오래 졸이므로 볶음보다 간장이 많음. 국물을 남기면 덜 짬","r":["4","52","171","210"]},{"id":"dak","n":"매콤 닭볶음탕·찜","g":"찜","c":4,"base":"g","i":[["간장",3.6,4,3,4.2,4],["고춧가루",2.1,4,1.8,2.4,4],["설탕",1.92,4,1.2,3,4],["고추장",1.8,3,0.5,2.4,3],["미림·맛술",1.14,2,0.5,1.8,2],["마늘",0.6,4,0.5,1.8,4]],"note":"제육과 재료는 같고, 뼈 무게가 들어 있어 간장이 조금 더 많음","r":["72","177","182","203"]},{"id":"jang","n":"장조림·메추리알 조림","g":"조림","c":3,"base":"g","i":[["간장",5.71,3,4.8,7.2,3],["설탕",2.49,2,1.4,3.6,2],["미림·맛술",2.4,3,2.3,3.6,3],["참치액",1,2,0.8,1.2,2]],"note":"국물이 남는 요리라 간장이 가장 많음. 국물은 다 먹지 않는 것으로 봄","r":["7","202","253"]},{"id":"jorim","n":"매콤 조림(무·두부·감자)","g":"조림","c":6,"base":"ratio","i":[["간장",3,6,3,3,6],["고춧가루",2,5,2,3,5],["설탕",1.5,5,1,3,4],["미림·맛술",1.5,5,1,3,5],["참치액",1.5,3,1,3,3],["마늘",1,6,1,1.5,6],["물엿류",1,3,1,4,3]],"note":"재료 무게가 적히지 않은 레시피가 많아, 간장 3큰술(무·두부·감자 약 500~600g에 쓰는 양)에 맞춘 비율로 계산함","r":["91","95","161","179","190","191"]},{"id":"side","n":"밑반찬 볶음(어묵·멸치·진미채)","g":"볶음","c":7,"base":"ratio","i":[["간장",2,7,2,2,7],["미림·맛술",3.33,7,2,6,7],["물엿류",3.8,7,1,4,6],["식용유",3,6,1.7,6,5],["설탕",2,5,1,4,5],["참기름",1.67,6,0.7,2,5],["마늘",1.5,4,0.5,2,4]],"note":"간장보다 미림과 물엿이 많음. 재료가 이미 짭짤하고, 물엿과 기름이 식어도 촉촉하게 해 줌. 간장 2큰술은 어묵 300~600g에 맞는 양이고 멸치는 100g에 1큰술 이하","r":["140","184","206","222","243","247","254"]},{"id":"guk","n":"맑은국(미역국·뭇국·떡국)","g":"국","c":11,"base":"L","i":[["국간장",1.2,10,0.3,4,10],["참치액",1,6,0.7,2.5,6],["마늘",0.58,10,0.2,2,10],["소금",0.19,6,0.1,0.2,3]],"note":"국간장으로 색과 향을 내고, 모자란 간은 마지막에 소금이나 참치액으로 맞춤","r":["163","165","180","185","200","211","212","224","238","250","251"]},{"id":"doen","n":"된장국","g":"국","c":6,"base":"L","i":[["된장",1.17,6,0.7,3,6],["국간장",0.68,4,0.3,1,4],["액젓",0.71,3,0.6,1,3],["마늘",0.42,6,0.3,1,6]],"note":"된장만으로 간을 맞추지 않고 국간장·액젓을 섞는 요리가 6개 중 4개","r":["226","227","228","229","231","244"]},{"id":"dj","n":"된장찌개","g":"찌개","c":4,"base":"L","i":[["된장",5.56,4,5,6,3],["고춧가루",1.67,3,1,2.8,3],["마늘",1.39,3,1,1.7,3]],"note":"같은 물에 된장국의 약 5배를 넣음. 실제로는 물 500ml 안팎으로 끓이므로 된장 2~3큰술","r":["63","85","96","146"]},{"id":"kj","n":"김치찌개","g":"찌개","c":4,"base":"L","i":[["고춧가루",2.25,4,1.1,3.3,4],["간장",2,3,1.7,2.5,3],["마늘",1.12,4,0.6,1.7,4],["새우젓",0.79,2,0.6,1,2]],"note":"김치가 간의 절반을 맡으므로 김치 맛을 보고 간장·새우젓을 정함. 액젓을 넣는 요리도 2개","r":["67","87","126","187"]},{"id":"gam","n":"감자탕","g":"찌개","c":6,"base":"L","i":[["된장",0.82,6,0.5,5.2,6],["고춧가루",0.82,6,0.7,1.2,6],["마늘",0.4,6,0.3,1.2,6],["고추장",0.29,3,0.3,0.5,3],["다시다",0.2,4,0.1,0.4,4],["생강",0.09,4,0.1,0.1,4]],"note":"된장과 고춧가루가 같은 양. 오래 끓여 졸아들므로 처음에는 싱겁게 시작하기","r":["60","144","194","195","220","225"]}],"must":[["볶음·제육","간장 + 단맛(설탕·물엿) + 마늘 + 미림","고추장·고춧가루를 더하면 매콤한 제육, 빼면 불백"],["찜","간장 + 설탕 + 마늘 + 물","고기를 먼저 익혀 부드럽게 한 뒤 국물을 졸임"],["조림","간장 + 미림 + 단맛","감칠맛은 참치액, 매콤하게는 고춧가루"],["맑은국","국간장 + 마늘 + 소금","참치액이나 액젓 하나로 감칠맛"],["된장국·찌개","된장 + 마늘","국은 국간장·액젓으로, 찌개는 고춧가루로 맛을 더함"],["무침·나물","마늘 + 참기름(들기름) + 국간장·액젓·소금 중 하나","빨갛게는 고춧가루, 새콤하게는 매실청·식초"]],"why":[["설탕·물엿","짠맛을 둥글게 하고 윤기를 냄. 설탕은 고기에 먼저 넣고, 물엿·조청은 마지막에 넣어야 타지 않고 윤기가 남"],["간장","짠맛, 감칠맛, 갈색. 뜨거운 팬 가장자리에 살짝 눌리면 불향 비슷한 향이 남"],["미림·맛술","잡내를 줄이고 은은한 단맛을 냄. 끓이면서 냄새를 날려야 하므로 불이 있을 때 넣음"],["마늘·생강","고기와 생선의 냄새를 가리고 향을 냄. 마늘은 타면 쓰므로 중불 아래에서 볶음"],["고추장","매운맛, 단맛, 걸쭉함. 많으면 텁텁하고 잘 탐"],["고춧가루","깔끔한 매운맛과 색. 기름에 약불로 볶으면 색과 향이 진해지지만 금방 탐"],["된장","구수한 맛과 간. 고기 삶을 때 넣으면 냄새를 줄여 줌"],["액젓·참치액·새우젓","감칠맛이 있는 소금 역할. 넣은 만큼 간장이나 소금을 줄임"],["굴소스","짠맛, 단맛, 감칠맛이 한 번에 들어감. 넣을 때는 간장과 설탕을 조금씩 줄임"],["다시다·미원·코인육수","육수를 짧게 끓여도 감칠맛을 채움. 다시다와 코인육수에는 소금도 들어 있음"],["식초·매실청","느끼함과 짠맛을 눌러 줌. 향이 날아가므로 나중에 넣음"],["참기름·들기름","향을 냄. 먼저 넣으면 양념이 배는 것을 막으므로 보통 불을 끄고 마지막에 넣음"],["후추","고기 냄새를 줄이고 끝맛을 잡음. 향이 날아가므로 나중에"]],"order":["단맛(설탕)","짠맛(소금·간장)","신맛(식초)","장류(된장·고추장)","향(참기름·후추)"],"orderNote":"설탕은 소금보다 재료에 천천히 배므로 먼저 넣는다는 설명이 일반적임. 순서가 뚜렷하게 차이 나는 것은 오래 조리는 요리이고, 짧게 볶는 제육은 한꺼번에 섞어도 큰 차이가 없음(뒤 문장은 추정)","diff":[["멸치액젓 / 까나리액젓",[["맛","구수하고 진함, 향이 강함","깔끔하고 끝맛이 조금 달다고 함"],["짠맛","약 23%","약 25% (거의 같음)"],["감칠맛 성분","아미노태질소 약 1,260","약 1,120 (mg/100ml)"],["어울리는 곳","김장김치, 진한 국물, 찌개","겉절이, 무생채, 나물, 맑은국"],["바꿔 쓰기","까나리액젓 같은 양","멸치액젓을 조금 덜 넣고 맛보기"]],"숫자는 시판 20종을 잰 2011년 논문의 제품별 값을 평균한 것. 제품마다 다름"],["액젓 / 참치액",[["원료","생선을 소금에 삭힌 것","가다랑어포(훈연) 추출액에 간장·당 등을 섞은 것이 많음"],["맛","발효 향이 강함","훈연 향, 단맛이 조금 있고 비린내가 적음"],["짠맛","약 23~25%","액젓과 비슷하거나 더 짬 (성분표의 나트륨 100ml당 약 10,700~12,200mg)"],["어울리는 곳","김치, 무침","국, 조림, 계란찜"],["바꿔 쓰기","참치액 대신 같은 양에서 조금 덜","액젓 대신 같은 양에서 시작"]],"참치액은 이름과 달리 순한 조미료가 아님. 나트륨은 제품 성분표 두 가지를 확인한 값"],["국간장 / 진간장·양조간장",[["색","옅음","진함"],["짠맛","더 짬","덜 짜고 단맛이 조금 있음"],["어울리는 곳","국, 나물","조림, 찜, 볶음 / 양조간장은 무침·양념장에도"],["바꿔 쓰기","진간장 1큰술 대신 2/3큰술 + 설탕 조금","국간장 1큰술 대신 1큰술 + 소금 조금 (국물 색이 진해짐)"]],""],["미림 / 맛술 / 청주",[["단맛","미림: 뚜렷함","맛술: 제품마다 다름, 청주: 거의 없음"],["알코올","미림(롯데) 약 14%","맛술은 1% 미만이 많음, 청주 약 13~15%"],["바꿔 쓰기","미림 1큰술 = 맛술 1큰술","미림 1큰술 = 청주·소주 1큰술 + 설탕 1작은술"]],""],["설탕 / 물엿·조청 / 올리고당 / 알룰로스",[["단맛","설탕이 가장 강함","물엿·조청·올리고당은 약함, 알룰로스는 설탕의 약 70%"],["윤기","설탕: 식으면 굳을 수 있음","물엿·조청: 윤기와 쫀득함"],["넣는 때","설탕은 처음","물엿·조청·올리고당은 마지막"]],""]],"sub":[["미림","맛술 같은 양 / 청주·소주 1큰술 + 설탕 1작은술"],["참치액","국간장이나 액젓, 같은 양에서 조금 덜 (국에는 다시마 한 장 더하기)"],["멸치액젓·까나리액젓","서로 같은 양 / 국간장 같은 양"],["새우젓 1큰술","액젓 1큰술에서 조금 덜 / 소금 1/2작은술부터"],["굴소스 1큰술","진간장 2/3큰술 + 설탕 1작은술 + 다시다 한 꼬집"],["국간장 1큰술","진간장 1큰술 + 소금 한 꼬집 / 액젓 1큰술에서 조금 덜"],["조청·물엿","올리고당 같은 양 / 설탕 1/2~2/3 양"],["매실청 1큰술","설탕 2작은술 + 식초 1작은술"],["흑설탕","황설탕·백설탕 같은 양 (색은 옅어짐)"],["맛소금","소금 같은 양에서 조금 덜 + 미원 아주 조금"],["치킨스톡·코인육수","다시다 (짠맛이 있으니 반부터)"],["멸치·다시마 육수","물 500ml에 코인육수 1개 / 물 + 참치액 1/2큰술"],["쌀뜨물","물 500ml + 밀가루나 쌀가루 1작은술"],["들기름","참기름 같은 양 (향은 달라짐)"],["배·배주스","사과즙 / 양파 간 것 + 설탕 조금"],["두반장 1큰술","된장 1/2큰술 + 고추장 1/2큰술 + 고춧가루 조금"],["춘장","대신할 것이 마땅치 않음"],["노추(노두유)","진간장 + 흑설탕 조금 (색을 내는 용도)"],["쯔유","진간장 1 + 미림 1 + 진한 다시마·가다랑어 육수 2"],["우스터소스","진간장 + 식초 + 설탕 + 케첩을 조금씩"],["청양고추","고춧가루 조금 / 페퍼론치노 1~2개"],["전분","감자전분·옥수수전분 서로 같은 양 / 밀가루는 2배"]]}/*END-GUIDE*/;
+let gd = { id: 'jeyuk', x: 0 };
+// 큰술(15ml)로 보이되 1큰술보다 적으면 작은술로
+const spoon = v => { const q = (n, u) => { const w = Math.floor(n + .01), f = n - w; return (w || !f ? w : '') + (f > .2 ? '½' : '') + u; }; return v >= .9 ? q(Math.round(v * 2) / 2, '큰술') : v * 3 >= .4 ? q(Math.max(.5, Math.round(v * 6) / 2), '작은술') : '조금'; };
+function openGuide() { gd.tab = gd.tab || 'mix'; drawGuide(); if (!$('dlgMeal').open) $('dlgMeal').showModal(); }
+function drawGuide() {
+  const top0 = ($('mealBox').querySelector('.gdb') || {}).scrollTop || 0, chip = (on, t, fn, a) => h('button', { type: 'button', class: 'chip', 'aria-pressed': on ? 'true' : 'false', ...a, onclick: fn }, t), tab = (v, t) => h('button', { type: 'button', 'aria-pressed': gd.tab === v ? 'true' : 'false', onclick: () => { gd.tab = v; drawGuide(); $('mealBox').querySelector('.gdb').scrollTop = 0; } }, t);
+  let body;
+  if (gd.tab === 'mix') {
+    const T = GUIDE.types.find(t => t.id === gd.id), L = T.base === 'L', R = T.base === 'ratio', b0 = L ? 1000 : 600, xs = L ? [500, 1000, 1500, 2000, 3000] : [300, 600, 1000, 1200, 1500], amt = gd.x && xs.includes(gd.x) ? gd.x : b0, m = amt / b0, k = m > 1 ? 1 + (m - 1) * .75 : m;
+    body = [h('p', { class: 'hint' }, '이 책에 등록된 레시피의 양념 분량을 종류별로 모아 가운데 값을 냄. 1큰술 = 15ml'),
+      h('div', { class: 'chips', id: 'gdT' }, GUIDE.types.map(t => chip(t.id === gd.id, t.n, () => { gd.id = t.id; gd.x = 0; drawGuide(); }))),
+      R ? null : h('div', null, h('h4', null, L ? '물(육수)의 양' : '고기·주재료의 무게'), h('div', { class: 'chips', id: 'gdX' }, xs.map(x => chip(x === amt, L ? num(x / 1000) + 'L' : qText(x, 'g'), () => { gd.x = x; drawGuide(); })))),
+      h('div', { class: 'gtab' }, h('div', { class: 'gh' }, h('span', null, '양념'), h('span', null, '넣는 양'), h('span', null, '넣은 요리')), T.i.map(([n, v, c, lo, hi, cnt]) => h('div', { class: c / T.c >= .8 ? 'must' : null }, h('b', null, n), h('span', null, spoon(v * (R ? 1 : k)), cnt > 1 && hi > lo && amt === b0 ? h('small', null, '실제 ' + spoon(lo) + '~' + spoon(hi)) : null), h('span', null, c + '/' + T.c)))),
+      h('p', { class: 'hint' }, '굵은 글씨는 10개 중 8개 이상이 넣는 양념. ' + (m > 1 && !R ? '양이 늘어난 만큼 다 늘리지 않고 양념은 ' + num(k) + '배만 잡음(추정). ' : '') + '가운데 값의 80%부터 넣고 맛을 보며 더하기' + (T.c < 5 ? '. 요리가 ' + T.c + '개뿐이라 참고만 할 것' : '')),
+      h('p', { style: 'margin:0' }, T.note), h('div', null, h('h4', null, '계산에 쓴 요리 ' + T.c + '개'), h('div', { class: 'chips' }, T.r.map(getRecipe).filter(Boolean).map(r => h('button', { type: 'button', class: 'chip', onclick: () => { $('dlgMeal').close(); openDetail(r.id); } }, shortName(r.name)))))];
+  } else if (gd.tab === 'why') {
+    body = [h('div', null, h('h4', null, '요리마다 기본으로 들어가는 것'), h('dl', { class: 'gl' }, GUIDE.must.map(([a, b, c]) => [h('dt', null, a), h('dd', null, h('b', null, b), h('small', null, c))]))),
+      h('div', null, h('h4', null, '넣는 순서'), h('p', { style: 'margin:0;font-weight:700' }, GUIDE.order.join(' → ')), h('p', { class: 'hint', style: 'margin-top:5px' }, GUIDE.orderNote)),
+      h('div', null, h('h4', null, '넣는 이유'), h('dl', { class: 'gl' }, GUIDE.why.map(([a, b]) => [h('dt', null, a), h('dd', null, b)])))];
+  } else {
+    body = [h('p', { class: 'hint' }, '대체하는 양은 추정이므로 조금 덜 넣고 맛을 보며 맞추기. 해산물 알레르기가 있으면 액젓·새우젓·굴소스·참치액으로 대체하지 말 것'),
+      h('div', null, h('h4', null, '없을 때 대신 쓰는 것'), h('dl', { class: 'gl' }, GUIDE.sub.map(([a, b]) => [h('dt', null, a), h('dd', null, b)]))),
+      GUIDE.diff.map(([t, rows, note]) => { const ns = t.split(' / '); return h('div', { class: 'gd' }, h('h4', null, ns.join(' · ') + '의 차이'), rows.map(([a, b, c]) => h('div', { class: 'gr' }, h('em', null, a), h('span', null, ns.length === 2 ? h('small', null, ns[0]) : null, b), h('span', null, ns.length === 2 ? h('small', null, ns[1]) : null, c))), note ? h('p', { class: 'hint', style: 'margin-top:6px' }, note) : null); })];
+  }
+  $('mealBox').replaceChildren(h('div', { class: 'dhead' }, h('h2', null, '양념 공식'), h('button', { type: 'button', class: 'btn small ghost', onclick: () => $('dlgMeal').close() }, '닫기')),
+    h('div', { class: 'dbody gdb' }, h('div', { class: 'seg', role: 'group', 'aria-label': '양념 공식 보기' }, tab('mix', '비율'), tab('why', '넣는 이유'), tab('sub', '차이·대체')), h('div', { class: 'pick' }, body)));
+  $('mealBox').querySelector('.gdb').scrollTop = top0;
 }
 
 /* ---------- 상세 ---------- */
@@ -1776,6 +2118,7 @@ function openDetail(id, keepScroll) {
         r.no ? h('div', { class: 'fact' }, h('small', null, '번호'), h('b', { class: 'num' }, r.no)) : null,
         addedOf(r) ? h('div', { class: 'fact' }, h('small', null, '입력'), h('b', { class: 'num' }, dateText(addedOf(r)))) : null,
         r.pub ? h('div', { class: 'fact' }, h('small', null, isYT ? '영상 업로드' : '글 작성'), h('b', { class: 'num' }, dateText(r.pub))) : null),
+      makeBlock(id),
       doneBlock(id),
       ateBlock(id),
       rateBlock(id),
@@ -2170,6 +2513,7 @@ function moreDialog() {
     h('div', { class: 'dhead' }, h('h2', null, '더보기'), h('button', { type: 'button', class: 'btn small ghost', onclick: () => $('dlgMore').close() }, '닫기')),
     h('div', { class: 'dbody' }, h('div', { class: 'menu' },
       item('레시피 추가', '새 요리를 직접 적어 넣기', () => openEdit(null)),
+      item('양념 공식', '요리별 양념 비율, 넣는 이유, 없을 때 대신 쓰는 것', openGuide),
       item('기본 양념 설정', '늘 집에 있는 양념 ' + S.pantry.size + '개', () => { if (S.ui.view === 'meal') setView('list'); S.ui.mode = 'pantry'; renderPantry(); openSheet(true); }),
       item('엑셀로 내보내기·가져오기', '전체 요리를 파일로 저장하거나 엑셀에서 불러오기', () => { xlsxHome(); $('dlgXlsx').showModal(); }),
       CAN_SYNC ? item('기기 간 동기화', getCode() ? '켜져 있음 · 코드 보기' : '꺼져 있음 · 이 기기에만 저장 중', openSync) : null),
@@ -2199,6 +2543,7 @@ $('xlsxFile').addEventListener('change', async e => {
 
 /* ---------- 연결 ---------- */
 $('btnAdd').addEventListener('click', () => openEdit(null));
+$('btnGuide').addEventListener('click', openGuide);
 $('btnMeal').addEventListener('click', () => setView(S.ui.view === 'meal' ? 'list' : 'meal'));
 $('dlgMeal').addEventListener('close', () => { if (S.ui.view === 'meal') renderMeal(); });
 $('modeHave').addEventListener('click', () => { S.ui.mode = 'have'; renderPantry(); });
