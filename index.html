@@ -617,7 +617,7 @@ mark.my{background:none;color:var(--me);font-weight:700}
 .sh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;min-height:32px}
 .sh h4{margin:0}
 .mytag{font-size:12px;font-weight:700;color:var(--me);background:var(--me-soft);border-radius:8px;padding:3px 8px}
-.myb{margin-left:auto}
+.myb,.mybs{margin-left:auto}.mybs{display:inline-flex;gap:4px}.mybs .btn{margin:0}.btn.myx{color:var(--muted)}
 .mod .modh{align-items:center}.mod .modh small{flex-basis:100%}
 .mod.edd{border-left-color:var(--me)}
 .mod.me{background:var(--me-soft);border-color:var(--me-line);border-left-color:var(--me)}
@@ -974,8 +974,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202701020314"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"3.18","date":"2027-01-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202701020322"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"3.19","date":"2027-01-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -2302,7 +2302,7 @@ const sameAsSeed = (u, s) => XTEXT.every(k => SECF.includes(k) ? JSON.stringify(
 // 내가 고친 구역: {'ing|': 날짜, 'steps|5인분': 날짜, tip, info}. 직접 추가한 요리는 원본이 없으므로 빈 값
 function myEdits(id) {
   const seed = seedOf(id), u = seed && S.user[id] ? getRecipe(id) : null, out = {}; if (!u) return out;
-  const ed = u.ed || {}, d0 = String(u.updatedAt || '').slice(0, 10) || today();
+  const ed = u.ed || {}, d0 = u.updatedAt ? dayStr(new Date(u.updatedAt)) : today();
   for (const f of SECF) { const a = toSecs(seed[f]), b = toSecs(u[f]);
     for (const s of b) if (s.me || secSig(f, s) !== secSig(f, findSec(a, s.k))) out[f + '|' + s.k] = ed[f + '|' + s.k] || d0;
     for (const s of a) if (!findSec(b, s.k)) out['gone|' + s.k] = d0; }
@@ -2405,6 +2405,8 @@ function editorBox(id, rows, hint, foot) {
 const lab = (t, el) => h('label', { class: 'mylab' }, h('span', null, t), el);
 const HINT = { ing: '한 줄에 한 묶음. 맨 앞에 [양념]처럼 쓰면 굵은 이름이 됨', steps: '한 줄에 한 단계. 번호는 저절로 붙음', tip: '줄을 바꾸면 그대로 보임' };
 function editBtn(id, f, k, name) { return h('button', { type: 'button', class: 'btn small myb', 'data-edit': f + '|' + k, 'aria-label': name + ' 고치기', onclick: () => startM(id, f, k) }, '고치기'); }
+// 상자를 통째로 뺌(재료 쪽과 순서 쪽 함께). 원본에 있던 상자는 위쪽 '되살리기'로 다시 나오게 할 수 있음
+function delBtn(id, k, name) { return h('button', { type: 'button', class: 'btn small ghost myx', 'data-del': k, 'aria-label': name + ' 상자 지우기', onclick: () => { readM(); if (M && M.k !== k && dirtyM()) saveM(true); dropMine(id, "'" + name + "' 상자를 지움", u => { for (const f of SECF) if (findSec(toSecs(u[f]), k)) putSec(u, f, k, null); }); } }, '지우기'); }
 const tag = d => h('span', { class: 'mytag' }, '내가 고침 · ' + dateText(d));
 // 재료·조리 순서 한 묶음(원본 + 상자들)
 function secBlock(r, f, title) {
@@ -2417,7 +2419,7 @@ function secBlock(r, f, title) {
     if (!s.k) return h('div', { class: d ? 'edd' : null }, h('div', { class: 'sh' }, h('h4', null, title), d ? tag(d) : null, lock || on(s) ? null : editBtn(id, f, '', title)), on(s) ? form(s) : secLines(f, s, base));
     if (s.me && on(s)) return f === (findSec(toSecs(r.ing), s.k) ? 'ing' : 'steps') ? boxForm(r) : null;
     return h('div', { class: 'mod' + (s.me ? ' me' : d ? ' edd' : '') }, h('div', { class: 'modh' }, h('span', null, (s.me ? '내 수정본' : '수정본') + (s.title ? ' · ' + s.title : '')), d ? s.me ? h('span', { class: 'mytag' }, '내가 씀 · ' + dateText(d)) : tag(d) : null,
-      lock || on(s) ? null : editBtn(id, s.me ? 'box' : f, s.k, s.title), s.desc && !on(s) ? h('small', null, base && base.desc !== s.desc ? marked(base.desc, s.desc) : s.desc) : null), on(s) ? form(s) : secLines(f, s, base));
+      lock || on(s) ? null : h('span', { class: 'mybs' }, editBtn(id, s.me ? 'box' : f, s.k, s.title), delBtn(id, s.k, s.title || '수정본')), s.desc && !on(s) ? h('small', null, base && base.desc !== s.desc ? marked(base.desc, s.desc) : s.desc) : null), on(s) ? form(s) : secLines(f, s, base));
   }));
 }
 function boxForm(r) {                                  // 내 수정본 새로 쓰기·고치기
@@ -2449,7 +2451,7 @@ function mineBar(r) {
       h('p', null, V === id ? h('b', null, '원본을 보는 중') : n ? [h('b', null, '내가 고친 곳 ' + n + '곳'), ' · ' + dateText(last)] : seed ? '재료, 순서, 수정본 상자의 \'고치기\'를 누르면 나에게 맞게 바꿀 수 있음. 원본은 그대로 남음' : '내가 추가한 요리'),
       writing || V === id ? null : h('button', { type: 'button', class: 'btn small', id: 'myNew', onclick: () => startM(id, 'box', '') }, '+ 내 수정본 쓰기')),
     n && V !== id ? h('p', { class: 'hint' }, h('mark', { class: 'my' }, '파란 글자'), '가 내 기록. 그 아래 작은 글자가 원본', ed['info|'] ? '. 이름·인분·찾기용 재료도 고쳤음' : '') : null,
-    gone.length && V !== id ? h('p', { class: 'hint' }, gone.map(k => h('button', { type: 'button', class: 'link', onclick: () => dropMine(id, '되살림', u => { for (const f of SECF) { const o = findSec(toSecs(seed[f]), k); if (o && !findSec(toSecs(u[f]), k)) { putSec(u, f, k, o); delete u.ed[f + '|' + k]; } } }) }, '뺀 상자 \'' + k + '\' 되살리기 '))) : null,
+    gone.length && V !== id ? h('p', { class: 'hint' }, gone.map(k => h('button', { type: 'button', class: 'link', onclick: () => dropMine(id, '되살림', u => { for (const f of SECF) { const o = findSec(toSecs(seed[f]), k); if (o && !findSec(toSecs(u[f]), k)) { const now = toSecs(u[f]), ks = toSecs(seed[f]).map(s => s.k), after = ks.slice(0, ks.indexOf(k)).reverse().find(x => findSec(now, x)); now.splice(now.findIndex(s => s.k === after) + 1, 0, o); u[f] = fromSecs(f, now); } } }) }, '뺀 상자 \'' + k + '\' 되살리기 '))) : null,
     writing ? boxForm(r) : null);
 }
 // 내 메모. N = 상세 화면에서 메모를 쓰는 중일 때 {id, draft}. noteUndo = 방금 지운 메모 {id, text}
