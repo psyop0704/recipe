@@ -50,6 +50,7 @@
   --accent:#6440E0; --accent-ink:#FFFFFF; --accent-soft:#EEEAFE;
   --ok:#0B9B6B; --ok-soft:#DDF5EC;
   --mod:#A14A00; --mod-soft:#FFF1DC; --mod-line:#F2C58A;
+  --me:#0A6AA3; --me-soft:#E2F2FC; --me-line:#9CCDEA;
   --lack:#B4540A; --lack-soft:#FFF1DF;
   --star:#F5A300; --danger:#D43A2F;
   --cta:#6C47EE; --cta-ink:#FFFFFF; --cta-soft:#ECE7FF; --grad:linear-gradient(135deg,#7F55F2,#5A48E4); --glow1:rgba(150,120,255,.20); --glow2:rgba(255,150,190,.12);
@@ -61,7 +62,7 @@
   --bg:#070812; --surface:#111322; --sunken:#181B2E; --raise:#23273F; --rail:#0B0D1A;
   --ink:#F1F1F8; --sub:#BEC0D6; --muted:#8C8FAB; --line:#272B45; --edge:#24273F; --track:#262A44;
   --accent:#A78BFA; --accent-ink:#160B33; --accent-soft:#1D1938;
-  --ok:#34D399; --ok-soft:#0F2F2B; --mod:#FFB869; --mod-soft:#2A1F16; --mod-line:#6B4A1C;
+  --ok:#34D399; --ok-soft:#0F2F2B; --mod:#FFB869; --mod-soft:#2A1F16; --mod-line:#6B4A1C; --me:#6CCBFF; --me-soft:#0F2635; --me-line:#235A7B;
   --lack:#FFB357; --lack-soft:#2E2318;
   --star:#FFC53D; --danger:#FF7B8A;
   --cta:#7450F0; --cta-ink:#FFFFFF; --cta-soft:#221C48; --grad:linear-gradient(135deg,#8A5BF6,#5B4DEB);
@@ -606,6 +607,31 @@ html.nr #dlgMeal:has(.gdb){height:86%}
 html.cp.ls #dlgMeal:has(.gdb){height:calc(100% - 12px)}
 .gdb{flex:1;scrollbar-gutter:stable}
 .tip{overflow-wrap:anywhere}
+/* 내 레시피 */
+mark.my{background:none;color:var(--me);font-weight:700}
+.was,.gone small{color:var(--muted);font-size:12.5px;font-weight:500}
+.was{display:block;margin-top:2px;line-height:1.45}
+.gone,.gone s{color:var(--muted);font-size:13.5px}
+.steps li.gone{counter-increment:none}.steps li.gone::before{content:'−';background:var(--sunken);color:var(--muted)}
+.steps li.mine::before,.mod .steps li.mine::before{background:var(--me);color:var(--me-soft)}
+.sh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;min-height:32px}
+.sh h4{margin:0}
+.mytag{font-size:12px;font-weight:700;color:var(--me);background:var(--me-soft);border-radius:8px;padding:3px 8px}
+.myb{margin-left:auto}
+.mod .modh{align-items:center}.mod .modh small{flex-basis:100%}
+.mod.edd{border-left-color:var(--me)}
+.mod.me{background:var(--me-soft);border-color:var(--me-line);border-left-color:var(--me)}
+.mod.me .modh,.mod.me .ing strong{color:var(--me)}.mod.me .steps li::before{background:var(--me);color:var(--me-soft)}.mod.me .mytag{background:none;padding:3px 0}
+.mybar{border:1.5px dashed var(--line);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.mybar.has{border:1px solid var(--me-line);background:color-mix(in srgb,var(--me-soft) 55%,transparent)}
+.mybar p{margin:0;font-size:13.5px;line-height:1.5;flex:1 1 190px;min-width:0}.mybar p.hint{flex:none}.mybar button.link,.mybar .link{background:none;border:0;padding:0;text-align:left}
+.mybar .seg{flex:0 1 210px}.myrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mybar .mod{margin-top:4px}.dfoot .mymsg{flex:1 0 100%;margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--me);font-weight:700;font-size:14px}
+.myed .mrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.myed .mrow .grow{flex:1}
+.myed{display:flex;flex-direction:column;gap:10px}.myed textarea{min-height:96px;line-height:1.6;resize:vertical}
+.mylab{display:flex;flex-direction:column;gap:5px}.mylab>span{font-size:12.5px;font-weight:700;color:var(--muted)}
+div.tip p{margin:0 0 4px}
+.meta .my{color:var(--me);font-weight:700}
 </style>
 </head>
 <body>
@@ -877,6 +903,7 @@ function allRecipes() {
 // 예전에 고쳐 둔 레시피에 인분 정보가 없으면 기본 레시피의 값을 이어 씀
 function withServ(u, seed) {
   if (!u) return seed;
+  u = rebase(u, seed);
   const o = u.serv === undefined && seed ? { ...u, serv: seed.serv, sg: seed.sg, sb: seed.sb } : u;
   // 번호는 늘 기본 레시피의 현재 번호를 따르고(v1.0에서 번호를 다시 매김), 날짜가 없는 예전 수정본은 기본 레시피의 날짜를 씀
   return seed && (o.no !== seed.no || o.added === undefined || o.pub === undefined || o.ct === undefined) ? { ...o, no: seed.no, added: o.added ?? seed.added, pub: o.pub ?? seed.pub, ct: o.ct ?? seed.ct, cw: o.cw ?? seed.cw } : o;
@@ -947,8 +974,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202701020244"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"3.17","date":"2027-01-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202701020314"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"3.18","date":"2027-01-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -1485,7 +1512,7 @@ function card({ r, m }) {
     h('button', { type: 'button', class: 'open', 'aria-label': r.name + ' 자세히 보기', onclick: () => openDetail(r.id) }),
     badge(r.cat),
     h('div', { class: 'cbody' }, h('h3', null, markName(r.name)),
-      h('div', { class: 'meta' }, r.sg && r.sg !== '해당 없음' ? h('span', { class: 'serv' }, r.sg) : null, r.ct ? h('span', { class: 'ct', 'aria-label': '요리 시간 약 ' + fmtMin(r.ct) }, fmtMin(r.ct)) : null, S.stars[r.id] ? h('span', { class: 'rt', 'aria-label': '내 별점 ' + S.stars[r.id] + '점' }, h('i', null, '★'), S.stars[r.id]) : null, S.cooked[r.id] ? h('span', { class: 'dn' }, '해 봄') : null, S.notes[r.id] ? h('span', { class: 'mm' }, '메모') : null, r.src ? h('span', { class: 'src' }, r.src) : null),
+      h('div', { class: 'meta' }, r.sg && r.sg !== '해당 없음' ? h('span', { class: 'serv' }, r.sg) : null, r.ct ? h('span', { class: 'ct', 'aria-label': '요리 시간 약 ' + fmtMin(r.ct) }, fmtMin(r.ct)) : null, S.stars[r.id] ? h('span', { class: 'rt', 'aria-label': '내 별점 ' + S.stars[r.id] + '점' }, h('i', null, '★'), S.stars[r.id]) : null, S.cooked[r.id] ? h('span', { class: 'dn' }, '해 봄') : null, S.notes[r.id] ? h('span', { class: 'mm' }, '메모') : null, S.user[r.id] && S.seedIds.has(r.id) ? h('span', { class: 'my' }, '내 기록') : null, r.src ? h('span', { class: 'src' }, r.src) : null),
       lack),
     h('div', { class: 'side' }, ring(m, r.id),
       h('button', { type: 'button', class: 'star', 'aria-pressed': fav ? 'true' : 'false', 'aria-label': fav ? '즐겨찾기 해제' : '즐겨찾기', onclick: () => toggleFav(r.id) }, STAR())));
@@ -2235,27 +2262,195 @@ function splitMod(text) {
   const out = { orig: [], mods: [] };
   String(text || '').split('\n').forEach(line => {
     if (!line.trim()) return;
-    const m = /^\s*\[\s*수정본\s*[·:：\-]?\s*([^\]]*)\]\s*(.*)$/.exec(line);
-    if (m) out.mods.push({ title: m[1].trim(), desc: m[2].trim(), lines: [] });
+    const m = /^\s*\[\s*(내\s*)?수정본\s*[·:：\-]?\s*([^\]]*)\]\s*(.*)$/.exec(line);
+    if (m) out.mods.push({ title: m[2].trim(), desc: m[3].trim(), lines: [], me: !!m[1] });
     else (out.mods.length ? out.mods[out.mods.length - 1].lines : out.orig).push(line);
   });
   return out;
 }
-function modHead(md) { return h('div', { class: 'modh' }, '수정본' + (md.title ? ' · ' + md.title : ''), md.desc ? h('small', null, md.desc) : null); }
-function ingLines(lines) {
-  return h('div', { class: 'ing' }, lines.map(line => {
-    const m = /^\s*\[([^\]]+)\]\s*(.*)$/.exec(line);
-    return m ? h('p', null, h('strong', null, m[1]), ' ', m[2]) : h('p', null, line);
+/* ---------- 내 레시피: 원본은 그대로 두고 구역마다 고쳐 씀 ----------
+   구역 = 재료·조리 순서의 원본, 그 아래 [수정본·제목] 상자 하나하나, 핵심 팁.
+   고친 글은 S.user[id]에 통째로 두고(엑셀·재료 차감도 이 글을 씀) b = 고칠 때의 원본, ed = 구역마다 고친 날.
+   배포로 원본이 바뀌면 내가 손대지 않은 구역만 새 원본을 따라감(rebase). 내가 새로 쓴 상자는 [내 수정본·제목] */
+const SECF = ['ing', 'steps'], BASEK = ['cat', 'name', 'serv', 'sg', 'sb', 'src', 'vtitle', 'ing', 'steps', 'tip', 'url', 'cw', 'pub', 'ct'];
+const seedOf = id => S.seed.find(r => r.id === id) || null;
+const baseOf = s => { const b = {}; for (const k of BASEK) b[k] = s[k] == null ? '' : s[k]; b.req = reqToText(s.req); return b; };
+const unNum = s => s.trim().replace(/^\d+[.)](?!\d)\s*/, '');
+const lineKey = (f, s) => f === 'steps' ? unNum(s) : s.trim();
+// 글 ↔ 구역 목록 [{k, title, desc, lines, me}]. k: 원본 '' · 수정본 제목 · 내 수정본 'me:'+제목
+function toSecs(text) { const sp = splitMod(text); return [{ k: '', title: '', desc: '', lines: sp.orig, me: false }, ...sp.mods.map(m => ({ ...m, k: (m.me ? 'me:' : '') + m.title }))]; }
+function fromSecs(f, secs) {
+  return secs.map(s => [s.k ? '[' + (s.me ? '내 ' : '') + '수정본·' + s.title + ']' + (s.desc ? ' ' + s.desc : '') : null, ...s.lines.map((l, i) => f === 'steps' ? (i + 1) + '. ' + unNum(l) : l.trim())].filter(x => x != null).join('\n')).filter(Boolean).join('\n');
+}
+const secSig = (f, s) => s ? [s.desc || '', ...s.lines.map(l => lineKey(f, l)).filter(Boolean)].join('\n') : null;
+const findSec = (secs, k) => secs.find(s => s.k === k);
+function rebase(u, seed) {
+  if (!seed || !u.b) return u;
+  const now = baseOf(seed); if (JSON.stringify(now) === JSON.stringify(u.b)) return u;
+  const o = { ...u, b: now };
+  for (const k of BASEK) if (!SECF.includes(k) && xnorm(u[k]) === xnorm(u.b[k])) o[k] = seed[k];
+  if (reqToText(u.req) === u.b.req) o.req = clone(seed.req || []);
+  for (const f of SECF) {
+    const mine = toSecs(u[f]), old = toSecs(u.b[f]), cur = toSecs(seed[f]), out = [];
+    for (const s of mine) { const same = secSig(f, findSec(old, s.k)) === secSig(f, s), c = findSec(cur, s.k); if (!same) out.push(s); else if (c) out.push(c); else if (!s.k) out.push({ ...s, lines: [] }); }
+    for (const c of cur) if (!findSec(mine, c.k) && !findSec(old, c.k)) { const i = out.findIndex(s => s.me); out.splice(i < 0 ? out.length : i, 0, c); }
+    o[f] = fromSecs(f, out);
+  }
+  return o;
+}
+const sameAsSeed = (u, s) => XTEXT.every(k => SECF.includes(k) ? JSON.stringify(toSecs(u[k]).map(x => [x.k, secSig(k, x)])) === JSON.stringify(toSecs(s[k]).map(x => [x.k, secSig(k, x)])) : xnorm(u[k]) === xnorm(s[k])) && reqToText(u.req) === reqToText(s.req) && (u.pub || '') === (s.pub || '') && (u.ct || '') === (s.ct || '');
+// 내가 고친 구역: {'ing|': 날짜, 'steps|5인분': 날짜, tip, info}. 직접 추가한 요리는 원본이 없으므로 빈 값
+function myEdits(id) {
+  const seed = seedOf(id), u = seed && S.user[id] ? getRecipe(id) : null, out = {}; if (!u) return out;
+  const ed = u.ed || {}, d0 = String(u.updatedAt || '').slice(0, 10) || today();
+  for (const f of SECF) { const a = toSecs(seed[f]), b = toSecs(u[f]);
+    for (const s of b) if (s.me || secSig(f, s) !== secSig(f, findSec(a, s.k))) out[f + '|' + s.k] = ed[f + '|' + s.k] || d0;
+    for (const s of a) if (!findSec(b, s.k)) out['gone|' + s.k] = d0; }
+  if (xnorm(u.tip) !== xnorm(seed.tip)) out['tip|'] = ed['tip|'] || d0;
+  if (['name', 'cat', 'serv', 'sg', 'src', 'vtitle', 'url', 'cw'].some(k => xnorm(u[k]) !== xnorm(seed[k])) || reqToText(u.req) !== reqToText(seed.req) || (u.ct || '') !== (seed.ct || '') || (u.pub || '') !== (seed.pub || '')) out['info|'] = d0;
+  return out;
+}
+// 레시피를 바꾸고 저장. fn이 고칠 사본을 받음. 원본과 같아지면 '고친 것'에서 뺌
+function changeMine(id, fn) {
+  const seed = seedOf(id), prev = S.user[id] ? clone(S.user[id]) : null, u = clone(getRecipe(id)); u.ed = { ...(u.ed || {}) };
+  fn(u); u.tv = 2; u.updatedAt = new Date().toISOString();
+  if (seed) { u.b = baseOf(seed); const now = u.ed; for (const k in now) { const [f, ...r] = k.split('|'), key = r.join('|'); if (SECF.includes(f) && (!findSec(toSecs(u[f]), key) || secSig(f, findSec(toSecs(u[f]), key)) === secSig(f, findSec(toSecs(seed[f]), key)))) delete now[k]; if (f === 'tip' && xnorm(u.tip) === xnorm(seed.tip)) delete now[k]; } }
+  if (seed && sameAsSeed(u, seed)) delete S.user[id]; else S.user[id] = u;
+  if (JSON.stringify(prev && { ...prev, updatedAt: 0 }) === JSON.stringify(S.user[id] ? { ...S.user[id], updatedAt: 0 } : null)) { if (prev) S.user[id] = prev; return null; }
+  changedRecipe(id); return { prev };
+}
+function putSec(u, f, k, sec) {
+  const secs = toSecs(u[f]), i = secs.findIndex(s => s.k === k);
+  if (!sec) { if (i >= 0) secs.splice(i, 1); } else if (i >= 0) secs[i] = { ...secs[i], ...sec }; else secs.push(sec);
+  u[f] = fromSecs(f, secs); if (sec) u.ed[f + '|' + (sec.k ?? k)] = today(); else delete u.ed[f + '|' + k];
+}
+/* 달라진 곳 찾기: 줄끼리 맞춘 뒤, 바뀐 줄 안에서 달라진 낱말만 표시 */
+function lcs(a, b) {
+  const n = a.length, m = b.length, t = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) t[i][j] = a[i] === b[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+  const out = []; for (let i = 0, j = 0; i < n && j < m;) { if (a[i] === b[j]) out.push([i++, j++]); else if (t[i + 1][j] >= t[i][j + 1]) i++; else j++; }
+  return out;
+}
+const toks = s => s.match(/[^\s,]+|,|\s+/g) || [];
+const labelOf = s => (/^\s*(?:\[([^\]]+)\]|([^:\s][^:]{0,18}):)/.exec(s) || []).slice(1).find(Boolean) || '';
+function diffLines(base, cur) {                       // → [{t, was?, st: '' | 'chg' | 'new' | 'del'}]
+  const hit = new Map(lcs(base, cur).map(([i, j]) => [j, i])), used = new Set(hit.values()), pair = new Map();
+  cur.forEach((t, j) => { if (hit.has(j)) return; let best = -1, sc = .34;
+    base.forEach((b, i) => { if (used.has(i)) return; const A = toks(b).filter(x => x.trim()), B = toks(t).filter(x => x.trim()), v = 2 * lcs(A, B).length / (A.length + B.length || 1) + (labelOf(b) && labelOf(b) === labelOf(t) ? 1 : 0); if (v > sc) { sc = v; best = i; } });
+    if (best >= 0) { used.add(best); pair.set(j, best); } });
+  const out = cur.map((t, j) => hit.has(j) ? { t, st: '', at: hit.get(j) } : pair.has(j) ? { t, st: 'chg', was: base[pair.get(j)], at: pair.get(j) } : { t, st: 'new', at: -1 });
+  base.forEach((b, i) => { if (used.has(i)) return; let p = out.length; for (let x = 0; x < out.length; x++) if (out[x].at > i) { p = x; break; } out.splice(p, 0, { t: b, st: 'del', at: i }); });
+  return out;
+}
+function marked(was, t) {
+  const A = toks(was), B = toks(t), keep = new Set(lcs(A, B).map(x => x[1])), on = B.map((x, j) => !keep.has(j) && !!x.trim());
+  B.forEach((x, j) => { if (!x.trim() && on[j - 1] && on[j + 1]) on[j] = true; });
+  const out = []; for (let j = 0; j < B.length;) { let e = j; while (e < B.length && on[e] === on[j]) e++; const s = B.slice(j, e).join(''); out.push(on[j] ? h('mark', { class: 'my' }, s) : s); j = e; }
+  return out;
+}
+const cut = s => { const m = /^\s*\[([^\]]+)\]\s*(.*)$/.exec(s); return m ? [m[1], m[2]] : ['', s]; };
+function ingRow(x) {
+  const [a, b] = cut(x.t);
+  if (x.st === 'del') return h('p', { class: 'gone' }, h('small', null, '뺌: '), h('s', null, a ? a + ' ' + b : b));
+  const body = x.st === 'chg' ? marked(cut(x.was)[1], b) : x.st === 'new' ? [h('mark', { class: 'my' }, b)] : [b];
+  return h('p', { class: x.st ? 'mine' : null }, a ? [h('strong', null, a), ' '] : null, body, x.st === 'chg' ? h('small', { class: 'was' }, '원본: ' + cut(x.was).filter(Boolean).join(' ')) : null);
+}
+function stepRow(x) {
+  if (x.st === 'del') return h('li', { class: 'gone' }, h('span', null, h('small', null, '뺌: '), h('s', null, x.t)));
+  return h('li', { class: x.st ? 'mine' : null }, h('span', null, x.st === 'chg' ? marked(x.was, x.t) : x.st === 'new' ? h('mark', { class: 'my' }, x.t) : x.t, x.st === 'chg' ? h('small', { class: 'was' }, '원본: ' + x.was) : null));
+}
+function secLines(f, cur, base) {                     // base가 있으면 달라진 곳을 표시
+  const c = cur.lines.map(l => lineKey(f, l)).filter(Boolean), b = base ? base.lines.map(l => lineKey(f, l)).filter(Boolean) : null;
+  const rows = b ? diffLines(b, c) : c.map(t => ({ t, st: '' }));
+  return f === 'steps' ? h('ol', { class: 'steps' }, rows.map(stepRow)) : h('div', { class: 'ing' }, rows.map(ingRow));
+}
+/* 화면. M = 고치는 중 {id, f, k, v:{desc,text} 또는 {title,desc,ing,steps}}. V = 원본 보기를 켠 요리. mineMsg = 방금 저장한 것(되돌리기용) */
+let M = null, V = null, mineMsg = null;
+const secText = (f, s) => s ? s.lines.map(l => lineKey(f, l)).filter(Boolean).join('\n') : '';
+const cleanLines = t => String(t || '').split(/\r?\n/).map(l => l.replace(/^(\s*)\[(\s*(?:내\s*)?수정본)/, '$1($2').trimEnd()).filter(l => l.trim());
+const grow = ta => { ta.style.height = 'auto'; ta.style.height = Math.min(560, ta.scrollHeight + 4) + 'px'; };
+function area(id, label, val, ph) { const t = h('textarea', { class: 'field', id, 'aria-label': label, placeholder: ph || '', oninput: e => grow(e.target) }); t.value = val || ''; return t; }
+function readM() { if (!M || !$('myEd')) return; for (const k of Object.keys(M.v)) { const el = $('my_' + k); if (el) M.v[k] = el.value; } }
+const dirtyM = () => M && JSON.stringify(M.v) !== M.v0;
+function startM(id, f, k) {
+  readM(); if (M && dirtyM()) saveM(true);
+  const r = getRecipe(id);
+  if (f === 'box') { const a = k && findSec(toSecs(r.ing), k), b = k && findSec(toSecs(r.steps), k), s = a || b; M = { id, f, k, v: { title: s ? s.title : '', desc: s ? (a && a.desc) || (b && b.desc) || '' : '', ing: secText('ing', a), steps: secText('steps', b) } }; }
+  else if (f === 'tip') M = { id, f, k: '', v: { text: r.tip || '' } };
+  else { const s = findSec(toSecs(r[f]), k) || { lines: [], desc: '' }; M = { id, f, k, v: k ? { desc: s.desc || '', text: secText(f, s) } : { text: secText(f, s) } }; }
+  M.v0 = JSON.stringify(M.v); mineMsg = null; openDetail(id, true);
+  const ed = $('myEd'); if (ed) { ed.querySelectorAll('textarea').forEach(grow); ed.scrollIntoView({ block: 'nearest' }); const t = ed.querySelector(f === 'box' && !k ? 'input' : 'textarea'); if (t) t.focus({ preventScroll: true }); }
+}
+function saveM(quiet) {
+  readM(); const m = M; M = null; if (!m) return false;
+  const r = getRecipe(m.id); if (!r) return false; const v = m.v; let res;
+  if (m.f === 'box') {
+    let title = v.title.replace(/[\[\]\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) || '내 기준'; const ing = cleanLines(v.ing), steps = cleanLines(v.steps), desc = v.desc.replace(/\s*\n\s*/g, ' ').trim();
+    if (!ing.length && !steps.length && !desc && !m.k) { if (!quiet) openDetail(m.id, true); return false; }
+    const taken = new Set([...toSecs(r.ing), ...toSecs(r.steps)].map(s => s.k)); if ('me:' + title !== m.k) { const t0 = title; for (let n = 2; taken.has('me:' + title); n++) title = t0 + ' ' + n; }
+    const k = 'me:' + title;
+    res = changeMine(m.id, u => { for (const [f, lines] of [['ing', ing], ['steps', steps]]) { const had = m.k && findSec(toSecs(u[f]), m.k), sec = { k, title, desc: f === 'ing' || !ing.length ? desc : '', lines, me: true }; if (lines.length || (f === 'ing' && desc && !steps.length)) { if (had && m.k !== k) delete u.ed[f + '|' + m.k]; putSec(u, f, had ? m.k : k, sec); } else if (had) putSec(u, f, m.k, null); } });
+  } else if (m.f === 'tip') res = changeMine(m.id, u => { u.tip = v.text.trim(); u.ed['tip|'] = today(); });
+  else res = changeMine(m.id, u => putSec(u, m.f, m.k, { lines: cleanLines(v.text), ...(m.k ? { desc: v.desc.replace(/\s*\n\s*/g, ' ').trim() } : {}) }));
+  if (res) mineMsg = { id: m.id, text: '내 기록으로 저장함', prev: res.prev };
+  render(); if (!quiet) openDetail(m.id, true); return !!res;
+}
+function flushMine() { if (!M) return; readM(); const d = dirtyM(); if (d) { if (saveM(true)) toast('고치던 내용을 저장했습니다.'); } M = null; }
+function undoMine() { const u = mineMsg; mineMsg = null; if (!u) return; if (u.prev) S.user[u.id] = u.prev; else delete S.user[u.id]; changedRecipe(u.id); render(); openDetail(u.id, true); }
+function dropMine(id, text, fn) { M = null; const res = changeMine(id, fn); if (res) mineMsg = { id, text, prev: res.prev }; render(); openDetail(id, true); }
+function editorBox(id, rows, hint, foot) {
+  return h('div', { class: 'myed', id: 'myEd' }, rows, h('p', { class: 'hint' }, hint), h('div', { class: 'mrow' }, foot, h('span', { class: 'grow' }),
+    h('button', { type: 'button', class: 'btn small', id: 'mySkip', onclick: () => { M = null; openDetail(id, true); } }, '취소'), h('button', { type: 'button', class: 'btn small primary', id: 'mySave', onclick: () => saveM() }, '저장')));
+}
+const lab = (t, el) => h('label', { class: 'mylab' }, h('span', null, t), el);
+const HINT = { ing: '한 줄에 한 묶음. 맨 앞에 [양념]처럼 쓰면 굵은 이름이 됨', steps: '한 줄에 한 단계. 번호는 저절로 붙음', tip: '줄을 바꾸면 그대로 보임' };
+function editBtn(id, f, k, name) { return h('button', { type: 'button', class: 'btn small myb', 'data-edit': f + '|' + k, 'aria-label': name + ' 고치기', onclick: () => startM(id, f, k) }, '고치기'); }
+const tag = d => h('span', { class: 'mytag' }, '내가 고침 · ' + dateText(d));
+// 재료·조리 순서 한 묶음(원본 + 상자들)
+function secBlock(r, f, title) {
+  const id = r.id, seed = seedOf(id), view = V === id && seed ? seed : r, diff = seed && view === r && S.user[id], ed = diff ? myEdits(id) : {}, ss = seed ? toSecs(seed[f]) : [], lock = view !== r;
+  const form = s => editorBox(id, [s.k ? lab('설명', h('input', { class: 'field', id: 'my_desc', value: M.v.desc, autocomplete: 'off' })) : null, area('my_text', title, M.v.text)], HINT[f],
+    seed && findSec(ss, s.k) && ed[f + '|' + s.k] ? h('button', { type: 'button', class: 'btn small ghost', id: 'myBack', onclick: () => dropMine(id, '원본으로 되돌림', u => { const o = findSec(ss, s.k); putSec(u, f, s.k, { desc: o.desc, lines: o.lines }); }) }, '원본으로 되돌리기') : null);
+  const on = s => M && M.id === id && !lock && (M.f === f || (M.f === 'box' && s.me)) && M.k === s.k;
+  return h('div', { class: 'sec', 'data-sec': f }, toSecs(view[f]).map(s => {
+    const d = ed[f + '|' + s.k], base = d && !s.me ? findSec(ss, s.k) : null;
+    if (!s.k) return h('div', { class: d ? 'edd' : null }, h('div', { class: 'sh' }, h('h4', null, title), d ? tag(d) : null, lock || on(s) ? null : editBtn(id, f, '', title)), on(s) ? form(s) : secLines(f, s, base));
+    if (s.me && on(s)) return f === (findSec(toSecs(r.ing), s.k) ? 'ing' : 'steps') ? boxForm(r) : null;
+    return h('div', { class: 'mod' + (s.me ? ' me' : d ? ' edd' : '') }, h('div', { class: 'modh' }, h('span', null, (s.me ? '내 수정본' : '수정본') + (s.title ? ' · ' + s.title : '')), d ? s.me ? h('span', { class: 'mytag' }, '내가 씀 · ' + dateText(d)) : tag(d) : null,
+      lock || on(s) ? null : editBtn(id, s.me ? 'box' : f, s.k, s.title), s.desc && !on(s) ? h('small', null, base && base.desc !== s.desc ? marked(base.desc, s.desc) : s.desc) : null), on(s) ? form(s) : secLines(f, s, base));
   }));
 }
-function ingBlock(text) {
-  const sp = splitMod(text);
-  return h('div', null, ingLines(sp.orig), sp.mods.map(md => h('div', { class: 'mod' }, modHead(md), ingLines(md.lines))));
+function boxForm(r) {                                  // 내 수정본 새로 쓰기·고치기
+  const id = r.id, old = M.k, from = [['', '빈칸'], ...toSecs(r.ing).filter(s => s.k !== old).map(s => [s.k || '*', s.k ? s.title : '원본'])];
+  const fill = k => { readM(); const a = k && findSec(toSecs(r.ing), k === '*' ? '' : k), b = k && findSec(toSecs(r.steps), k === '*' ? '' : k); $('my_ing').value = secText('ing', a); $('my_steps').value = secText('steps', b); grow($('my_ing')); grow($('my_steps')); };
+  return h('div', { class: 'mod me' }, h('div', { class: 'modh' }, old ? '내 수정본 고치기' : '내 수정본 쓰기'), editorBox(id, [
+    lab('제목', h('input', { class: 'field', id: 'my_title', value: M.v.title, maxlength: '40', autocomplete: 'off', placeholder: '예: 우리 집 6인분, 덜 짜게' })),
+    old ? null : h('div', { class: 'mylab' }, h('span', null, '가져와서 시작'), h('div', { class: 'chips' }, from.map(([k, t]) => h('button', { type: 'button', class: 'chip', 'data-from': k, onclick: () => fill(k) }, t)))),
+    lab('재료', area('my_ing', '재료', M.v.ing, '[주재료] 쌀 4컵, 굴 500g\n[양념] 참치액 1큰술')), lab('조리 순서', area('my_steps', '조리 순서', M.v.steps, '쌀을 30분 불린다\n무를 2분 볶는다')),
+    lab('설명(선택)', h('input', { class: 'field', id: 'my_desc', value: M.v.desc, autocomplete: 'off', placeholder: '예: 1월 2일에 해 보니 이 양이 맞았음' }))], '재료나 순서 중 하나만 써도 됨. 순서는 한 줄에 한 단계',
+    old ? h('button', { type: 'button', class: 'btn small ghost', id: 'myDel', onclick: () => dropMine(id, '내 수정본을 지움', u => { for (const f of SECF) putSec(u, f, old, null); }) }, '이 상자 지우기') : null));
 }
-const stepItems = lines => lines.map(s => s.trim()).filter(Boolean).map(s => s.replace(/^\d+[.)]\s*/, ''));
-function stepsBlock(text) {
-  const sp = splitMod(text), ol = lines => h('ol', { class: 'steps' }, stepItems(lines).map(s => h('li', null, h('span', null, s))));
-  return h('div', null, ol(sp.orig), sp.mods.map(md => h('div', { class: 'mod' }, modHead(md), ol(md.lines))));
+function tipBlock(r) {
+  const id = r.id, seed = seedOf(id), lock = V === id && seed, text = lock ? seed.tip : r.tip, d = !lock && myEdits(id)['tip|'], on = M && M.id === id && M.f === 'tip' && !lock;
+  if (!text && !on && lock) return null;
+  const L = t => String(t || '').split('\n').map(s => s.trim()).filter(Boolean);
+  return h('div', { class: 'sec' + (d ? ' edd' : ''), 'data-sec': 'tip' }, h('div', { class: 'sh' }, h('h4', null, '핵심 팁'), d ? tag(d) : null, lock || on ? null : editBtn(id, 'tip', '', '핵심 팁')),
+    on ? editorBox(id, area('my_text', '핵심 팁', M.v.text), HINT.tip, d ? h('button', { type: 'button', class: 'btn small ghost', id: 'myBack', onclick: () => dropMine(id, '원본으로 되돌림', u => { u.tip = seed.tip || ''; }) }, '원본으로 되돌리기') : null)
+      : d ? h('div', { class: 'tip' }, diffLines(L(seed.tip), L(text)).map(x => x.st === 'del' ? h('p', { class: 'gone' }, h('small', null, '뺌: '), h('s', null, x.t)) : h('p', { class: x.st ? 'mine' : null }, x.st === 'chg' ? marked(x.was, x.t) : x.st === 'new' ? h('mark', { class: 'my' }, x.t) : x.t, x.st === 'chg' ? h('small', { class: 'was' }, '원본: ' + x.was) : null)))
+        : text ? h('p', { class: 'tip' }, text) : h('p', { class: 'hint' }, '아직 없음'));
+}
+// 재료 위: 내 레시피/원본 바꿔 보기, 고친 곳 수, 내 수정본 쓰기
+function mineBar(r) {
+  const id = r.id, seed = seedOf(id), ed = myEdits(id), ks = Object.keys(ed), gone = [...new Set(ks.filter(k => k.startsWith('gone|')).map(k => k.slice(5)))], n = new Set(ks.map(k => k.startsWith('gone|') || k.includes('|me:') ? k.slice(k.indexOf('|')) : k)).size, last = Object.values(ed).sort().pop();
+  const seg = (v, t) => h('button', { type: 'button', 'aria-pressed': (V === id) === v ? 'true' : 'false', 'data-view': v ? 'orig' : 'mine', onclick: () => { readM(); if (dirtyM()) saveM(true); M = null; V = v ? id : null; openDetail(id, true); } }, t);
+  const writing = M && M.id === id && M.f === 'box' && !M.k;
+  return h('div', { class: 'mybar' + (n ? ' has' : '') },
+    h('div', { class: 'myrow' }, n ? h('div', { class: 'seg', role: 'group', 'aria-label': '보기' }, seg(false, '내 레시피'), seg(true, '원본')) : null,
+      h('p', null, V === id ? h('b', null, '원본을 보는 중') : n ? [h('b', null, '내가 고친 곳 ' + n + '곳'), ' · ' + dateText(last)] : seed ? '재료, 순서, 수정본 상자의 \'고치기\'를 누르면 나에게 맞게 바꿀 수 있음. 원본은 그대로 남음' : '내가 추가한 요리'),
+      writing || V === id ? null : h('button', { type: 'button', class: 'btn small', id: 'myNew', onclick: () => startM(id, 'box', '') }, '+ 내 수정본 쓰기')),
+    n && V !== id ? h('p', { class: 'hint' }, h('mark', { class: 'my' }, '파란 글자'), '가 내 기록. 그 아래 작은 글자가 원본', ed['info|'] ? '. 이름·인분·찾기용 재료도 고쳤음' : '') : null,
+    gone.length && V !== id ? h('p', { class: 'hint' }, gone.map(k => h('button', { type: 'button', class: 'link', onclick: () => dropMine(id, '되살림', u => { for (const f of SECF) { const o = findSec(toSecs(seed[f]), k); if (o && !findSec(toSecs(u[f]), k)) { putSec(u, f, k, o); delete u.ed[f + '|' + k]; } } }) }, '뺀 상자 \'' + k + '\' 되살리기 '))) : null,
+    writing ? boxForm(r) : null);
 }
 // 내 메모. N = 상세 화면에서 메모를 쓰는 중일 때 {id, draft}. noteUndo = 방금 지운 메모 {id, text}
 // (상세 화면이 떠 있는 동안에는 화면 아래 알림이 가려지므로, 되돌리기를 메모 자리에 직접 보여 줌)
@@ -2320,6 +2515,7 @@ function openDetail(id, keepScroll) {
   detailId = id;
   const body0 = $('detail').querySelector('.dbody'), top0 = keepScroll && body0 ? body0.scrollTop : 0;
   const ta0 = $('noteTa'); if (N && N.id === id && ta0) N.draft = ta0.value; else if (N && N.id !== id) N = null;
+  if (M && M.id === id) readM(); else if (M) flushMine(); if (V && V !== id) V = null; if (mineMsg && mineMsg.id !== id) mineMsg = null;
   const m = match(r), fav = S.fav.has(id);
   const safeUrl = /^https:\/\//.test(r.url || '') ? r.url : '';
   const isYT = /(^|\.)(youtube\.com|youtu\.be)\//.test(safeUrl.replace(/^https:\/\/(www\.|m\.)?/, ''));
@@ -2341,25 +2537,27 @@ function openDetail(id, keepScroll) {
       ateBlock(id),
       rateBlock(id),
       noteBlock(id),
+      mineBar(r),
       h('div', { class: 'split' },
         h('div', null,
           h('div', { class: 'sec' }, h('h4', null, '내 재료와 비교 (' + m.ok + '/' + m.need + ')'),
             reqChips(id, r)),
-          h('div', { class: 'sec' }, h('h4', null, '재료'), ingBlock(r.ing)),
+          secBlock(r, 'ing', '재료'),
           safeUrl ? h('div', { class: 'sec' }, h('h4', null, isYT ? '영상' : '원문'), h('a', { class: 'link', href: safeUrl, target: '_blank', rel: 'noopener' }, isYT ? '유튜브에서 영상 보기' : '원문 글 보기'), r.vtitle ? h('p', { class: 'hint', style: 'margin-top:4px' }, r.vtitle) : null) : null),
         h('div', null,
-          h('div', { class: 'sec' }, h('h4', null, '조리 순서'), stepsBlock(r.steps)),
-          r.tip ? h('div', { class: 'sec' }, h('h4', null, '핵심 팁'), h('p', { class: 'tip' }, r.tip)) : null))),
+          secBlock(r, 'steps', '조리 순서'),
+          tipBlock(r)))),
     h('div', { class: 'dfoot' },
+      mineMsg && mineMsg.id === id ? h('p', { class: 'mymsg', role: 'status' }, h('span', null, mineMsg.text), h('button', { type: 'button', class: 'btn small', id: 'myUndo', onclick: undoMine }, '되돌리기')) : null,
       h('button', { type: 'button', class: 'btn danger', onclick: () => askDelete(id) }, '삭제'),
       h('span', { class: 'grow' }),
       h('button', { type: 'button', class: 'btn', onclick: () => toggleFav(id) }, fav ? '즐겨찾기 해제' : '즐겨찾기'),
-      h('button', { type: 'button', class: 'btn primary', onclick: () => { flushNote(); $('dlgDetail').close(); openEdit(id); } }, '수정')));
+      h('button', { type: 'button', class: 'btn primary', onclick: () => { flushNote(); flushMine(); $('dlgDetail').close(); openEdit(id); } }, '전체 수정')));
   if (!$('dlgDetail').open) $('dlgDetail').showModal();
   $('detail').querySelector('.dbody').scrollTop = top0;
   if (N && N.id === id) { const ta = $('noteTa'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
 }
-$('dlgDetail').addEventListener('close', () => { flushNote(); noteUndo = null; detailId = null; });
+$('dlgDetail').addEventListener('close', () => { flushNote(); flushMine(); V = null; mineMsg = null; noteUndo = null; detailId = null; });
 
 /* ---------- 추가·수정 ---------- */
 let E = null;
@@ -2441,7 +2639,7 @@ $('editForm').addEventListener('submit', e => {
     ing: $('eIng').value.trim(), steps: $('eSteps').value.trim(), tip: $('eTip').value.trim(), url, added: prev ? addedOf(prev) : today(), pub: $('ePub').value || '', ct: parseMin($('eCt').value), cw: $('eCw').value.trim(), req: clone(E.req), tv: 2, updatedAt: new Date().toISOString() };
   // 메모만 고친 경우에는 레시피 본문을 '고친 것'으로 남기지 않음
   const same = prev && XTEXT.every(k => k === 'sb' || xnorm(prev[k]) === xnorm(next[k])) && reqToText(prev.req) === reqToText(next.req) && (prev.pub || '') === next.pub && (prev.ct || '') === next.ct;
-  if (!same) { S.user[id] = next; changedRecipe(id); }
+  if (!same) { if (seedOf(id)) changeMine(id, u => { for (const f of SECF) for (const s of toSecs(next[f])) if (secSig(f, s) !== secSig(f, findSec(toSecs(u[f]), s.k))) u.ed[f + '|' + s.k] = today(); if (xnorm(u.tip) !== xnorm(next.tip)) u.ed['tip|'] = today(); Object.assign(u, next); }); else { S.user[id] = next; changedRecipe(id); } }
   setNote(id, $('eNote').value);
   $('dlgEdit').close(); render();
   toast(prev ? '수정한 내용을 저장했습니다.' : "'" + name + "' 추가됨");
@@ -2665,7 +2863,7 @@ function applyPlan(items) {
   for (const it of items) {
     if (it.kind === 'same') continue;
     if (it.kind === 'back') S.del.delete(it.id);
-    if (it.dataChanged) { S.user[it.id] = { ...it.next, tv: 2, updatedAt: new Date().toISOString() }; touched.push(it.id); }
+    if (it.dataChanged) { S.user[it.id] = { ...it.next, tv: 2, updatedAt: new Date().toISOString(), ...(seedOf(it.id) ? { b: baseOf(seedOf(it.id)) } : {}) }; touched.push(it.id); }
     if (it.fav === true) S.fav.add(it.id); else if (it.fav === false) S.fav.delete(it.id);
     if (it.note) { S.notes[it.id] = it.note; noted.push(it.id); }
     if (it.star) { S.stars[it.id] = it.star; starred.push(it.id); }
