@@ -571,6 +571,7 @@ html:not(.nr) .meal>[data-meal],html:not(.nr) .meal>.half{grid-column:auto}
 .sch{display:flex;flex-direction:column;gap:8px}
 .sch>div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--sunken);border-radius:12px;padding:10px 12px 10px 14px;position:relative;overflow:hidden}
 .sch>div::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--mc)}
+.sch .two{display:flex;flex-direction:column;gap:6px}
 .sch em{font-style:normal;font-weight:700;font-size:13.5px;color:var(--sub)}
 .sch button.t{border:0;background:none;padding:0;text-align:left;font-size:14.5px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
 .sch small{display:block;font-size:12.5px;font-weight:600;color:var(--muted)} .sch small[data-a="same"]{color:var(--ok)} .sch small[data-a="part"],.sch small[data-a="diff"],.sch small[data-a="out"]{color:var(--lack)}
@@ -946,8 +947,8 @@ function migrateRecipe(r) {            // 내가 고치거나 추가한 레시�
 }
 // 원격 저장: Claude 화면 안에서는 Claude 계정의 저장소, 그 밖(깃허브 등)에서는 동기화 코드로 서버에 저장
 const SB = /*SB*/{"url":"https://lzzeybxyvgfgctevifhn.supabase.co","key":"sb_publishable_lFYPv0p6VlOs2Ess69FCjA_LpSOWYAl"}/*END-SB*/;      // {url, key}: 운동앱과 같은 서버의 공개용 키(깃허브용 빌드에서만 채워짐)
-const BUILD = /*BUILD*/"202701011907"/*END-BUILD*/;
-const APP = /*VERSION*/{"version":"3.16","date":"2027-01-01"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
+const BUILD = /*BUILD*/"202701020244"/*END-BUILD*/;
+const APP = /*VERSION*/{"version":"3.17","date":"2027-01-02"}/*END-VERSION*/;   // 배포할 때마다 version.json에서 올림
 const CODE_KEY = 'fridge-sync-code', DIRTY_KEY = 'fridge-dirty.v1';
 const IN_CLAUDE = !!(window.claude && typeof window.claude.use === 'function');
 const getCode = () => { try { return localStorage.getItem(CODE_KEY) || ''; } catch (e) { return ''; } };
@@ -1086,13 +1087,15 @@ function setCooked(id, day) {
   changedCook(id); return true;
 }
 // 먹은 기록: 날짜마다 따로 저장
-const MEAL_KEYS = ['b', 'l', 'd', 's'];
+const MEAL_KEYS = ['b', 'l', 'd', 's'], PAIR = { b: 'l', l: 'b' };
 function cleanMeal(x) {
   if (!x || typeof x !== 'object') return null;
   const o = {}; let n = 0;
   for (const k of MEAL_KEYS) { o[k] = (Array.isArray(x[k]) ? x[k] : []).filter(i => i && typeof i.n === 'string' && i.n); n += o[k].length; }
   // p = 내가 고친 식단(먹은 기록이 아님)
   if (x.p && typeof x.p === 'object') { const p = {}; for (const k of MEAL_KEYS) if (Array.isArray(x.p[k])) p[k] = x.p[k].filter(i => i && typeof i.n === 'string' && i.n); if (Object.keys(p).length) { o.p = p; n++; } }
+  // x = 안 먹은 끼니 {끼니: 'skip' 안 먹음 | 'brunch' 아점으로 대신함}. 그 끼니에 먹은 기록이 생기면 저절로 지워짐
+  if (x.x && typeof x.x === 'object') { const q = {}; for (const k of MEAL_KEYS) { const v = x.x[k]; if (!o[k].length && (v === 'skip' || (v === 'brunch' && PAIR[k] && o[PAIR[k]].length))) q[k] = v; } if (Object.keys(q).length) { o.x = q; n++; } }
   return n ? o : null;
 }
 const cleanStock = x => x && typeof x === 'object' && (x.t === 'set' || ((x.t === 'dish' || x.t === 'ing') && typeof x.n === 'string' && x.n && isDay(x.day))) ? (delete x.at, x) : null;
@@ -1197,6 +1200,7 @@ function mergeLoaded(loaded, explicit) {
       const a = S.meals[day], b = meals[day];
       if (b) for (const k of MEAL_KEYS) a[k] = [...(b[k] || []), ...(a[k] || []).filter(x => !(b[k] || []).some(y => y.n === x.n && y.r === x.r))];
       if (b && b.p) a.p = { ...b.p, ...a.p };
+      if (b && b.x) a.x = { ...b.x, ...a.x };
       if (JSON.stringify(a) !== JSON.stringify(b)) Cloud.pendingMeal.add(day);
     }
     for (const day of Cloud.pendingMeal) { if (S.meals[day]) meals[day] = S.meals[day]; else delete meals[day]; }
@@ -1740,17 +1744,19 @@ function mealRow(it, day, k, i) {                        // i가 있으면 먹�
     v ? h('span', { class: 'kc' }, Math.round(v[0]) + 'kcal') : null);
 }
 function mealCard(day, k) {
-  const log = (S.meals[day] || {})[k] || [], pd = planDay(day), plan = (pd && pd[k]) || [], future = day > today(), a = adhere(day, k);
-  const add = h('button', { type: 'button', class: 'btn small', onclick: () => pickFood(day, k) }, log.length ? '더 넣기' : plan.length ? '다르게 먹음' : '먹은 것 넣기'), fix = h('button', { type: 'button', class: 'btn small', 'data-fix': k, onclick: () => pickFood(day, k, true) }, plan.length ? '식단 바꾸기' : '식단 짜기');
+  const log = (S.meals[day] || {})[k] || [], pd = planDay(day), plan = (pd && pd[k]) || [], future = day > today(), a = adhere(day, k), off = offOf(day, k);
+  const add = h('button', { type: 'button', class: 'btn small', onclick: () => pickFood(day, k) }, log.length ? '더 넣기' : plan.length && !off ? '다르게 먹음' : '먹은 것 넣기'), fix = h('button', { type: 'button', class: 'btn small', 'data-fix': k, onclick: () => pickFood(day, k, true) }, plan.length ? '식단 바꾸기' : '식단 짜기');
   return h('section', { class: 'mcard', 'data-meal': k },
-    h('div', { class: 'mh' }, h('h3', null, MEAL_NAME[k]), h('span', { class: 'st' + (log.length ? ' on' : ''), 'data-a': log.length ? a : null }, log.length ? ADH[a] || (log.some(x => x.k === 'out') ? ADH.out : '먹은 기록') : plan.length ? '식단' : ''), log.length ? add : day >= today() ? fix : null),
+    h('div', { class: 'mh' }, h('h3', null, MEAL_NAME[k] + (isBrunch(day, k) ? ' · 아점' : '')), h('span', { class: 'st' + (log.length ? ' on' : ''), 'data-a': log.length ? a : null }, log.length ? ADH[a] || (log.some(x => x.k === 'out') ? ADH.out : '먹은 기록') : off ? OFF[off] : plan.length ? '식단' : ''), log.length ? add : off ? null : day >= today() ? fix : null),
     log.length ? h('ul', { class: 'mlist' }, log.map((it, i) => mealRow(it, day, k, i)))
-      : plan.length ? h('ul', { class: 'mlist plan' }, plan.map(it => mealRow(it, day, k))) : null,
+      : plan.length && !off ? h('ul', { class: 'mlist plan' }, plan.map(it => mealRow(it, day, k))) : null,
     leftRows(day, k),
-    log.length || future ? null : h('div', { class: 'mbtns' },
+    log.length || future ? null : off ? h('div', { class: 'mbtns' }, h('button', { type: 'button', class: 'btn small', 'data-off': '', onclick: () => { setOff(day, k, ''); render(); } }, '취소'), add) : h('div', { class: 'mbtns' },
       plan.length && !future ? h('button', { type: 'button', class: 'btn small primary', onclick: () => {
         addMeal(day, k, plan); render(); toast(MEAL_NAME[k] + ' 기록함', () => { while (((S.meals[day] || {})[k] || []).length) removeMeal(day, k, 0); render(); });
-      } }, '이대로 먹음') : null, add, h('button', { type: 'button', class: 'btn small', onclick: () => { addMeal(day, k, [{ n: '배달·외식 한 끼', k: 'out' }]); render(); toast(MEAL_NAME[k] + ' 밖에서 먹음', () => { while (((S.meals[day] || {})[k] || []).length) removeMeal(day, k, 0); render(); }); } }, '밖에서 먹음')));
+      } }, '이대로 먹음') : null, add, h('button', { type: 'button', class: 'btn small', onclick: () => { addMeal(day, k, [{ n: '배달·외식 한 끼', k: 'out' }]); render(); toast(MEAL_NAME[k] + ' 밖에서 먹음', () => { while (((S.meals[day] || {})[k] || []).length) removeMeal(day, k, 0); render(); }); } }, '밖에서 먹음'),
+      canBrunch(day, k) ? h('button', { type: 'button', class: 'btn small', 'data-off': 'brunch', onclick: () => markOff(day, k, 'brunch') }, '아점으로 먹음') : null,
+      h('button', { type: 'button', class: 'btn small', 'data-off': 'skip', onclick: () => markOff(day, k, 'skip') }, '안 먹음')));
 }
 function gauge(label, val, unit, goal, text, low) {
   return h('div', null, h('small', null, label), h('b', null, Math.round(val).toLocaleString('ko-KR'), h('i', null, unit)),
@@ -1786,7 +1792,8 @@ function renderMeal() {
     parts.push(adhereCard(mon));
     parts.push(h('section', { class: 'mcard', style: 'gap:0' }, [0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDay(mon, i), o = S.meals[d] || {}, pd = planDay(d) || {};
       return h('button', { type: 'button', class: 'wk', onclick: () => { S.ui.mseg = 'day'; goDay(d); window.scrollTo({ top: 0 }); } }, h('div', { class: 'wd' }, WD[dayObj(d).getDay()], h('small', null, shortDay(d))),
-        h('div', null, MEAL_KEYS.map(k => { const lg = (o[k] || []).length, a = lg ? o[k] : pd[k] || [];
+        h('div', null, MEAL_KEYS.map(k => { const lg = (o[k] || []).length, fo = offOf(d, k), a = lg ? o[k] : pd[k] || [];
+          if (fo) return h('p', { class: 'pl' }, h('em', null, MEAL_NAME[k]), OFF[fo]);
           return a.length ? h('p', { class: lg ? 'log' : 'pl' }, h('em', null, (lg ? '✓ ' : '') + MEAL_NAME[k]), a.map(itemName).join(', ')) : null; }), MEAL_KEYS.some(k => (o[k] || pd[k] || []).length) ? null : h('p', { class: 'pl' }, '기록 없음'))); })));
     if (w) {
       const own = t => t && owned(t), sums = w.days.filter(Boolean).map(sumDay), avg = { t: [0, 1, 2, 3, 4, 5].map(i => sums.reduce((a, s) => a + s.t[i], 0) / sums.length), miss: 0 };
@@ -2096,15 +2103,25 @@ function setPlan(day, k, items) {
 }
 // 식단대로 먹었는지: 식단에 있던 음식이 기록에 얼마나 들어 있는지로 판단
 const ADH = { same: '식단대로 먹음', part: '일부만 식단대로', diff: '다르게 먹음', out: '밖에서 먹음' };
+// 안 먹은 끼니: 잊고 안 적은 것과 구분함. 아점은 먹은 끼니에 한 번만 적고 나머지 끼니를 'brunch'로 둠
+const OFF = { skip: '안 먹음', brunch: '아점으로 대신함' };
+const offOf = (day, k) => { const o = S.meals[day] || {}; return (o[k] || []).length ? '' : (o.x || {})[k] || ''; };
+function setOff(day, k, v) {
+  const o = S.meals[day] || (S.meals[day] = { b: [], l: [], d: [], s: [] }); o.x = { ...(o.x || {}) };
+  if (v) o.x[k] = v; else delete o.x[k]; changedMeal(day);
+}
+function markOff(day, k, v) { setOff(day, k, v); render(); toast(MEAL_NAME[k] + ' ' + OFF[v], () => { setOff(day, k, ''); render(); }); }
+const canBrunch = (day, k) => PAIR[k] && ((S.meals[day] || {})[PAIR[k]] || []).length > 0, isBrunch = (day, k) => PAIR[k] && offOf(day, PAIR[k]) === 'brunch';
 function adhere(day, k) {
   const plan = planList(day, k), log = (S.meals[day] || {})[k] || [];
   if (!plan.length || plan.every(x => x.n === '회사 점심')) return '';
-  if (!log.length) return 'none';
-  const n = plan.filter(p => log.some(x => sameFood(p, x))).length;
+  if (!log.length) { const f = offOf(day, k); return f === 'brunch' ? '' : f || 'none'; }
+  // 식단에 '떡국'처럼 이름만 있으면 그 이름으로 끝나는 레시피도 같은 음식으로 봄
+  const n = plan.filter(p => log.some(x => sameFood(p, x) || (!p.r && x.r && p.n.length > 1 && itemName(x).replace(/만[두둣]/g, '').endsWith(p.n)))).length;
   return n === plan.length ? 'same' : n ? 'part' : log.some(x => x.k === 'out' || x.n === '회사 점심') ? 'out' : 'diff';
 }
 function adhCount(mon) {
-  const c = { same: 0, part: 0, diff: 0, out: 0, none: 0 }; let n = 0;
+  const c = { same: 0, part: 0, diff: 0, out: 0, skip: 0, none: 0 }; let n = 0;
   for (let i = 0; i < 7; i++) { const d = addDay(mon, i); if (d > today()) break; for (const k of ['b', 'l', 'd']) { const a = adhere(d, k); if (!a || (a === 'none' && d === today())) continue; c[a]++; n++; } }
   return { c, n };
 }
@@ -2112,8 +2129,8 @@ function adhereCard(mon) {
   const { c, n } = adhCount(mon);
   if (!n) return null;
   return h('section', { class: 'mcard', id: 'adhCard' }, h('div', { class: 'mh' }, h('h3', null, '식단대로 먹었는지'), h('span', { class: 'st' }, n + '끼 중 ' + c.same + '끼 식단대로')),
-    h('div', { class: 'grp' }, [['same', '식단대로'], ['part', '일부만'], ['diff', '다르게'], ['out', '밖에서'], ['none', '기록 없음']].map(([a, t]) => h('span', { 'data-a': a, class: c[a] && a === 'same' ? 'y' : null }, t + ' ' + c[a]))),
-    h('p', { class: 'hint' }, '회사 점심으로 잡아 둔 끼니와 아직 지나지 않은 끼니는 세지 않음'));
+    h('div', { class: 'grp' }, [['same', '식단대로'], ['part', '일부만'], ['diff', '다르게'], ['out', '밖에서'], ['skip', '안 먹음'], ['none', '기록 없음']].map(([a, t]) => h('span', { 'data-a': a, class: c[a] && a === 'same' ? 'y' : null }, t + ' ' + c[a]))),
+    h('p', { class: 'hint' }, '회사 점심, 간식, 아점으로 대신한 끼니와 아직 지나지 않은 끼니는 세지 않음'));
 }
 function leftRows(day, k) {                            // 방금 먹은 집 반찬이 얼마나 남았는지 바로 고침
   if (day !== today()) return null; const xs = ((S.meals[day] || {})[k] || []).map(dishOf).filter(Boolean);
@@ -2166,7 +2183,7 @@ const goDate = d => { S.ui.day = d; S.ui.mseg = 'day'; setView('meal'); };
 function renderDash() {
   const day = today(), d0 = dayObj(day), mon = weekOf(day), k0 = nowMeal(), dishes = stockList('dish'), ings = stockList('ing'), a = adhCount(mon), ate = hasLog(day), sum = sumDay(ate ? S.meals[day] : null), G = PLAN.goal;
   const stat = (icon, tc, label, val, unit, sub, bar, fn) => h('button', { type: 'button', class: 'scard', style: '--tc:' + tc, onclick: fn }, h('span', { class: 'tile' }, svgEl(icon)), h('span', null, h('small', null, label), h('b', null, val, unit ? h('i', null, unit) : null)), bar != null ? h('span', { class: 'bar' }, h('u', { style: 'width:' + Math.min(100, Math.round(bar * 100)) + '%' })) : null, h('em', bar != null ? { style: 'margin-top:4px' } : null, sub));
-  const nextK = ['b', 'l', 'd'].find(k => (k === k0 || 'bld'.indexOf(k) > 'bld'.indexOf(k0)) && planList(day, k).length && !((S.meals[day] || {})[k] || []).length);
+  const nextK = ['b', 'l', 'd'].find(k => (k === k0 || 'bld'.indexOf(k) > 'bld'.indexOf(k0)) && planList(day, k).length && !offOf(day, k) && !((S.meals[day] || {})[k] || []).length);
   const slots = MEAL_KEYS.filter(k => planList(day, k).length || ((S.meals[day] || {})[k] || []).length || k !== 's');
   const cal = S.ui.cal || day.slice(0, 7), first = cal + '-01', start = addDay(first, -dayObj(first).getDay()), move = n => { const d = dayObj(first); d.setMonth(d.getMonth() + n); S.ui.cal = dayStr(d).slice(0, 7); renderDash(); };
   const weeks = Math.ceil((dayObj(first).getDay() + new Date(+cal.slice(0, 4), +cal.slice(5), 0).getDate()) / 7);
@@ -2181,9 +2198,9 @@ function renderDash() {
       stat(ICON.flame, '#F97316', '오늘 먹은 열량', Math.round(sum.t[0]).toLocaleString('ko-KR'), 'kcal', '기준 ' + G.k.toLocaleString('ko-KR') + 'kcal (추정)', sum.t[0] / G.k, () => goDate(day))),
     h('div', { class: 'hgrid' },
       h('section', { class: 'mcard', id: 'hToday' }, h('div', { class: 'mh' }, h('h3', null, '오늘 식단'), more('자세히', () => goDate(day))),
-        h('div', { class: 'sch' }, slots.map(k => { const log = (S.meals[day] || {})[k] || [], pl = planList(day, k), it = log.length ? log : pl, ad = adhere(day, k);
-          return h('div', { 'data-meal': k }, h('em', null, MEAL_NAME[k]), h('button', { type: 'button', class: 't', onclick: () => goDate(day) }, it.length ? it.map(itemName).join(', ') : '비어 있음', log.length ? h('small', { 'data-a': ad }, ADH[ad] || '기록함') : null),
-            log.length ? null : pl.length ? more(k === k0 ? '이대로 먹음' : '먹음', () => eatPlan(day, k)) : more('기록', () => pickFood(day, k))); }))),
+        h('div', { class: 'sch' }, slots.map(k => { const log = (S.meals[day] || {})[k] || [], pl = planList(day, k), it = log.length ? log : pl, ad = adhere(day, k), off = offOf(day, k);
+          return h('div', { 'data-meal': k }, h('em', null, MEAL_NAME[k]), h('button', { type: 'button', class: 't', onclick: () => goDate(day) }, off ? OFF[off] : it.length ? it.map(itemName).join(', ') : '비어 있음', log.length ? h('small', { 'data-a': ad }, ADH[ad] || '기록함') : null),
+            log.length ? null : off ? more('취소', () => { setOff(day, k, ''); render(); }) : h('div', { class: 'two' }, pl.length ? more(k === k0 ? '이대로 먹음' : '먹음', () => eatPlan(day, k)) : more('기록', () => pickFood(day, k)), canBrunch(day, k) ? more('아점', () => markOff(day, k, 'brunch')) : null, more('안 먹음', () => markOff(day, k, 'skip')))); }))),
       h('section', { class: 'mcard', id: 'hCal' }, h('div', { class: 'mh' }, h('h3', null, +cal.slice(0, 4) + '년 ' + +cal.slice(5) + '월'), h('button', { type: 'button', class: 'btn small', 'aria-label': '지난달', onclick: () => move(-1) }, '‹'), h('button', { type: 'button', class: 'btn small', style: 'margin-left:0', 'aria-label': '다음 달', onclick: () => move(1) }, '›')),
         h('div', { class: 'cal' }, WD.map(w => h('span', null, w)), Array.from({ length: weeks * 7 }, (_, i) => { const d = addDay(start, i), lg = hasLog(d), pl = !lg && MEAL_KEYS.some(k => planList(d, k).length); return h('button', { type: 'button', class: [d.slice(0, 7) !== cal ? 'o' : '', d === day ? 'now' : '', lg ? 'lg' : pl ? 'pl' : ''].filter(Boolean).join(' '), 'aria-label': shortDay(d) + (lg ? ', 먹은 기록 있음' : pl ? ', 식단 있음' : ''), onclick: () => goDate(d) }, dayObj(d).getDate(), h('i')); })),
         h('div', { class: 'lgd' }, h('span', null, h('i'), '먹은 기록'), h('span', null, h('i', { class: 'p' }), '짜 둔 식단'))),
